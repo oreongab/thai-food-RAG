@@ -1,0 +1,25 @@
+{
+  "retrieved_on": "2026-11-07",
+  "sources": [
+    {
+      "dataset": "pythainlp/thai_food_v1.0",
+      "url": "https://huggingface.co/datasets/pythainlp/thai_food_v1.0",
+      "revision": "1787e78555f8faf2980b1db237450ceda37a8356",
+      "path": "data/raw/pythainlp/train.parquet",
+      "sha256": "a626afdc1742070ea63c767cec50a8941c165d0fc99c1fcae4be310a92656836",
+      "rows": 159,
+      "declared_license": "CC0-1.0",
+      "review": "dataset card states books and social networks, but individual source rights are not verified; local processing only pending review"
+    },
+    {
+      "dataset": "ChokF/thai_food",
+      "url": "https://huggingface.co/datasets/ChokF/thai_food",
+      "revision": "c614eb6fbf031d4a68575a753f90420d564f2fee",
+      "path": "data/quarantine/chokf/source.csv",
+      "sha256": "cdc296ed9107f6ad795a2150434e50d44a9b5c773bdd15571100cec90dabd3e6",
+      "rows": 1023,
+      "declared_license": "CC-BY-4.0",
+      "review": "license_unverified: underlying source and authority to license not documented; quarantine"
+    }
+  ]
+}

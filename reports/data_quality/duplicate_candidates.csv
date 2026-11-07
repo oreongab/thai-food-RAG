@@ -1,0 +1,7 @@
+recipe_id_a,recipe_id_b,reason,decision,name_similarity
+pyt-27a356de5624dcf1,pyt-a8926f7da0be87fe,same_name_different_text,exclude_same_name,1.000
+pyt-167f38d001765822,pyt-3cbdf3c7312ce8c4,similar_name,needs_review,0.857
+pyt-24f2debde3c353cb,pyt-80a88afde57ee178,similar_name,needs_review,0.815
+pyt-464d56e4baf2dfc8,pyt-712c5dfe9ab8179b,similar_name,needs_review,0.800
+pyt-4f0cb68e6129b9a7,pyt-80a88afde57ee178,similar_name,needs_review,0.889
+pyt-529d2be87fdca37f,pyt-ebaf43bcb11d61cc,similar_name,needs_review,0.857
