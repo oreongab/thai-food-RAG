@@ -38,14 +38,45 @@ flowchart LR
 
 ป้าย license ของ dataset ไม่ได้ยืนยันสิทธิ์ของต้นฉบับทุกสูตรโดยอัตโนมัติ จึงต้องตรวจ provenance และเงื่อนไขของแหล่งเดิมก่อนเผยแพร่ข้อมูล สูตรดิบและผลลัพธ์ที่มีเนื้อหาสูตรเก็บใน local directories ซึ่ง Git ignore; source manifest เก็บ revision, checksum และรายละเอียดแหล่งข้อมูลที่ตรวจย้อนกลับได้
 
-### Retrieval และ RAG
+### กระบวนการ NLP และ Retrieval-Augmented Generation
 
-การค้นหาในระบบเป้าหมายประกอบด้วยสองแนวทาง:
+CSV เป็นรูปแบบจัดเก็บ ไม่ใช่หน่วยที่กำหนดว่าต้อง chunk อย่างไร ข้อมูลหนึ่งแถวแทนหนึ่งสูตรและมีคอลัมน์แยกชื่อ วัตถุดิบ ขั้นตอน และแหล่งอ้างอิง จึงควรเริ่มจาก retrieval ระดับสูตร แล้วใช้ผลทดลองตัดสินว่าจะ chunk เพิ่มหรือไม่ แนวทางนี้ทำให้คำตอบเรื่องเมนู วัตถุดิบ และวิธีทำยังย้อนกลับไปที่สูตรเดียวกันได้
 
-1. **Structured filtering** จับคู่วัตถุดิบและข้อจำกัดกับข้อมูลที่ระบุจริงในสูตร แยกวัตถุดิบที่พบกับรายการที่ขาด และไม่ถือว่าความคล้ายของข้อความแปลว่ามีวัตถุดิบนั้น
-2. **Lexical และ semantic retrieval** ค้นชื่อเมนู คำใกล้เคียง และคำถามภาษาธรรมชาติ โดยทดสอบกับภาษาไทยก่อนเลือก embedding model, vector store และวิธีแบ่งเอกสาร
+```mermaid
+flowchart LR
+  A[CSV row + JSON fields] --> B[Normalize while keeping source text]
+  B --> C1[Thai tokenize for lexical index]
+  B --> C2[Build recipe and field views]
+  C2 --> D[Thai-capable text embeddings]
+  C1 --> E[Lexical retrieval]
+  D --> F[Dense retrieval]
+  Q[Thai user query] --> Q1[Tokenize and parse ingredients/constraints]
+  Q --> Q2[Query embedding]
+  Q1 --> E
+  Q1 --> G[Structured ingredient filters]
+  Q2 --> F
+  E --> H[Hybrid ranking by recipe_id]
+  F --> H
+  G --> H
+  H --> I[Fetch full recipe + provenance]
+  I --> J[Grounded answer with citations]
+```
 
-เมื่อได้สูตรที่เกี่ยวข้อง ระบบส่งข้อความสูตรพร้อม source references ให้ LLM เรียบเรียง แล้วตอบกลับพร้อมแสดงที่มา หากสูตรไม่มีเวลา ระบบต้องไม่ยืนยันว่าเมนูทำเสร็จภายในเวลาที่ผู้ใช้กำหนด
+กระบวนการที่เสนอสำหรับทำ baseline และการทดลองมีดังนี้:
+
+1. **อ่านข้อมูลแบบมีโครงสร้าง:** อ่าน CSV ด้วย CSV parser และถอด JSON ใน `ingredients`, `instructions` และ `source_refs` อย่าตัดเซลล์ด้วย comma เพราะข้อความอาจมี comma อยู่ภายใน เก็บ `recipe_id` และข้อความต้นฉบับเป็นกุญแจเชื่อมตลอด pipeline
+2. **Normalize ข้อความ:** ใช้ Unicode normalization และทำความสะอาด whitespace โดยรักษาคำไทย ตัวเลข ปริมาณ หน่วย และข้อความเดิมไว้ สร้าง field สำหรับ retrieval แยกจาก source text เพื่อปรับ preprocessing โดยไม่ทำลายข้อมูลอ้างอิง
+3. **ทำ Thai tokenization สำหรับ lexical retrieval:** ใช้ PyThaiNLP `word_tokenize` เป็น baseline โดยเริ่มทดลอง `newmm` แล้วเปรียบเทียบกับตัวเลือกหรือพจนานุกรมวัตถุดิบที่ปรับเพิ่มได้ ใช้การตัดคำแบบเดียวกันกับเอกสารและ query สำหรับ BM25/การค้นคำตรง เก็บผล tokenizer และเวอร์ชันไว้เพื่อทำซ้ำ
+4. **สร้าง retrieval documents:** เริ่มด้วยหนึ่ง document ต่อสูตร โดยประกอบชื่อเมนู วัตถุดิบ และวิธีทำจากคอลัมน์ที่มีข้อมูล พร้อมแนบ `recipe_id` และ source references อีก baseline ที่ควรเปรียบเทียบคือทำ document แยกตามมุมมอง เช่น ชื่อเมนู, วัตถุดิบ, และขั้นตอน แล้วรวมผลกลับด้วย `recipe_id`
+5. **ตัดสินใจเรื่อง chunking จากข้อมูลและผลวัด:** อย่าเริ่มด้วยการแบ่งข้อความทุก N tokens โดยอัตโนมัติ สำหรับสูตรที่สั้นและเป็นระเบียนชัดเจน การค้นหนึ่งสูตรต่อ document ทำให้ context ครบและอ้างที่มาง่าย หากสูตรยาวหรือการค้นส่วนวิธีทำได้ไม่ดี ให้ทดลองแบ่งตามหัวข้อหรือกลุ่มขั้นตอนตามธรรมชาติ เก็บ `recipe_id`, ช่วง/หัวข้อ, และ provenance ในทุก chunk แล้วดึงสูตรเต็มกลับมาก่อนสร้างคำตอบ หลีกเลี่ยงการตัดกลางวัตถุดิบ ปริมาณ หรือประโยคขั้นตอน
+6. **สร้าง dense embeddings:** ป้อน query และ retrieval document ให้ embedding model เดียวกันหรือโมเดลที่ออกแบบให้ทำงานคู่กัน เวกเตอร์ใช้จัดอันดับข้อความที่มีความหมายใกล้กัน การตัดคำของ PyThaiNLP ใช้กับ lexical branch; สำหรับ embedding ให้ป้อนข้อความที่ normalize แล้วและใช้ tokenizer/format ตามข้อกำหนดของ embedding model การแทรกช่องว่างจาก word tokenizer ก่อน embed ต้องวัดเปรียบเทียบก่อนใช้
+7. **ค้นแบบ hybrid และกรองวัตถุดิบ:** ใช้ BM25/lexical search หา token และชื่อที่ตรง ใช้ cosine similarity หรือคะแนนที่โมเดลกำหนดหา semantic candidates และใช้ structured matching ตรวจวัตถุดิบจากรายการจริง แยก candidates และรวมอันดับ lexical/dense เช่นด้วย rank fusion ก่อนจัดอันดับสุดท้าย การค้น semantic เพียงอย่างเดียวไม่ยืนยันว่ามีวัตถุดิบในสูตร
+8. **เรียกสูตรเต็มและสร้างคำตอบ:** ใช้ผลค้นหาเพื่อดึงระเบียนเต็มจาก CSV ด้วย `recipe_id` ส่งเฉพาะหลักฐานที่เกี่ยวข้องให้ LLM สรุปเป็นภาษาไทย แสดงวัตถุดิบที่ตรง/ขาดและ source references ไม่เติมเวลา ปริมาณ หรือขั้นตอนที่ไม่มีในระเบียน
+9. **ประเมินและเปรียบเทียบ:** ทำชุด query ภาษาไทยพร้อมสูตรที่เกี่ยวข้องและวัตถุดิบที่คาดหวัง ครอบคลุมค้นชื่อเมนู ค้นด้วยวัตถุดิบ คำสะกด/คำเรียกต่างกัน และข้อจำกัด เปรียบเทียบ exact/lexical, dense, hybrid, hybrid + structured filtering และทางเลือกการ chunk โดยใช้ Recall@k, MRR หรือ nDCG สำหรับ retrieval และ precision/recall/F1 สำหรับการจับวัตถุดิบ ตรวจ citation และข้อความที่ไม่มีหลักฐานแยกต่างหาก
+
+**Embedding model และ vector store ยังไม่ควรล็อกก่อนการทดลองภาษาไทย** ให้เริ่มด้วย pretrained Thai-capable หรือ multilingual sentence-embedding candidates จากนั้นเทียบผลบนชุด query เดียวกัน วัดคุณภาพ retrieval, latency และทรัพยากร สำหรับคลังเริ่มต้นสามารถคำนวณ similarity กับเวกเตอร์ในหน่วยความจำหรือใช้ flat index ได้ก่อน; ค่อยเลือก vector database เมื่อขนาดข้อมูลและการใช้งานต้องการ persistence หรือการค้นที่ขยายขนาดได้ Index ทั้งหมดต้องสร้างใหม่จาก CSV ได้
+
+แนวทางประเมินแบบเป็นขั้นนี้เหมาะกับโปรเจกต์ NLP เพราะสามารถรายงานผล tokenizer, การแทนข้อความ, retrieval, การจับวัตถุดิบ, chunking และการผสาน LLM เป็นการทดลองแยกส่วน แทนการวัดเพียงว่าระบบตอบได้หรือไม่
 
 ### LLM, API และเว็บ
 
@@ -130,6 +161,9 @@ python -m unittest discover -s tests/data -v
 - [Roadmap](docs/roadmap.md)
 - [Source manifest](data/source_manifest.json)
 - [Quality report](reports/data_quality/data_quality_report.md)
+- [PyThaiNLP word tokenization](https://pythainlp.org/docs/5.4.0/api/tokenize.html)
+- [Sentence Transformers embeddings at Hugging Face](https://huggingface.co/docs/hub/en/sentence-transformers)
+- [RAG for Knowledge-Intensive NLP Tasks (Lewis et al., NeurIPS 2020)](https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html)
 
 ## เอกสารโมเดลและ API
 
