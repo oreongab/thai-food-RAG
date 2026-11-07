@@ -14,4 +14,4 @@
 
 ## การได้มา
 
-ใช้ `python -m food_rag.data.fetch` ตาม README ไฟล์ตรึง revision และตรวจ SHA-256 ก่อนบันทึก read-only; การดาวน์โหลดต้องเข้าถึง Hugging Face ได้ ถ้า checksum ไม่ตรงจะหยุด ไม่เขียนทับ raw ที่มีอยู่
+ใช้ notebook `backend/data/fetch_sources.ipynb` ตาม README ไฟล์ตรึง revision และตรวจ SHA-256 ก่อนบันทึก read-only; การดาวน์โหลดต้องเข้าถึง Hugging Face ได้ ถ้า checksum ไม่ตรงจะหยุด ไม่เขียนทับ raw ที่มีอยู่

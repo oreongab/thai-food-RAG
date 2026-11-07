@@ -3,8 +3,23 @@ import hashlib
 import json
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
-from food_rag.data import pipeline as p
+ROOT = Path(__file__).resolve().parents[2]
+NOTEBOOK = ROOT / 'backend/data/prepare_recipes.ipynb'
+
+
+def load_pipeline_notebook():
+    notebook = json.loads(NOTEBOOK.read_text(encoding='utf-8'))
+    namespace = {'__name__': 'pipeline_notebook_tests'}
+    for cell in notebook['cells']:
+        if cell['cell_type'] != 'code' or 'not-for-tests' in cell.get('metadata', {}).get('tags', []):
+            continue
+        exec(''.join(cell['source']), namespace)
+    return SimpleNamespace(**namespace)
+
+
+p = load_pipeline_notebook()
 
 
 class PipelineTests(unittest.TestCase):

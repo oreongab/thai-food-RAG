@@ -79,9 +79,12 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e .
-python -m food_rag.data.fetch
-python -m food_rag.data.pipeline
+mkdir -p data/interim/executed
+python -m nbconvert --execute --to notebook --output-dir data/interim/executed backend/data/fetch_sources.ipynb
+python -m nbconvert --execute --to notebook --output-dir data/interim/executed backend/data/prepare_recipes.ipynb
 ```
+
+คำสั่ง notebook ต้องรันจาก repository root โดยจะเก็บสำเนา notebook ที่รันแล้วไว้ใน `data/interim/executed/`
 
 ผลลัพธ์ corpus อยู่ใน `data/processed/recipes_master.csv` ซึ่งเป็นไฟล์ local และไม่ถูก track โดย Git คอลัมน์ `ingredients`, `instructions`, `source_refs` และ `quality_flags` เป็น JSON ในแต่ละเซลล์ ให้อ่าน CSV ด้วย CSV parser ก่อนถอด JSON ดูความหมายของฟิลด์ใน [พจนานุกรมข้อมูล](docs/data_dictionary.md) และวิธีได้มาของชุดข้อมูลใน [ทะเบียนแหล่งข้อมูล](docs/dataset_sources.md)
 
@@ -110,12 +113,12 @@ python -m unittest discover -s tests/data -v
 │   ├── processed/            # canonical CSV ในเครื่อง (Git ignored)
 │   └── source_manifest.json
 ├── reports/data_quality/
-├── backend/src/food_rag/
-│   ├── data/                 # ingest, normalize, validate, export
-│   ├── retrieval/            # ขอบเขตสำหรับระบบค้นคืน
-│   ├── llm/                  # ขอบเขต provider interface
-│   └── api/                  # ขอบเขต backend API
-├── frontend/src/             # ขอบเขตเว็บภาษาไทย
+├── backend/
+│   ├── data/                 # notebooks สำหรับดาวน์โหลดและเตรียมข้อมูล
+│   ├── retrieval/            # notebook สำหรับออกแบบระบบค้นคืน
+│   ├── llm/                  # notebook สำหรับออกแบบ LLM provider
+│   └── src/food_rag/api/     # backend API
+├── frontend/src/             # เว็บภาษาไทย
 └── tests/data/
 ```
 
