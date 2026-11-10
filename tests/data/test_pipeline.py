@@ -53,6 +53,11 @@ class PipelineTests(unittest.TestCase):
                 p.run()
                 self.assertEqual(first, [hashlib.sha256(path.read_bytes()).hexdigest() for path in files])
                 self.assertEqual(p.OUTPUT.read_bytes(), original_output.read_bytes())
+                with p.OUTPUT.open(encoding='utf-8', newline='') as f:
+                    reader = csv.DictReader(f)
+                    self.assertEqual(reader.fieldnames, ['รหัสสูตร', 'ชื่อเมนู', 'วัตถุดิบ', 'วิธีทำ', 'แหล่งที่มา', 'ลำดับแถวต้นทาง'])
+                    first_csv_row = next(reader)
+                    self.assertEqual([first_csv_row[k] for k in reader.fieldnames], [first_rows[0][key] for key in p.FIELDS])
                 self.assertEqual(len(first_rows), 1137)
                 self.assertEqual(len(first_rows), len({r['recipe_id'] for r in first_rows}))
                 self.assertEqual(len(first_rows), len({p.name_key(r['name_th']) for r in first_rows}))
