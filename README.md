@@ -1,170 +1,146 @@
 # Thai Food RAG
 
-เว็บผู้ช่วยภาษาไทยสำหรับค้นหาเมนูจากวัตถุดิบที่มี และอ่านวิธีทำจากสูตรอาหารที่ตรวจสอบแหล่งที่มาได้ โครงการออกแบบด้วยแนวทาง Retrieval-Augmented Generation (RAG): ค้นสูตรจากคลังข้อมูลก่อน แล้วจึงใช้ Large Language Model (LLM) ช่วยเรียบเรียงคำตอบโดยยึดสูตรที่ค้นพบเป็นหลัก
+Thai Food RAG เป็นโครงการ NLP สำหรับสร้างคลังสูตรอาหารภาษาไทยที่ตรวจย้อนกลับแหล่งที่มาได้ และพัฒนาไปสู่ผู้ช่วยค้นสูตรอาหารด้วยแนวทาง Retrieval-Augmented Generation (RAG) เป้าหมายคือให้ผู้ใช้ค้นจากวัตถุดิบ ชื่อเมนู ความอยากอาหาร และข้อจำกัด แล้วได้สูตรพร้อมส่วนผสม วิธีทำ และแหล่งอ้างอิง โดย LLM ทำหน้าที่เรียบเรียงจากหลักฐานที่ค้นพบ ไม่แต่งข้อเท็จจริงแทนคลังข้อมูล
 
-## หลักการของระบบ
-
-- สูตร วัตถุดิบ ปริมาณ ขั้นตอน และแหล่งอ้างอิงต้องย้อนกลับไปยังข้อมูลต้นทางได้
-- การค้นวัตถุดิบต้องตรวจจากรายการวัตถุดิบจริงในสูตร ส่วนการค้นเชิงความหมายใช้ช่วยค้นหาเมนูและคำเรียกที่ใกล้เคียง
-- แยกข้อเท็จจริงจากสูตรออกจากข้อความที่โมเดลเรียบเรียง โมเดลห้ามแต่งปริมาณ เวลา ขั้นตอน หรือรายละเอียดที่ไม่มีหลักฐาน
-- ข้อมูลที่ไม่มีในแหล่งให้คงเป็น unknown/null ไม่ใช้ศูนย์แทนข้อมูลที่ไม่ทราบ
-- เก็บข้อความต้นฉบับและ provenance เพื่อให้ตรวจ แก้ไข และสร้างดัชนีค้นหาใหม่ได้
-- ตรวจแหล่งที่มาและสิทธิ์การใช้ข้อมูลก่อนนำเข้า corpus ที่เผยแพร่หรือเปิดบริการ
-
-## ภาพรวมสถาปัตยกรรม
+## ภาพรวมการทำงาน
 
 ```mermaid
 flowchart LR
-  A[Dataset และแหล่งสูตร] --> B[Data pipeline]
-  B --> C[Recipe corpus: CSV]
-  C --> D[Structured ingredient filters]
-  C --> E[Lexical / semantic retrieval]
-  D --> F[สูตรที่ตรงพร้อม provenance]
-  E --> F
-  F --> G[LLM provider]
-  G --> H[Backend API]
-  H --> I[Web UI ภาษาไทย]
-  C -. สร้างดัชนีใหม่ได้ .-> J[Search / vector index]
+    A[PyThaiNLP / ChokF / Wikibooks] --> B[เก็บ raw + revision/hash]
+    B --> C[แปลและ normalize]
+    C --> D[ตรวจคุณภาพและชื่อซ้ำ]
+    D --> E[CSV สูตร 3 หมวด + metadata]
+    E --> F[เอกสารค้นคืนระดับสูตร]
+    F --> G[Lexical + dense retrieval]
+    E --> H[กรองวัตถุดิบและข้อจำกัด]
+    G --> I[รวมอันดับและดึงสูตรเต็ม]
+    H --> I
+    I --> J[LLM เรียบเรียงพร้อม citation]
+    J --> K[Backend API]
+    K --> L[Web UI ภาษาไทย]
 ```
 
-### Data pipeline และคลังสูตร
+CSV เป็นแหล่งข้อมูลหลักที่ตรวจและแก้ไขได้ ส่วนดัชนี lexical/vector ในอนาคตเป็น artifact ที่สร้างใหม่จาก CSV ไม่ใช่สำเนาความจริงอีกชุดหนึ่ง
 
-ข้อมูลจาก dataset จะผ่านการเก็บต้นฉบับ, normalize, ตรวจรายการไม่สมบูรณ์และสูตรซ้ำ ก่อนส่งออกเป็น canonical corpus ใน CSV แต่ละแถวเก็บหนึ่งเมนู โดยรวมวัตถุดิบและเครื่องปรุงไว้ในคอลัมน์เดียว และเก็บวิธีทำกับแหล่งอ้างอิงแยกคอลัมน์ CSV เป็นแหล่งข้อมูลหลักของสูตร ส่วนดัชนีค้นหาในอนาคตสร้างใหม่จาก corpus ได้
+## ขอบเขตคลังสูตร
 
-ชุดข้อมูลตั้งต้นที่เลือกศึกษา:
+ชุดข้อมูลหลักแบ่งตามชนิดอาหาร ไม่ใช่ภาษาของแหล่งต้นทาง:
 
-- [PyThaiNLP Thai Food Recipe v1.0](https://huggingface.co/datasets/pythainlp/thai_food_v1.0): ชื่อเมนูและข้อความสูตร โดย dataset card ระบุ CC0-1.0 และอธิบายว่าเนื้อหามาจากหนังสือเก่าและ social network
-- [ChokF Thai Food](https://huggingface.co/datasets/ChokF/thai_food): ชื่อเมนู วัตถุดิบ เครื่องปรุง และวิธีทำแยกคอลัมน์ โดย dataset card ระบุ CC BY 4.0
+- `dataset/สูตรอาหารทั่วไป.csv` — เมนูพื้นฐานข้ามวัฒนธรรม
+- `dataset/สูตรอาหารไทย.csv` — อาหาร ขนม และเครื่องดื่มไทย
+- `dataset/สูตรอาหารนานาชาติ.csv` — สูตรจากรูปแบบอาหารต่างประเทศ
 
-CSV ที่คลีนและรวมทั้งสองชุดอยู่ใน Git เพื่อใช้ร่วมกัน ส่วนข้อมูลต้นฉบับอยู่ใน `data/raw/` และไม่ถูก commit ป้าย license ของ dataset ไม่ได้ยืนยันสิทธิ์ของต้นฉบับทุกสูตรโดยอัตโนมัติ จึงควรตรวจ provenance และเงื่อนไขของแหล่งเดิมก่อนเผยแพร่ต่อในวงกว้าง รายละเอียด attribution, revision และ checksum อยู่ใน [ทะเบียนแหล่งข้อมูล](docs/dataset_sources.md) และ [source manifest](docs/source_manifest.json)
+ทั้งสามไฟล์ใช้ schema เดียวกัน 6 คอลัมน์ภาษาไทย และหนึ่งสูตรอยู่ในไฟล์หลักเพียงหมวดเดียว มีไฟล์ประกอบ 5 รายการใน `dataset/metadata/` สำหรับวัตถุดิบ คุณลักษณะ แหล่งอ้างอิง พจนานุกรม และกฎข้อจำกัด
 
-### กระบวนการ NLP และ Retrieval-Augmented Generation
+คลังที่สร้างจาก source revisions ที่ตรึงไว้มี **1,254 สูตร**: อาหารทั่วไป 9, อาหารไทย 1,143 และอาหารนานาชาติ 102 สูตร ข้อมูลตั้งต้นมาจาก PyThaiNLP 159 แถวและ ChokF 1,023 แถว; เพิ่ม Wikibooks ไทยจากหน้าในหมวดสูตรอาหาร และ Wikibooks อังกฤษที่คัดจากตัวอย่าง 240 หน้าในหมวด 3,836 หน้า มีคู่ต้นฉบับ–คำแปลอังกฤษเป็นไทย 100 คู่ การคัดตัวอย่างนี้ไม่ใช่การครอบคลุม Wikibooks ทั้งหมด และจำนวน 1,254 ยังต่ำกว่าเป้าหมายระยะยาว 3,000–5,000 สูตร จึงควรเพิ่มแหล่งที่เผยแพร่ต่อได้และตรวจคำแปลก่อนอ้างว่าเป็นคลังคัมภีร์อาหารที่ครอบคลุม
 
-CSV เป็นรูปแบบจัดเก็บ ไม่ใช่หน่วยที่กำหนดว่าต้อง chunk อย่างไร ข้อมูลหนึ่งแถวแทนหนึ่งสูตรและมีคอลัมน์แยกชื่อ วัตถุดิบ ขั้นตอน และแหล่งอ้างอิง จึงควรเริ่มจาก retrieval ระดับสูตร แล้วใช้ผลทดลองตัดสินว่าจะ chunk เพิ่มหรือไม่ แนวทางนี้ทำให้คำตอบเรื่องเมนู วัตถุดิบ และวิธีทำยังย้อนกลับไปที่สูตรเดียวกันได้
+รายละเอียดสิทธิ์ที่ประกาศ ข้อควรตรวจของ provenance และ revision/hash อยู่ใน [แหล่งข้อมูลและ attribution](docs/dataset_sources.md) และ [source manifest](docs/source_manifest.json) ข้อมูล raw เก็บไว้ใน `data/raw/` ในเครื่องและถูก Git ignore; CSV ที่คลีนเป็นไฟล์สำหรับผู้ร่วมงานใช้ต่อได้
 
-```mermaid
-flowchart LR
-  A[CSV row + recipe fields] --> B[Normalize while keeping source text]
-  B --> C1[Thai tokenize for lexical index]
-  B --> C2[Build recipe and field views]
-  C2 --> D[Thai-capable text embeddings]
-  C1 --> E[Lexical retrieval]
-  D --> F[Dense retrieval]
-  Q[Thai user query] --> Q1[Tokenize and parse ingredients/constraints]
-  Q --> Q2[Query embedding]
-  Q1 --> E
-  Q1 --> G[Structured ingredient filters]
-  Q2 --> F
-  E --> H[Hybrid ranking by recipe ID]
-  F --> H
-  G --> H
-  H --> I[Fetch full recipe + provenance]
-  I --> J[Grounded answer with citations]
-```
+## กระบวนการ NLP และ RAG
 
-กระบวนการที่เสนอสำหรับทำ baseline และการทดลองมีดังนี้:
+### 1. เตรียมข้อมูลและรักษาหลักฐาน
 
-1. **อ่านข้อมูลแบบมีโครงสร้าง:** อ่าน CSV ด้วย CSV parser แล้วแยกรายการใน `วัตถุดิบ` ด้วยตัวคั่น ` | `; `วิธีทำ` เป็นข้อความ และ `แหล่งที่มา`/`ลำดับแถวต้นทาง` ใช้ย้อนแหล่งต้นทาง อย่าตัด CSV ด้วย comma ธรรมดา เพราะข้อความอาจมี comma อยู่ภายใน เก็บ `รหัสสูตร` เป็นกุญแจเชื่อมตลอด pipeline
-2. **Normalize ข้อความ:** ใช้ Unicode normalization และทำความสะอาด whitespace โดยรักษาคำไทย ตัวเลข ปริมาณ หน่วย และข้อความเดิมไว้ สร้าง field สำหรับ retrieval แยกจาก source text เพื่อปรับ preprocessing โดยไม่ทำลายข้อมูลอ้างอิง
-3. **ทำ Thai tokenization สำหรับ lexical retrieval:** ใช้ PyThaiNLP `word_tokenize` เป็น baseline โดยเริ่มทดลอง `newmm` แล้วเปรียบเทียบกับตัวเลือกหรือพจนานุกรมวัตถุดิบที่ปรับเพิ่มได้ ใช้การตัดคำแบบเดียวกันกับเอกสารและ query สำหรับ BM25/การค้นคำตรง เก็บผล tokenizer และเวอร์ชันไว้เพื่อทำซ้ำ
-4. **สร้าง retrieval documents:** เริ่มด้วยหนึ่ง document ต่อสูตร โดยประกอบชื่อเมนู วัตถุดิบ และวิธีทำจากคอลัมน์ที่มีข้อมูล พร้อมแนบ `รหัสสูตร` และแหล่งที่มา อีก baseline ที่ควรเปรียบเทียบคือทำ document แยกตามมุมมอง เช่น ชื่อเมนู, วัตถุดิบ, และขั้นตอน แล้วรวมผลกลับด้วย `รหัสสูตร`
-5. **ตัดสินใจเรื่อง chunking จากข้อมูลและผลวัด:** อย่าเริ่มด้วยการแบ่งข้อความทุก N tokens โดยอัตโนมัติ สำหรับสูตรที่สั้นและเป็นระเบียนชัดเจน การค้นหนึ่งสูตรต่อ document ทำให้ context ครบและอ้างที่มาง่าย หากสูตรยาวหรือการค้นส่วนวิธีทำได้ไม่ดี ให้ทดลองแบ่งตามหัวข้อหรือกลุ่มขั้นตอนตามธรรมชาติ เก็บ `รหัสสูตร`, ช่วง/หัวข้อ, และ provenance ในทุก chunk แล้วดึงสูตรเต็มกลับมาก่อนสร้างคำตอบ หลีกเลี่ยงการตัดกลางวัตถุดิบ ปริมาณ หรือประโยคขั้นตอน
-6. **สร้าง dense embeddings:** ป้อน query และ retrieval document ให้ embedding model เดียวกันหรือโมเดลที่ออกแบบให้ทำงานคู่กัน เวกเตอร์ใช้จัดอันดับข้อความที่มีความหมายใกล้กัน การตัดคำของ PyThaiNLP ใช้กับ lexical branch; สำหรับ embedding ให้ป้อนข้อความที่ normalize แล้วและใช้ tokenizer/format ตามข้อกำหนดของ embedding model การแทรกช่องว่างจาก word tokenizer ก่อน embed ต้องวัดเปรียบเทียบก่อนใช้
-7. **ค้นแบบ hybrid และกรองวัตถุดิบ:** ใช้ BM25/lexical search หา token และชื่อที่ตรง ใช้ cosine similarity หรือคะแนนที่โมเดลกำหนดหา semantic candidates และใช้ structured matching ตรวจวัตถุดิบจากรายการจริง แยก candidates และรวมอันดับ lexical/dense เช่นด้วย rank fusion ก่อนจัดอันดับสุดท้าย การค้น semantic เพียงอย่างเดียวไม่ยืนยันว่ามีวัตถุดิบในสูตร
-8. **เรียกสูตรเต็มและสร้างคำตอบ:** ใช้ผลค้นหาเพื่อดึงระเบียนเต็มจาก CSV ด้วย `รหัสสูตร` ส่งเฉพาะหลักฐานที่เกี่ยวข้องให้ LLM สรุปเป็นภาษาไทย แสดงวัตถุดิบที่ตรง/ขาดและแหล่งอ้างอิง ไม่เติมเวลา ปริมาณ หรือขั้นตอนที่ไม่มีในระเบียน
-9. **ประเมินและเปรียบเทียบ:** ทำชุด query ภาษาไทยพร้อมสูตรที่เกี่ยวข้องและวัตถุดิบที่คาดหวัง ครอบคลุมค้นชื่อเมนู ค้นด้วยวัตถุดิบ คำสะกด/คำเรียกต่างกัน และข้อจำกัด เปรียบเทียบ exact/lexical, dense, hybrid, hybrid + structured filtering และทางเลือกการ chunk โดยใช้ Recall@k, MRR หรือ nDCG สำหรับ retrieval และ precision/recall/F1 สำหรับการจับวัตถุดิบ ตรวจ citation และข้อความที่ไม่มีหลักฐานแยกต่างหาก
+`backend/data/fetch_sources.ipynb` ดาวน์โหลดเฉพาะ revision ที่ตรึงไว้ใน resources และตรวจ SHA-256 ส่วน `prepare_recipes.ipynb` อ่าน Parquet/CSV/JSONL ด้วยตัวอ่านที่เหมาะสม แปลงชื่อ วัตถุดิบ และวิธีทำเข้า schema เดียวกัน ตรวจฟิลด์ที่จำเป็น เลือกสูตรตัวแทนเมื่อชื่อเมนูซ้ำ และเก็บ source references ของทุกระเบียนที่ถูกรวม การแปลจาก Wikibooks อังกฤษเก็บเป็นคู่ต้นฉบับ–คำแปลโดยผูก page ID, revision และ hash; สถานะระบุชัดว่ายังไม่ได้รับการตรวจโดยมนุษย์
 
-**Embedding model และ vector store ยังไม่ควรล็อกก่อนการทดลองภาษาไทย** ให้เริ่มด้วย pretrained Thai-capable หรือ multilingual sentence-embedding candidates จากนั้นเทียบผลบนชุด query เดียวกัน วัดคุณภาพ retrieval, latency และทรัพยากร สำหรับคลังเริ่มต้นสามารถคำนวณ similarity กับเวกเตอร์ในหน่วยความจำหรือใช้ flat index ได้ก่อน; ค่อยเลือก vector database เมื่อขนาดข้อมูลและการใช้งานต้องการ persistence หรือการค้นที่ขยายขนาดได้ Index ทั้งหมดต้องสร้างใหม่จาก CSV ได้
+ค่าปริมาณ เวลา จำนวนเสิร์ฟ หรืออุปกรณ์ไม่ถูกเดา ค่าเวลา/จำนวนเสิร์ฟที่มีหลักฐานและอ่านได้เก็บเป็นคุณลักษณะแบบแถวใน metadata จึงไม่เพิ่มคอลัมน์ว่างให้สูตรส่วนใหญ่ ข้อมูลแพ้อาหารเป็นกฎคัดกรองคำที่พบ ไม่ใช่คำรับรองว่าสูตรปลอดภัย
 
-แนวทางประเมินแบบเป็นขั้นนี้เหมาะกับโปรเจกต์ NLP เพราะสามารถรายงานผล tokenizer, การแทนข้อความ, retrieval, การจับวัตถุดิบ, chunking และการผสาน LLM เป็นการทดลองแยกส่วน แทนการวัดเพียงว่าระบบตอบได้หรือไม่
+### 2. อ่าน CSV และสร้าง documents
 
-### LLM, API และเว็บ
+CSV เป็นตาราง ไม่ได้บังคับให้ต้องแบ่ง chunk ทันที ขั้นแรกควรอ่านแต่ละแถวด้วย CSV parser เชื่อม metadata ผ่าน `รหัสสูตร` แล้วสร้าง baseline หนึ่ง document ต่อสูตร โดยรวบชื่อเมนู วัตถุดิบ วิธีทำ และ metadata ที่มีหลักฐานไว้ด้วยกัน เหตุผลคือสูตรหนึ่งแถวมีขอบเขตชัด ดึงสูตรเต็มและอ้างแหล่งเดียวกันได้ง่าย
 
-LLM ทำหน้าที่เรียบเรียงคำตอบจากบริบทสูตรที่ค้นพบ ไม่ใช่ฐานข้อมูลสูตรหรือผู้ตัดสินข้อเท็จจริง โครงการจึงออกแบบ provider interface ไว้เพื่อให้เปลี่ยนผู้ให้บริการได้ และเก็บ API key ไว้ฝั่ง backend เท่านั้น
+หากสูตรยาวหรือผลทดลองพบว่าค้นขั้นตอนเฉพาะได้ไม่ดี ให้เปรียบเทียบกับการแบ่งตามส่วนผสมหรือกลุ่มขั้นตอนตามธรรมชาติ ไม่ตัดทุกข้อความตามจำนวนตัวอักษร/โทเคนโดยไม่ดูขอบเขต ทุก chunk ต้องเก็บ `รหัสสูตร`, ประเภท field/ตำแหน่ง และ source IDs เพื่อเรียกสูตรเต็มกลับมาก่อนตอบ
 
-**Typhoon 2.5** เป็นตัวเลือกสำหรับทดลองสร้างคำตอบภาษาไทย โดย model ID ที่เอกสารระบุคือ `typhoon-v2.5-30b-a3b-instruct` และมี API แบบ OpenAI-compatible ที่ `https://api.opentyphoon.ai/v1` เอกสารบริการอธิบาย API ว่าเป็น research showcase/beta และระบุการเก็บ usage data เพื่อปรับปรุงบริการ ดังนั้นก่อนเชื่อมต่อจริงให้ตรวจราคา rate limits เงื่อนไข และ privacy notice ล่าสุดอีกครั้ง โมเดลสร้างคำตอบกับ embedding model เป็นคนละหน้าที่ และไม่ควรสมมติว่า API สำหรับข้อความมี embedding ให้ด้วย
+### 3. Tokenization และ embedding
 
-Backend จะรับผิดชอบ API, การค้นสูตร, validation และการเรียก LLM ส่วนเว็บภาษาไทยมีเป้าหมายให้ผู้ใช้เพิ่ม/ลบวัตถุดิบ เลือกข้อจำกัด ดูสูตรที่ตรง วัตถุดิบที่ขาด ขั้นตอน และ source references
+สำหรับ lexical branch ให้ทดลอง PyThaiNLP `newmm` เป็น baseline ร่วมกับพจนานุกรมคำเรียกวัตถุดิบ และใช้การ normalize/tokenize แบบเดียวกันทั้ง corpus กับ query เพื่อสร้าง BM25 index ส่วน dense branch ใช้ tokenizer ที่มากับ embedding model; ไม่ควรนำผลตัดคำไปแทรกช่องว่างก่อน embed จนกว่าจะวัดผลเปรียบเทียบ
 
-## แนวทางเลือกเครื่องมือ
+ตัวเลือก embedding ที่ควร benchmark ได้แก่ multilingual E5-small และ BGE-M3 โดยตรึง revision, preprocessing และ query set เดียวกัน เปรียบเทียบ Recall@10, MRR/nDCG@10, latency และหน่วยความจำก่อนเลือกโมเดลหรือ vector store ระดับคลังเริ่มต้นอาจใช้ flat cosine/NumPy ได้ ไม่จำเป็นต้องเริ่มด้วยฐานข้อมูลเวกเตอร์
 
-| ส่วน | เครื่องมือหรือแนวทาง |
-|---|---|
-| Data pipeline | Python 3.10+, PyArrow สำหรับอ่าน Parquet, Python CSV และ Hugging Face Hub สำหรับเข้าถึงชุดข้อมูล |
-| Canonical corpus | CSV UTF-8 หกคอลัมน์; vector index เป็นดัชนีสร้างใหม่ ไม่ใช่ source of truth |
-| Ingredient matching | Structured filtering จากรายการวัตถุดิบในสูตร |
-| Text retrieval | เปรียบเทียบ lexical search กับ Thai-capable embeddings และ hybrid retrieval ด้วยชุดประเมินภาษาไทยก่อนเลือก vector store |
-| LLM | Provider interface; Typhoon 2.5 เป็นผู้สมัครสำหรับสร้างคำตอบภาษาไทย |
-| Backend | แยกบริการ Python API จาก frontend; เลือก framework หลังวาง API contract และข้อกำหนด deployment |
-| Frontend | แนวทางเริ่มต้น React + TypeScript + Vite สำหรับ UI ภาษาไทย |
-| Evaluation | ชุดคำถามภาษาไทยสำหรับวัด retrieval, ingredient matching, citation correctness และ unsupported claims |
+### 4. ค้นแบบ hybrid และตรวจวัตถุดิบ
 
-การเลือก embedding, vector database และ framework สำหรับ backend ควรอิงผล benchmark, ความเรียบง่ายในการดูแล, ค่าใช้จ่าย และข้อจำกัด deployment ไม่ยึดติดผู้ให้บริการหรือเทคโนโลยีล่วงหน้า
+วิเคราะห์คำถามเพื่อแยกชื่อเมนู วัตถุดิบที่มี คำปฏิเสธ ข้อห้าม และความชอบ เช่น เผ็ด แซ่บ รสอ่อน หรือทำง่าย ค้น lexical และ semantic แล้วรวมอันดับด้วย recipe ID ใช้ structured matching ตรวจจากรายการวัตถุดิบจริงเพื่อคำนวณของที่ตรง/ขาดและบังคับข้อห้าม; คะแนน embedding สูงไม่ใช่หลักฐานว่าสูตรมีวัตถุดิบนั้น
 
-## เครื่องมือสำหรับเตรียมข้อมูล
+คำอย่าง “เผ็ด” หรือ “รสอ่อน” เป็นความชอบที่ LLM ช่วยตีความได้ แต่จะยืนยันระดับรสไม่ได้หากไม่มีข้อมูล สูตรที่ไม่มีเวลาไม่ควรถูกยืนยันว่าอยู่ในเวลาที่ผู้ใช้กำหนด คำขอเกี่ยวกับโรคไม่ใช่คำวินิจฉัยหรือคำแนะนำทางการแพทย์ และการไม่พบสารก่อภูมิแพ้ในข้อความสูตรไม่รับรองว่าไม่มีการปนเปื้อนหรือส่วนผสมแฝง
 
-ต้องใช้ Python 3.10 ขึ้นไป ติดตั้ง dependencies ของ data pipeline และเชื่อมต่อ Hugging Face เพื่อดาวน์โหลดข้อมูลครั้งแรก:
+### 5. ส่งหลักฐานให้ LLM และประเมินผล
+
+หลังค้นคืนให้ดึงสูตรเต็มจาก CSV ด้วย `รหัสสูตร` แล้วส่งข้อมูลสูตรและ source references ไปยัง LLM ผ่าน provider interface คำตอบควรแยกข้อเท็จจริงจากสูตร ของที่ขาด ข้อมูลไม่ทราบ และข้อความที่ LLM เรียบเรียง พร้อม citation ของสูตร ห้ามแต่งปริมาณ เวลา ขั้นตอน หรือคุณสมบัติสุขภาพ
+
+การประเมินสำหรับวิชา NLP ควรเตรียมคำถามไทย 300 ข้อ (development 200 / held-out test 100) แล้วเปรียบเทียบ BM25, dense, hybrid, structured ingredient filtering, พจนานุกรมวัตถุดิบ และวิธี chunk ด้วย Recall@k, MRR/nDCG, ingredient precision/recall/F1, violation rate, citation correctness และ unsupported claims แนวทางและ notebooks อยู่ใน `backend/retrieval/` และ `backend/llm/`; notebooks เหล่านั้นเป็นแผนทดลอง ยังไม่มี search, embeddings, LLM หรือ API runtime
+
+## แหล่งข้อมูลและเครื่องมือ
+
+- [PyThaiNLP Thai Food Recipe v1.0](https://huggingface.co/datasets/pythainlp/thai_food_v1.0) — ภาษาไทย ฟิลด์ชื่อและข้อความสูตร; dataset card ระบุ CC0-1.0 แต่ provenance ของหนังสือ/social network ต้นทางยังต้องพิจารณา
+- [ChokF Thai Food](https://huggingface.co/datasets/ChokF/thai_food) — ภาษาไทย แยกชื่อ วัตถุดิบ เครื่องปรุง วิธีทำ; dataset card ระบุ CC BY 4.0 โดยยังไม่ได้ยืนยันที่มารายสูตรครบถ้วน
+- [Wikibooks ภาษาไทย: หมวดสูตรอาหาร](https://th.wikibooks.org/wiki/หมวดหมู่:สูตรอาหาร) — เพิ่มสูตรไทยและเมนูที่เผยแพร่ตามเงื่อนไขของ Wikibooks
+- [Wikibooks ภาษาอังกฤษ: Recipes](https://en.wikibooks.org/wiki/Category:Recipes) — ตัวอย่างสำหรับแปลเป็นไทย; การดัดแปลงต้องรักษา attribution และเงื่อนไข share-alike ตาม [Wikibooks:Copyrights](https://en.wikibooks.org/wiki/Wikibooks:Copyrights)
+
+เครื่องมือที่ใช้เตรียมข้อมูลคือ Python, PyArrow สำหรับ Parquet, CSV/JSONL parser และ Jupyter notebooks ส่วน PyThaiNLP, multilingual E5/BGE-M3, NumPy index และ Typhoon 2.5 เป็นตัวเลือกสำหรับการทดลอง retrieval/LLM ในระยะต่อไป ยังไม่มีการล็อก embedding model หรือ vector database
+
+## เริ่มใช้งานข้อมูล
+
+ต้องใช้ Python 3.9 ขึ้นไป:
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install 'pyarrow>=14,<24' 'nbconvert>=7,<8' 'ipykernel>=6,<8'
-python -m nbconvert --execute --to notebook --stdout backend/data/fetch_sources.ipynb > /dev/null
-python -m nbconvert --execute --to notebook --stdout backend/data/prepare_recipes.ipynb > /dev/null
+python -m pip install -e '.[notebooks]'
 ```
 
-รันคำสั่งจาก repository root หรือเปิด notebooks แล้วเลือก Run All โดยรัน `fetch_sources.ipynb` ก่อน `prepare_recipes.ipynb` คำสั่งข้างต้นไม่สร้างสำเนา notebook เพิ่มในโครงการ
+ไฟล์ CSV พร้อมใช้โดยตรงจาก `dataset/` โดยใช้ encoding UTF-8 และเชื่อมตาราง metadata ผ่าน `รหัสสูตร` แยกรายการวัตถุดิบในคอลัมน์ `วัตถุดิบ` ด้วย ` | ` หลังอ่าน CSV ด้วย parser แล้ว ไม่ควร split ไฟล์ CSV ด้วย comma เอง เพราะเซลล์มีเครื่องหมาย comma และ newline ได้
 
-ไฟล์ [recipes_master.csv](data/processed/recipes_master.csv) เป็น CSV ที่คลีนและรวมทั้งสองชุดไว้ใน Git แล้ว ผู้ร่วมงานสามารถใช้ไฟล์นี้ได้โดยไม่ต้องรัน pipeline ซ้ำ คอลัมน์วัตถุดิบใช้ ` | ` คั่นรายการ ดู schema ใน [พจนานุกรมข้อมูล](docs/data_dictionary.md) และวิธีได้มาของชุดข้อมูลใน [ทะเบียนแหล่งข้อมูล](docs/dataset_sources.md)
+หากต้องสร้างผลข้อมูลซ้ำ ให้เปิดและรัน notebooks จาก repository root ตามลำดับ:
 
-สำหรับตรวจ pipeline ในสภาพแวดล้อมพัฒนา:
+1. `backend/data/fetch_sources.ipynb` — ดาวน์โหลด Wikibooks revisions ที่ตรึงไว้ (ต้องเชื่อมต่ออินเทอร์เน็ต)
+2. `backend/data/review_translations.ipynb` — ตรวจ revision/hash ตัวเลข และจำนวนรายการส่วนผสมเทียบต้นฉบับ
+3. `backend/data/prepare_recipes.ipynb` — สร้าง CSV, metadata, รายงานคุณภาพ และ source manifest
 
-```sh
-python -m unittest discover -s tests/data -v
-```
+`fetch_sources.ipynb` ดาวน์โหลด PyThaiNLP และ ChokF จาก revision ที่ตรึงไว้ พร้อมตรวจขนาด/SHA-256; จากนั้นดาวน์โหลด Wikibooks ตาม page IDs/revisions ที่ pin ไว้ เนื่องจาก raw ไม่ติดตามใน Git ต้องเชื่อมต่ออินเทอร์เน็ตเมื่อสร้าง raw บนเครื่องใหม่ คำแปล 100 คู่และ selection resources อยู่ใน Git เพื่อให้การสร้างผลซ้ำไม่ต้องแปลใหม่
 
 ## โครงสร้างโครงการ
 
 ```text
 .
 ├── README.md
+├── PLAN.md
+├── pyproject.toml
 ├── .env.example
-├── docs/
-│   ├── architecture.md
-│   ├── data_dictionary.md
-│   ├── dataset_sources.md
-│   ├── source_manifest.json
-│   └── roadmap.md
-├── data/
-│   ├── raw/                  # ต้นฉบับในเครื่อง (Git ignored)
-│   └── processed/
-│       └── recipes_master.csv # CSV ที่คลีนและรวมแล้ว (ติดตามใน Git)
-├── reports/data_quality/
+├── data/raw/                         # raw local; Git ignored
+│   ├── pythainlp/
+│   ├── chokf/
+│   └── wikibooks/{th,en}/
+├── dataset/                          # CSV พร้อมใช้
+│   ├── สูตรอาหารทั่วไป.csv
+│   ├── สูตรอาหารไทย.csv
+│   ├── สูตรอาหารนานาชาติ.csv
+│   └── metadata/                     # 5 CSV เชื่อมด้วยรหัสสูตร
 ├── backend/
-│   ├── data/                 # notebooks สำหรับดาวน์โหลดและเตรียมข้อมูล
-│   ├── retrieval/            # notebook สำหรับออกแบบระบบค้นคืน
-│   ├── llm/                  # notebook สำหรับออกแบบ LLM provider
-│   └── src/food_rag/api/     # backend API
-├── frontend/src/             # เว็บภาษาไทย
-└── tests/data/
+│   ├── data/                          # ingest, translate review, cleaning notebooks
+│   ├── retrieval/                     # 4 NLP/RAG experiment notebooks
+│   ├── llm/grounded_answers.ipynb
+│   └── src/food_rag/api/              # API placeholder
+├── docs/                              # architecture, schema, sources, roadmap, manifest
+├── reports/
+│   ├── data_quality/
+│   └── evaluation/
+└── frontend/src/                      # UI placeholder
 ```
 
-## เอกสารอ้างอิง
+## ข้อจำกัดและการต่อยอด
 
-- [Architecture](docs/architecture.md)
-- [Data dictionary](docs/data_dictionary.md)
-- [Dataset sources](docs/dataset_sources.md)
+- Corpus เป็นชุดเริ่มต้นสำหรับ baseline RAG ไม่ใช่คลังครบทุกเมนู; จำนวนยังต่ำกว่าเป้าหมายระยะยาว 3,000–5,000 และตัวอย่าง Wikibooks อังกฤษไม่ได้ครอบคลุมทั้งหมวด
+- คำแปล 100 คู่ผ่าน structural check ของผู้ช่วย แต่ยังไม่ใช่ human-reviewed translation; ให้ทบทวนความหมาย/หน่วยก่อนใช้งานจริงในวงกว้าง
+- จำนวนวัตถุดิบที่ไม่ระบุปริมาณ เวลา ความยาก ความเผ็ด และอุปกรณ์คง unknown หากไม่มีหลักฐาน
+- สูตรชื่อซ้ำเลือกตัวแทนหนึ่งสูตรโดยไม่ผสมวิธีทำ; คู่ชื่อใกล้เคียงที่ไม่ชัดเก็บในรายงานให้ทบทวน
+- สิทธิ์ที่ dataset card ประกาศไม่ยืนยันที่มาของต้นฉบับทุกรายการ; ตรวจเงื่อนไขก่อนเผยแพร่หรือให้บริการเชิงพาณิชย์
+- API key สำหรับ provider ในอนาคตต้องอยู่ environment ฝั่ง backend ห้ามใส่ใน frontend, README หรือ Git
+
+## เอกสาร
+
+- [สถาปัตยกรรม](docs/architecture.md)
+- [พจนานุกรมข้อมูล](docs/data_dictionary.md)
+- [แหล่งข้อมูลและ attribution](docs/dataset_sources.md)
 - [Roadmap](docs/roadmap.md)
-- [Source manifest](docs/source_manifest.json)
-- [Quality report](reports/data_quality/data_quality_report.md)
-- [PyThaiNLP word tokenization](https://pythainlp.org/docs/5.4.0/api/tokenize.html)
-- [Sentence Transformers embeddings at Hugging Face](https://huggingface.co/docs/hub/en/sentence-transformers)
-- [RAG for Knowledge-Intensive NLP Tasks (Lewis et al., NeurIPS 2020)](https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html)
-
-## เอกสารโมเดลและ API
-
-- [Typhoon 2.5 model](https://opentyphoon.ai/model/typhoon2-5)
-- [Typhoon API quickstart](https://docs.opentyphoon.ai/en/quickstart/)
-- [Typhoon model IDs](https://docs.opentyphoon.ai/en/models/)
-- [Typhoon FAQ: API, usage data และ privacy](https://docs.opentyphoon.ai/en/faq/)
+- [รายงานคุณภาพข้อมูล](reports/data_quality/data_quality_report.md)
+- [แผนโครงการ](PLAN.md)

@@ -1,27 +1,37 @@
 # แหล่งข้อมูลและ attribution
 
-ไฟล์ CSV กลางรวมข้อมูลจากสองชุดต่อไปนี้ตามคำขอของเจ้าของโครงการ Revision, checksum และจำนวนแถวต้นฉบับบันทึกไว้ใน [source manifest](source_manifest.json) เลขแถวใน CSV เริ่มนับจาก 0 และอ้างอิงลำดับของไฟล์ตาม revision นั้น
+รายละเอียดจำนวนแถว raw, revision, checksum, page IDs และ SHA-256 รายหน้าอยู่ใน [source manifest](source_manifest.json) ชุดข้อมูล raw อยู่ใน `data/raw/` และไม่ commit; สคริปต์/notebooks ใช้ revision ที่ตรึงไว้เพื่อลดการเปลี่ยนผลจากข้อมูลต้นทางรุ่นใหม่
 
 ## PyThaiNLP Thai Food Recipe v1.0
 
-- ผู้เผยแพร่ dataset: [PyThaiNLP](https://huggingface.co/pythainlp)
-- Dataset: [pythainlp/thai_food_v1.0](https://huggingface.co/datasets/pythainlp/thai_food_v1.0)
-- [Dataset card ที่ตรึง revision](https://huggingface.co/datasets/pythainlp/thai_food_v1.0/blob/1787e78555f8faf2980b1db237450ceda37a8356/README.md) ระบุ CC0-1.0 และบอกว่าข้อมูลมาจากหนังสือเก่าและ social network
-- การเปลี่ยนแปลง: แยกชื่อ วัตถุดิบ และวิธีทำจากข้อความรวม; ทำความสะอาด whitespace; ดึงวัตถุดิบที่ระบุในวิธีทำบางแถว; เชื่อมสูตรที่ต้นฉบับอ้างถึง; คัดข้อมูลไม่สมบูรณ์และชื่อซ้ำ
+- แหล่ง: [dataset card](https://huggingface.co/datasets/pythainlp/thai_food_v1.0), revision `1787e78555f8faf2980b1db237450ceda37a8356`
+- จำนวนดิบ: 159 แถว; ไฟล์ต้นทาง `data/train-00000-of-00001-e8b362f32bb3715c.parquet` ดาวน์โหลดจาก revision ข้างต้นมาเก็บเป็น `data/raw/pythainlp/train.parquet`; raw SHA-256/ขนาด/วันรับไฟล์อยู่ใน manifest
+- Dataset card ระบุ CC0-1.0 แต่บอกว่าข้อความมาจากหนังสือเก่าและ social network; ป้ายนี้ไม่ได้ยืนยันสิทธิ์ของแหล่งต้นทางทุกสูตร
+- การแปลง: แยกชื่อ วัตถุดิบ และวิธีทำจากข้อความรวม; คง ID แถวต้นทาง; ตัดข้อมูลที่ใช้เป็นสูตรไม่ได้; คง provenance ของ record ที่เชื่อมกับสูตรอื่น
 
 ## ChokF Thai Food
 
-- ผู้เผยแพร่ dataset: [ChokF](https://huggingface.co/ChokF)
-- Dataset: [ChokF/thai_food](https://huggingface.co/datasets/ChokF/thai_food)
-- [Dataset card ที่ตรึง revision](https://huggingface.co/datasets/ChokF/thai_food/blob/c614eb6fbf031d4a68575a753f90420d564f2fee/README.md) ระบุ [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) และเตือนว่าข้อมูลอาจมีคำหรือความหมายผิด
-- การเปลี่ยนแปลง: รวมคอลัมน์วัตถุดิบและเครื่องปรุงเป็นรายการเดียว; ทำความสะอาด whitespace; ปรับชื่อสะกดต่างที่ตรวจแล้วและคัดชื่อซ้ำ; เพิ่ม ID, source URL และเลขแถว
+- แหล่ง: [dataset card](https://huggingface.co/datasets/ChokF/thai_food), revision `c614eb6fbf031d4a68575a753f90420d564f2fee`
+- จำนวนดิบ: 1,023 แถว; ไฟล์ต้นทาง `thai_food_dataset.csv` ดาวน์โหลดจาก revision ข้างต้นมาเก็บเป็น `data/raw/chokf/source.csv`; raw SHA-256/ขนาด/วันรับไฟล์อยู่ใน manifest
+- Dataset card ระบุ CC BY 4.0 และเตือนว่าเนื้อหาอาจมีคำหรือความหมายไม่ถูกต้อง แต่ provenance ต้นฉบับรายสูตรยังไม่ครบ
+- การแปลง: รวมวัตถุดิบและเครื่องปรุงเป็นรายการเดียว, normalize whitespace/ชื่อที่ตรวจแล้ว, คัดรายการไม่สมบูรณ์และชื่อซ้ำ พร้อมคงหมายเลขแถว
 
-## แหล่งเพิ่มเติมสำหรับเติมข้อมูล
+## Wikibooks ภาษาไทย
 
-สูตรเกี๊ยวกุ้งของ PyThaiNLP มีเฉพาะการเตรียมวัตถุดิบและน้ำซุป จึงเติมแผ่นเกี๊ยวและสรุปวิธีห่อ/ต้มโดยอ้างอิง [สูตรเกี๊ยวกุ้งต้ม โดย Sunday Sunnyday บน Wongnai](https://www.wongnai.com/recipes/ugc/2559b5fee035404b954461131f104f00) โดยติดป้ายส่วนที่เติมและใส่ URL ทั้งสองแหล่งในแถว CSV; ไม่อ้างว่าสูตรภายนอกเป็นสูตรต้นฉบับเดียวกัน
+- แหล่ง: [หมวดสูตรอาหารภาษาไทย](https://th.wikibooks.org/wiki/หมวดหมู่:สูตรอาหาร); คัดและตรึง 30 หน้าจากรายการที่พบ
+- เผยแพร่ภายใต้เงื่อนไข attribution/share-alike ของ [Wikibooks](https://en.wikibooks.org/wiki/Wikibooks:Copyrights); แต่ละหน้าเก็บ revision และ SHA-256
+- แยกหัวข้อสูตร ส่วนผสม วิธีทำ และ variants หากหัวข้อระบุชัด; หน้า copyright-review, template/บทความที่ไม่ใช่สูตร และหน้าที่ไม่มีวิธีทำถูกคัดออกพร้อมเหตุผล
 
-## ข้อจำกัดของแหล่งข้อมูล
+## Wikibooks ภาษาอังกฤษ
 
-Dataset cards ไม่เชื่อมทุกแถวกับผู้สร้างสูตรต้นฉบับหรืออธิบายสิทธิ์ต้นทางครบถ้วน จึงยังยืนยันสิทธิ์ของต้นฉบับแต่ละสูตรไม่ได้ แม้ผู้เผยแพร่ dataset จะระบุ license แล้ว โครงการบันทึก attribution และการเปลี่ยนแปลงไว้เพื่อให้ตรวจต่อได้ ก่อนนำไปเผยแพร่ในวงกว้างหรือเปิดบริการควรตรวจสิทธิ์ต้นทางและเงื่อนไขเพิ่มเติม
+- แหล่ง: [หมวด Recipes](https://en.wikibooks.org/wiki/Category:Recipes) มี 3,836 หน้าตาม snapshot ของการคัดเลือก
+- คัดตัวอย่าง 240 หน้าจากชื่อที่เรียงตามตัวอักษร แล้วตรวจเนื้อหาเพื่อเลือก 112 หน้าสูตรพร้อม revision/hash; ตัวอย่างนี้ไม่ใช่การเก็บทั้งหมวด
+- บันทึกคำแปลไทย 100 คู่ใน `backend/data/resources/translations/wikibooks_en.jsonl` ผูกกับ page ID, revision และ content SHA-256
+- สถานะทุกคู่เป็น `assistant_structural_check_only; not human reviewed`; numeric audit หลังตัด markup ไม่พบตัวเลขสูตรที่หายไปในคำแปล ส่วนจำนวนบรรทัดส่วนผสมที่ต่างกันยังเป็น candidate ให้ตรวจ เพราะบางสูตรบอกส่วนผสมเพิ่มในวิธีทำหรือแบ่ง/รวมรายการ
+- หน้าเนื้อหาไม่ครบ หน้าที่ไม่ใช่สูตร และกรณีที่มีสิทธิ์/ความปลอดภัย/ชนิดสัตว์ต้องพิจารณาแยก ถูกตัดออกพร้อมเหตุผลในรายงาน
 
-ต้นฉบับทั้งสองเก็บใน `data/raw/` ซึ่ง Git ignore; ไฟล์คลีน `data/processed/recipes_master.csv` ถูกติดตามใน Git เพื่อให้ผู้ร่วมงานใช้ร่วมกัน ดาวน์โหลด revision ที่ตรึงไว้ด้วย [fetch_sources.ipynb](../backend/data/fetch_sources.ipynb) ตาม README โดยสคริปต์ตรวจ SHA-256 และไม่เขียนทับ raw ที่มีอยู่
+## Attribution และการเปลี่ยนแปลง
+
+ทุกแถวที่เผยแพร่มี source URL และต้นทางที่ตรวจย้อนกลับได้; `แหล่งอ้างอิงสูตร.csv` ระบุ revision/hash/การเปลี่ยนแปลง ส่วนการแปลจาก Wikibooks ต้องคง attribution และเงื่อนไข share-alike ตามนโยบายของแหล่งต้นทาง โปรดตรวจเงื่อนไขล่าสุดก่อนนำไปใช้ในบริการหรือเผยแพร่ซ้ำ
+
+ค่า license จาก dataset card ถูกบันทึกตามที่ประกาศ ไม่ใช่ความเห็นทางกฎหมายและไม่รับรองสิทธิ์ที่มาของทุกสูตรโดยอัตโนมัติ ข้อมูลดิบไม่ถูกรวมใน Git; CSV คลีนและคำแปลที่อ้างอิงกลับไปต้นทางถูกติดตามใน Git ตามขอบเขตการใช้ของโครงการ
