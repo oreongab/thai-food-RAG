@@ -1,4 +1,22 @@
-recipe_id,name_th,reason
+รหัสรายการ,ชื่อรายการ,เหตุผล
 pythainlp-0031,เครื่องปรุงต่าง,multiple_recipe_reference
+pythainlp-0034,เกี๊ยวกุ้ง,incomplete_source_supplement_not_used_in_this_pipeline
 pythainlp-0091,ไข่ในรัง,depends_on_missing_recipe
 pythainlp-0107,การเทียบสำรับเป็นชุด,menu_planning_not_recipe
+wikibooks-th-21005,ตำราอาหาร:ผัดบรอกโคลีกุ้ง,copyright_template_requires_review
+wikibooks-th-20515,แม่แบบ:สูตรอาหาร,template_not_recipe
+wikibooks-th-21004,ตำราอาหาร:แกงจืดเต้าหู้หมูสับ,copyright_template_requires_review
+wikibooks-th-23738,ตำราอาหาร:แฮมเบอร์เกอร์,source_has_no_method_section
+wikibooks-en-457524,Cookbook:Biltong (Zambian Dried and Salted Meat),raw_meat_drying_method_requires_food_safety_review
+wikibooks-en-202245,Cookbook:Chipotle Fish n' Chips,source_has_no_ingredient_list
+wikibooks-en-165766,Cookbook:Fleischnacka (Alsatian Meat and Pasta Roll),source_has_no_ingredient_list_and_relies_on_unlisted_quantities
+wikibooks-en-47387,Cookbook:Gunkanmaki (Topped Oval Sushi),source_has_no_ingredient_list
+wikibooks-en-155858,Cookbook:Galaktoboureko (Greek Semolina Custard Pastry),source_has_no_ingredient_or_method_sections
+wikibooks-en-422179,Cookbook:Onion Confit,source_has_no_ingredient_list
+wikibooks-en-203947,Cookbook:Roast Beef Round with Au Jus,source_recipe_targets_135F_for_medium_rare_below_current_usda_roast_guidance
+wikibooks-en-456947,Cookbook:Posho and Beans,source_has_no_ingredient_or_method_sections
+wikibooks-en-190214,Cookbook:Shark Fin Soup,source_has_no_quantified_ingredient_list_and_requires_species_review
+wikibooks-en-32897,Cookbook:Strawberry Rhubarb Pie,source_has_no_method_section
+wikibooks-en-77271,Cookbook:Spinach Salad,source_has_no_ingredient_list
+wikibooks-en-7374,Cookbook:Wheat Modak (Coconut Pastries),source_has_no_ingredient_list
+wikibooks-en-128587,Cookbook:Tortilla Soup,source_has_no_method_section

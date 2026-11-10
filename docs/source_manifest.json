@@ -1,25 +1,1237 @@
 {
-  "retrieved_on": "2026-11-07",
+  "clean_outputs": {
+    "database": "none",
+    "format": "UTF-8 CSV",
+    "metadata_tables": [
+      "วัตถุดิบรายสูตร.csv",
+      "คุณลักษณะสูตร.csv",
+      "แหล่งอ้างอิงสูตร.csv",
+      "พจนานุกรมวัตถุดิบ.csv",
+      "กฎข้อจำกัดอาหาร.csv"
+    ],
+    "recipe_categories": [
+      "สูตรอาหารทั่วไป.csv",
+      "สูตรอาหารไทย.csv",
+      "สูตรอาหารนานาชาติ.csv"
+    ]
+  },
+  "counts": {
+    "chokf_raw_rows": 1023,
+    "final_recipe_count": 1254,
+    "parsed_before_deduplication": 1304,
+    "pythainlp_raw_rows": 159,
+    "same_name_records_merged": 50,
+    "wikibooks_en_candidate_sample_pages": 240,
+    "wikibooks_en_saved_translation_pairs": 100,
+    "wikibooks_en_selected_recipe_pages": 112,
+    "wikibooks_th_pinned_pages": 30
+  },
+  "manifest_version": 1,
+  "policy": "Raw recipe text stays local under data/raw; this committed manifest records provenance and pinned revisions. Cleaned recipe data is exported as UTF-8 CSV under dataset/.",
   "sources": [
     {
-      "dataset": "pythainlp/thai_food_v1.0",
-      "url": "https://huggingface.co/datasets/pythainlp/thai_food_v1.0",
-      "revision": "1787e78555f8faf2980b1db237450ceda37a8356",
-      "path": "data/raw/pythainlp/train.parquet",
-      "sha256": "a626afdc1742070ea63c767cec50a8941c165d0fc99c1fcae4be310a92656836",
-      "rows": 159,
+      "dataset": "PyThaiNLP Thai Food Recipe v1.0",
       "declared_license": "CC0-1.0",
-      "review": "Dataset card license declared; original sources and rights not fully documented. Included in cleaned corpus at project owner request; verify before broader redistribution."
+      "license_review": "dataset card label recorded; upstream book/social-network provenance is not verified per recipe",
+      "raw_files": [
+        {
+          "bytes": 144676,
+          "local_retrieved_at": "2026-11-07T16:45:23.390044+00:00",
+          "path": "data/raw/pythainlp/train.parquet",
+          "sha256": "a626afdc1742070ea63c767cec50a8941c165d0fc99c1fcae4be310a92656836"
+        }
+      ],
+      "revision": "1787e78555f8faf2980b1db237450ceda37a8356",
+      "rows_read": 159,
+      "source_files": [
+        "data/train-00000-of-00001-e8b362f32bb3715c.parquet"
+      ],
+      "url": "https://huggingface.co/datasets/pythainlp/thai_food_v1.0"
     },
     {
-      "dataset": "ChokF/thai_food",
-      "url": "https://huggingface.co/datasets/ChokF/thai_food",
+      "dataset": "ChokF Thai Food",
+      "declared_license": "CC BY 4.0",
+      "license_review": "dataset card label recorded; original per-recipe provenance is not fully verified",
+      "raw_files": [
+        {
+          "bytes": 915939,
+          "local_retrieved_at": "2026-11-07T16:45:23.333563+00:00",
+          "path": "data/raw/chokf/source.csv",
+          "sha256": "cdc296ed9107f6ad795a2150434e50d44a9b5c773bdd15571100cec90dabd3e6"
+        }
+      ],
       "revision": "c614eb6fbf031d4a68575a753f90420d564f2fee",
-      "path": "data/raw/chokf/source.csv",
-      "sha256": "cdc296ed9107f6ad795a2150434e50d44a9b5c773bdd15571100cec90dabd3e6",
-      "rows": 1023,
-      "declared_license": "CC-BY-4.0",
-      "review": "Dataset card license declared; original sources and rights not fully documented. Included in cleaned corpus at project owner request; verify before broader redistribution."
+      "rows_read": 1023,
+      "source_files": [
+        "thai_food_dataset.csv"
+      ],
+      "url": "https://huggingface.co/datasets/ChokF/thai_food"
+    },
+    {
+      "category_member_count": 30,
+      "dataset": "Wikibooks Thai Recipes category",
+      "declared_license": "CC BY-SA 4.0 and GFDL per Wikibooks terms",
+      "license_review": "attribution and share-alike terms apply to adaptations; pages carrying copyright-review templates are excluded",
+      "pages": [
+        {
+          "content_sha256": "0eed364e4e043cea3186ddde3b1f226c1ba647c6bfbdae68943c84a9d7267a13",
+          "page_id": 19376,
+          "revision_id": 62922,
+          "revision_timestamp": "2023-10-27T08:30:49Z",
+          "title": "ตำราอาหาร:เค้ก 1-2-3-4"
+        },
+        {
+          "content_sha256": "a0b847dc6b010d937e9b0b34a6e52249cd34da6deb90c794880d4e38c60fde5d",
+          "page_id": 20879,
+          "revision_id": 53906,
+          "revision_timestamp": "2019-12-14T13:15:11Z",
+          "title": "ตำราอาหาร:บัวลอย"
+        },
+        {
+          "content_sha256": "68284428c58884d1ce0a65fe0f1b10b9f4404e36d97469f88620790e5c66e09b",
+          "page_id": 21005,
+          "revision_id": 53919,
+          "revision_timestamp": "2019-12-15T02:28:18Z",
+          "title": "ตำราอาหาร:ผัดบรอกโคลีกุ้ง"
+        },
+        {
+          "content_sha256": "428e4feb45ca44279551016d5eea92dc03b03545d3f14aa59ee6bbfd0a880ee5",
+          "page_id": 23833,
+          "revision_id": 62006,
+          "revision_timestamp": "2023-05-01T07:43:24Z",
+          "title": "ตำราอาหาร:ผัดไทย"
+        },
+        {
+          "content_sha256": "ee1d149b655765375064924046b6ebf05fc41de7d4e2697fcea4f86dfc2e2036",
+          "page_id": 23835,
+          "revision_id": 61424,
+          "revision_timestamp": "2022-12-21T07:50:00Z",
+          "title": "ตำราอาหาร:ทอดมันกุ้ง"
+        },
+        {
+          "content_sha256": "7f5111fbab4bb518dff83aa806da5e22a9b9fad7b05a609a302fd9b6eec5c0a1",
+          "page_id": 23847,
+          "revision_id": 61455,
+          "revision_timestamp": "2022-12-27T03:39:26Z",
+          "title": "ตำราอาหาร:พะแนงหมู"
+        },
+        {
+          "content_sha256": "7eb367ce9b72d15ea1d2e8f7e075c829253a39cedf9d0778477907a23a1e7a55",
+          "page_id": 23850,
+          "revision_id": 61456,
+          "revision_timestamp": "2022-12-27T04:08:12Z",
+          "title": "ตำราอาหาร:ต้มข่าไก่"
+        },
+        {
+          "content_sha256": "adda188be497de078eb722573cff45ce2dac4969f22252322cd0e71978aa67cd",
+          "page_id": 23853,
+          "revision_id": 61459,
+          "revision_timestamp": "2022-12-28T07:45:25Z",
+          "title": "ตำราอาหาร:ผัดกะเพราหมูสับ"
+        },
+        {
+          "content_sha256": "61708861fafecd2d933735f8b99dc5bb45af7ac63ad432bb11a8b913a70ee6bb",
+          "page_id": 23860,
+          "revision_id": 61473,
+          "revision_timestamp": "2022-12-30T16:45:57Z",
+          "title": "ตำราอาหาร:เบิฟบูร์กีญง"
+        },
+        {
+          "content_sha256": "8c6673f2cc3603875c4186de4595bf4525cb23be298911213486469452d8d2c7",
+          "page_id": 23870,
+          "revision_id": 61496,
+          "revision_timestamp": "2023-01-01T12:37:42Z",
+          "title": "ตำราอาหาร:ผัดพริกขิงหมู"
+        },
+        {
+          "content_sha256": "b48d17f5e43e1db0f8e76762a9e0c6d444f053019a147280c68c42c4bf1f5934",
+          "page_id": 23876,
+          "revision_id": 61518,
+          "revision_timestamp": "2023-01-05T05:46:39Z",
+          "title": "ตำราอาหาร:ปลาราดพริก"
+        },
+        {
+          "content_sha256": "4e52601d3a3cbcd17097e13520b5799ee6f58fcff01768a95374605ecd5c436d",
+          "page_id": 24641,
+          "revision_id": 63173,
+          "revision_timestamp": "2023-12-20T03:24:20Z",
+          "title": "ตำราอาหาร:ขนมปังปิ้ง"
+        },
+        {
+          "content_sha256": "7e717789c6c8e0f9ea5e0ff6d27ea4ffced3bc05b2b6802a917d436f4804457e",
+          "page_id": 24655,
+          "revision_id": 63170,
+          "revision_timestamp": "2023-12-18T13:38:49Z",
+          "title": "ตำราอาหาร:ทองเอก"
+        },
+        {
+          "content_sha256": "5c61212cbf6744d983fccd641fdc52d523258645479246baadcd3fb1db34fc20",
+          "page_id": 24658,
+          "revision_id": 63177,
+          "revision_timestamp": "2023-12-20T14:40:09Z",
+          "title": "ตำราอาหาร:เม็ดขนุน"
+        },
+        {
+          "content_sha256": "9bafd54bfb249cf79ecc721b6a2e33412c68c23cd441ec86d9df8e79d6c30a59",
+          "page_id": 24670,
+          "revision_id": 63202,
+          "revision_timestamp": "2023-12-24T12:40:36Z",
+          "title": "ตำราอาหาร:เสน่ห์จันทร์"
+        },
+        {
+          "content_sha256": "e6baca7efd69e85ccbd12c8b10fd14f0cf828eec67bd71a1cec36856f9e3103c",
+          "page_id": 24686,
+          "revision_id": 63348,
+          "revision_timestamp": "2024-01-02T09:20:05Z",
+          "title": "ตำราอาหาร:ดาราทอง"
+        },
+        {
+          "content_sha256": "9f8a620a2ab5cc0ec4156603f71a0f01aa2323c0cb25d0746f8251db90a51318",
+          "page_id": 24687,
+          "revision_id": 63351,
+          "revision_timestamp": "2024-01-02T12:32:07Z",
+          "title": "ตำราอาหาร:ทองม้วน"
+        },
+        {
+          "content_sha256": "73277fb54fb458d773f5904d0bc2811d4ef1a892a83da8f1bfa6db2f7a429254",
+          "page_id": 24695,
+          "revision_id": 63398,
+          "revision_timestamp": "2024-01-03T09:12:21Z",
+          "title": "ตำราอาหาร:ข้าวหมกไก่"
+        },
+        {
+          "content_sha256": "8a62ac0448f0aae8d31b21b1403bc2ac0ced021575598ea072f5716c5fa1b593",
+          "page_id": 24702,
+          "revision_id": 63437,
+          "revision_timestamp": "2024-01-06T12:21:14Z",
+          "title": "ตำราอาหาร:ข้าวผัดผงกะหรี่"
+        },
+        {
+          "content_sha256": "388ea89cc31cb88d3d993a083c6f8107d38fd9a3cf731bb485682e74bd05b883",
+          "page_id": 25597,
+          "revision_id": 65505,
+          "revision_timestamp": "2026-02-12T07:33:06Z",
+          "title": "ตำราอาหาร:ชานมไข่มุก"
+        },
+        {
+          "content_sha256": "a447f3533c672994a8784f46e07bc0b33d63c083d057e131ce8761af5cf55848",
+          "page_id": 19287,
+          "revision_id": 62620,
+          "revision_timestamp": "2023-09-10T01:07:39Z",
+          "title": "ตำราอาหาร:ไข่คน"
+        },
+        {
+          "content_sha256": "d2f7f89d842609e6367c05ded4fbc2702198a02255f3ea07d98efdbe8746c2e9",
+          "page_id": 20515,
+          "revision_id": 52361,
+          "revision_timestamp": "2019-09-14T02:02:00Z",
+          "title": "แม่แบบ:สูตรอาหาร"
+        },
+        {
+          "content_sha256": "e088690cd6281e4aa76de2c75f6bc507d0cae6a2d00fb456fefddb33608a5936",
+          "page_id": 21004,
+          "revision_id": 53915,
+          "revision_timestamp": "2019-12-15T02:23:59Z",
+          "title": "ตำราอาหาร:แกงจืดเต้าหู้หมูสับ"
+        },
+        {
+          "content_sha256": "ffdcd659ba9d763dba731b84f1bb176fbcfa987e13156541dce97d12ef2fab1f",
+          "page_id": 23738,
+          "revision_id": 62713,
+          "revision_timestamp": "2023-10-05T14:57:30Z",
+          "title": "ตำราอาหาร:แฮมเบอร์เกอร์"
+        },
+        {
+          "content_sha256": "ffc7a082ff5fb0069419d864be7d9a48d0fb7c946ca046c17015f60776ff1b85",
+          "page_id": 23873,
+          "revision_id": 61501,
+          "revision_timestamp": "2023-01-03T08:54:00Z",
+          "title": "ตำราอาหาร:แกงนพเก้า"
+        },
+        {
+          "content_sha256": "07b2927c40af64de752736cf029a661ced631e52b3cfa32099ddcc939fd45cd9",
+          "page_id": 23875,
+          "revision_id": 61505,
+          "revision_timestamp": "2023-01-04T05:26:35Z",
+          "title": "ตำราอาหาร:ไก่ผัดเม็ดมะม่วง"
+        },
+        {
+          "content_sha256": "bbf9f3438d4f90e303a1d3290775079c0f08b51dc2a12033de3afa6f2248c207",
+          "page_id": 23895,
+          "revision_id": 61622,
+          "revision_timestamp": "2023-01-16T01:40:49Z",
+          "title": "ตำราอาหาร:แกงเขียวหวาน"
+        },
+        {
+          "content_sha256": "b2d918aee093be2d799052289e26cce4665856b1c9b4caad75b1bcaf9381307e",
+          "page_id": 24700,
+          "revision_id": 63434,
+          "revision_timestamp": "2024-01-06T11:51:03Z",
+          "title": "ตำราอาหาร:ไก่ย่างบาร์บีคิวแบ็กยาร์ด"
+        },
+        {
+          "content_sha256": "f25b1cde8320bb4d1d036742417a13bd3c868525624bf06e1ede22f4f2971a9b",
+          "page_id": 24701,
+          "revision_id": 63436,
+          "revision_timestamp": "2024-01-06T12:05:02Z",
+          "title": "ตำราอาหาร:ไก่ทอดฮ็อตวิงส์"
+        },
+        {
+          "content_sha256": "04c9f766bcae80558b6d90c174e9418c3f0ac0965b3d339f653ec7dd0b87c896",
+          "page_id": 24705,
+          "revision_id": 63443,
+          "revision_timestamp": "2024-01-09T11:45:36Z",
+          "title": "ตำราอาหาร:ไก่ย่างกระป๋องเบียร์"
+        }
+      ],
+      "pinned_page_count": 30,
+      "raw_files": [
+        {
+          "bytes": 127490,
+          "local_retrieved_at": "2026-11-10T08:41:58.680490+00:00",
+          "path": "data/raw/wikibooks/th/pages.jsonl",
+          "sha256": "4ad90fbdc0f538fff1eba919c7f784dddd00e6feb85764788ee01c8ea7be3669"
+        }
+      ],
+      "selection_resource": {
+        "path": "backend/data/resources/wikibooks_th_selection.json",
+        "sha256": "a8a7462879199456555a92799ad95752f4784c171306194c6e1c82aec02752f7"
+      },
+      "url": "https://th.wikibooks.org/wiki/หมวดหมู่:สูตรอาหาร"
+    },
+    {
+      "candidate_sample_count": 240,
+      "category_member_count": 3836,
+      "dataset": "Wikibooks English Recipes category",
+      "declared_license": "CC BY-SA 4.0 and GFDL per Wikibooks terms",
+      "license_review": "attribution and share-alike terms apply to Thai translations; selected pages are a sample, not the full category",
+      "pages": [
+        {
+          "content_sha256": "126d4af6c84426d66c55a04c0a7720959ac9ea493e5add93c0649ed6433cda14",
+          "page_id": 4002,
+          "revision_id": 4518226,
+          "revision_timestamp": "2025-06-21T16:19:29Z",
+          "title": "Cookbook:Au Jus Sandwich",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "82f9cf4f52da0b6c022106150eead54f1437c620f2424ef3f9b4e4326be6f0f0",
+          "page_id": 19383,
+          "revision_id": 4525794,
+          "revision_timestamp": "2025-07-21T19:39:29Z",
+          "title": "Cookbook:Albanian Vegetable Pie",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "9cc1df275d3c837e846cd0fbfff390793d6d58882720245de8e310363cc173f7",
+          "page_id": 23257,
+          "revision_id": 4523994,
+          "revision_timestamp": "2025-07-15T19:44:23Z",
+          "title": "Cookbook:Bubble Tea",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "257be017ae892c0abdaa3bbe8a6aa6b9e5eb62f9f8d8f21cc75b6345fd738b78",
+          "page_id": 38143,
+          "revision_id": 4513173,
+          "revision_timestamp": "2025-06-19T00:42:52Z",
+          "title": "Cookbook:Arisa (Malaysian Blended Chicken)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "196f6dc3ef49e5716c5a744265762ccf1c77d892bd7b263db942f8b25b914624",
+          "page_id": 70189,
+          "revision_id": 4587310,
+          "revision_timestamp": "2025-10-26T23:34:53Z",
+          "title": "Cookbook:Chess Pie",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "0176278b4a1a649fbbe620a844c920bcb528435c82978f0f5b7c125060b05ced",
+          "page_id": 103038,
+          "revision_id": 4523913,
+          "revision_timestamp": "2025-07-15T18:33:27Z",
+          "title": "Cookbook:Black Bean Chili",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "d5fd9212d845a14198274caaed05bb576c3d4cdb42c9dcf3dae3e83375f86be4",
+          "page_id": 108358,
+          "revision_id": 4587343,
+          "revision_timestamp": "2025-10-26T23:35:04Z",
+          "title": "Cookbook:Apple Pudding",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "0a7e052c061a6ad69d8c6ec361edc65735de9e8851b7265399574449f27725ad",
+          "page_id": 110892,
+          "revision_id": 4587353,
+          "revision_timestamp": "2025-10-26T23:35:07Z",
+          "title": "Cookbook:Blueberry Cream Pie",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "00c5a436dde4e4d7113d25e5c8d09c9d768f21ea4417c504f0a0dc8b2a381169",
+          "page_id": 143229,
+          "revision_id": 4515152,
+          "revision_timestamp": "2025-06-19T02:59:21Z",
+          "title": "Cookbook:Cheese Crisps",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "a58268fa9e050672104b69bcfa653d70309b2dc9bf446159de826269aec4566a",
+          "page_id": 165554,
+          "revision_id": 4595350,
+          "revision_timestamp": "2025-10-31T19:00:50Z",
+          "title": "Cookbook:Bumbleberry Souffle",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "ca0f4cde1702f79fdd9d36c882d4d257a03cc669c7016298eca940c46cfce9a1",
+          "page_id": 202498,
+          "revision_id": 4502265,
+          "revision_timestamp": "2025-06-08T18:34:42Z",
+          "title": "Cookbook:Breaded Potato Wedges",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "78784e5e8616ee9ac99b94ec9fd01bccd87b88cd3f543734bfda36c041eb27c4",
+          "page_id": 206804,
+          "revision_id": 4504850,
+          "revision_timestamp": "2025-06-10T01:04:28Z",
+          "title": "Cookbook:Cao lầu (Vietnamese Pork Noodles with Greens)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "de07b1552877143ba735e5a94eb45f84122ea85044f2577ba2c31e6d9b5b2a3a",
+          "page_id": 209387,
+          "revision_id": 4516796,
+          "revision_timestamp": "2025-06-20T19:26:06Z",
+          "title": "Cookbook:Carquinyoli (Catalan Almond Cookies)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "3d53758bc1927c45f0137a38c0cc337d78677e3772a52db3f52f447736184a12",
+          "page_id": 285283,
+          "revision_id": 4534256,
+          "revision_timestamp": "2025-08-28T19:06:51Z",
+          "title": "Cookbook:Cassoulet",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "a0b8be7fbe17af01f1e86cf86e0beb1fb16e611db9f8373449215d44f9153459",
+          "page_id": 444845,
+          "revision_id": 4541035,
+          "revision_timestamp": "2025-10-04T22:07:27Z",
+          "title": "Cookbook:Banana Bread with Walnuts",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "04b900848616cfb116ab36eab3a92e5dc62a83b040bc9837c30e4d34437613d5",
+          "page_id": 446463,
+          "revision_id": 4494688,
+          "revision_timestamp": "2025-05-26T14:16:15Z",
+          "title": "Cookbook:Boiled Sweet Potato",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "0bcb4d4df2407392dd9746a3252b2a8760e09c899cf08f04be4f1963880dc463",
+          "page_id": 451147,
+          "revision_id": 4615158,
+          "revision_timestamp": "2026-02-03T02:27:38Z",
+          "title": "Cookbook:Behari Kabab",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "6e5c292bb7dc190605c68163273145876fd3e4378cd5e88cc90052bd44434481",
+          "page_id": 457175,
+          "revision_id": 4505368,
+          "revision_timestamp": "2025-06-10T01:25:49Z",
+          "title": "Cookbook:Beef Skewers with Baguette Slices",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "f71807b52da51f57ef4e8c8812e344646e2920a4ff68fd708af00292edda8d9e",
+          "page_id": 457524,
+          "revision_id": 4507471,
+          "revision_timestamp": "2025-06-11T18:38:40Z",
+          "title": "Cookbook:Biltong (Zambian Dried and Salted Meat)",
+          "translation_saved": false
+        },
+        {
+          "content_sha256": "47939860c74e4821dcd6bc1f74f72928e0eb16530655903954da1f3323b331fa",
+          "page_id": 464982,
+          "revision_id": 4517854,
+          "revision_timestamp": "2025-06-21T03:10:56Z",
+          "title": "Cookbook:Champorado (Chocolate Rice Porridge)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "b20e601ea992e0a7bb827fda38ff6540862be1651f9664d5b7ad532f98511742",
+          "page_id": 4989,
+          "revision_id": 4518589,
+          "revision_timestamp": "2025-06-21T16:30:54Z",
+          "title": "Cookbook:Chickpea Curry (Masaledaar Chole)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "cb7607b4d0431794e44206052db555a14e0ad169511671bb2c34dd79a0b85fba",
+          "page_id": 106261,
+          "revision_id": 4523343,
+          "revision_timestamp": "2025-07-13T17:40:27Z",
+          "title": "Cookbook:Corn Dogs",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "3f563ad72993f3480dca034a8c2f9613341936e491e9e843c1381d1079f7a225",
+          "page_id": 113703,
+          "revision_id": 4522795,
+          "revision_timestamp": "2025-07-11T19:51:52Z",
+          "title": "Cookbook:Corny Soufflé",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "4ad3bb21738b3d5120e69783a1f8aeee43fddae423d121f06b0a523dcc6bf50b",
+          "page_id": 199314,
+          "revision_id": 4497313,
+          "revision_timestamp": "2025-05-31T00:25:39Z",
+          "title": "Cookbook:Cola BBQ Chicken",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "dbfe7ecda71f0d38c4ba44a1c85b8e45af7ce5d38719440a3af0c12154e5a16d",
+          "page_id": 202245,
+          "revision_id": 4533586,
+          "revision_timestamp": "2025-08-26T02:19:06Z",
+          "title": "Cookbook:Chipotle Fish n' Chips",
+          "translation_saved": false
+        },
+        {
+          "content_sha256": "dfc6a391d137b78398e2add76bd3be4f7e811d4fe6e75af11099326a0f1c7d4d",
+          "page_id": 209472,
+          "revision_id": 4513497,
+          "revision_timestamp": "2025-06-19T01:05:42Z",
+          "title": "Cookbook:Crispy Salmon",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "4284c0d26aef7e8222b000533ea3d5f7b08bfe5ca09768455b0ef0db2873454e",
+          "page_id": 219705,
+          "revision_id": 4493839,
+          "revision_timestamp": "2025-05-25T00:58:02Z",
+          "title": "Cookbook:Chicken Karahi (Pakistani Chicken with Tomato and Peppers)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "afb9afbf16a3528023b2427b602a56ebbb37b5ab0aeee62b2f0829e6c27476cc",
+          "page_id": 419915,
+          "revision_id": 4523937,
+          "revision_timestamp": "2025-07-15T18:56:25Z",
+          "title": "Cookbook:Chicken Soup I",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "22e57cbb033e4ea30d18d37b35856912e27141091a0c5450b76b722d441a89a7",
+          "page_id": 17088,
+          "revision_id": 4518608,
+          "revision_timestamp": "2025-06-21T16:31:05Z",
+          "title": "Cookbook:Eel alla Milanese",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "0e51d2e752c1e3d13638d5a2ab42ff7b3970b28f071111beba790adc7522f93a",
+          "page_id": 113687,
+          "revision_id": 4516906,
+          "revision_timestamp": "2025-06-20T19:26:53Z",
+          "title": "Cookbook:Figgie 'obbin (Cornish Raisin Pastry)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "cc6194cf8fd789f745ac0294ff12bf73499221447bce8180dc1d4a63355c6825",
+          "page_id": 165766,
+          "revision_id": 4587195,
+          "revision_timestamp": "2025-10-26T23:28:09Z",
+          "title": "Cookbook:Fleischnacka (Alsatian Meat and Pasta Roll)",
+          "translation_saved": false
+        },
+        {
+          "content_sha256": "cbd8f0dbe41f4b68f90f6e711bcf0e4fdcc3e244333bda03c7688212cb7f7ba0",
+          "page_id": 360622,
+          "revision_id": 4613361,
+          "revision_timestamp": "2026-01-24T03:59:00Z",
+          "title": "Cookbook:Fresh Tomato Galette",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "76f3a1923146ea996467ed5a3bca21e2128831de534952390326907af7201c86",
+          "page_id": 451211,
+          "revision_id": 4587468,
+          "revision_timestamp": "2025-10-26T23:36:14Z",
+          "title": "Cookbook:Crème Brûlée III",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "4d3be4673e3f42e5a989e4b476ab5e064013eb489bcda2a101840c1a87e3ad66",
+          "page_id": 456926,
+          "revision_id": 4518400,
+          "revision_timestamp": "2025-06-21T16:27:03Z",
+          "title": "Cookbook:Egyptian Lentil Soup",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "8f5fcc808ec098b8588e57fef28d0cef1093ffa7e430e5e73b7e736f73f7449a",
+          "page_id": 28229,
+          "revision_id": 4513507,
+          "revision_timestamp": "2025-06-19T01:05:46Z",
+          "title": "Cookbook:Frikadeller (Danish Meatballs)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "42e197ff0dcc0ff95317c0ae5e5a2dd1988c6be3d751912c8ff8dcbcb5a678a5",
+          "page_id": 47387,
+          "revision_id": 4518734,
+          "revision_timestamp": "2025-06-21T16:34:16Z",
+          "title": "Cookbook:Gunkanmaki (Topped Oval Sushi)",
+          "translation_saved": false
+        },
+        {
+          "content_sha256": "2a9442331c4ec39e57e0126e9fdde7625faa86152e11a0e692d6e41adf9e104a",
+          "page_id": 155858,
+          "revision_id": 4587377,
+          "revision_timestamp": "2025-10-26T23:35:23Z",
+          "title": "Cookbook:Galaktoboureko (Greek Semolina Custard Pastry)",
+          "translation_saved": false
+        },
+        {
+          "content_sha256": "3061d5ab97596ee5d236e675bfa61a21059c22acc0f4db1d1b066748242fce1a",
+          "page_id": 200711,
+          "revision_id": 4513123,
+          "revision_timestamp": "2025-06-19T00:41:14Z",
+          "title": "Cookbook:Hickory Maple Glazed Wings",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "08dd1e6dcd8c9c3f686c52dbdc3eb64491029fb606373397851c553edf1f80c9",
+          "page_id": 204847,
+          "revision_id": 4502628,
+          "revision_timestamp": "2025-06-08T18:44:33Z",
+          "title": "Cookbook:Garlic Asparagus",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "b8be89a5538962e8dc2230967d11e0e8ff1021f1966e05c22f87777e10d24058",
+          "page_id": 405456,
+          "revision_id": 4518946,
+          "revision_timestamp": "2025-06-21T17:19:13Z",
+          "title": "Cookbook:Heinz Burger Sauce",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "ba2e9fcbf2708880241de3b54dfebaee56328897e139626719d789994b63e008",
+          "page_id": 447333,
+          "revision_id": 4507050,
+          "revision_timestamp": "2025-06-11T18:18:45Z",
+          "title": "Cookbook:Ginger Tea",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "72eb6c168fd9181cefbc607b959a0ac0bce598359a7a02056c294ec228452d03",
+          "page_id": 454105,
+          "revision_id": 4502281,
+          "revision_timestamp": "2025-06-08T18:37:02Z",
+          "title": "Cookbook:Ghee II",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "4b0c1d6322e80202c116d0a588f2011c6511edc13ee66c5b9ac66e3eaf21e732",
+          "page_id": 456109,
+          "revision_id": 4615128,
+          "revision_timestamp": "2026-02-03T02:21:49Z",
+          "title": "Cookbook:Homemade Ketchup",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "82abb82bd0f98eb0436905f423d7ff61a0c6588e5ef2ef4d91ba3b07e81f55d1",
+          "page_id": 464428,
+          "revision_id": 4630693,
+          "revision_timestamp": "2026-04-14T19:36:46Z",
+          "title": "Cookbook:Halo-Halo (Filipino Layered Dessert)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "8a943d98427e7830edc331e4d4e4ded17e9087fbbe5b61e9c7b0850af45b034a",
+          "page_id": 7286,
+          "revision_id": 4615200,
+          "revision_timestamp": "2026-02-03T02:37:50Z",
+          "title": "Cookbook:Keralan Vegetable Stew",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "91c9348354ae31f3d8f7d4aa18985f59ed0dee825bfd95d525ca4f61be69a1b8",
+          "page_id": 34622,
+          "revision_id": 4510330,
+          "revision_timestamp": "2025-06-16T02:10:36Z",
+          "title": "Cookbook:Lamb Shawarma",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "b740ca469e8b2b15e2b08f234086eb8991cdbc6ded4d31a975d31de3d6988c79",
+          "page_id": 102572,
+          "revision_id": 4524771,
+          "revision_timestamp": "2025-07-17T23:38:31Z",
+          "title": "Cookbook:Knoephla Soup",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "6274e731e632a0294935589659445cb6abb7c7a09a1e4349810714063d19047c",
+          "page_id": 106263,
+          "revision_id": 4518557,
+          "revision_timestamp": "2025-06-21T16:29:27Z",
+          "title": "Cookbook:Jailhouse Chili",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "75167818ae993bc34f37bcff8c1339287805b6aa555648570092afaca982495d",
+          "page_id": 112304,
+          "revision_id": 4514966,
+          "revision_timestamp": "2025-06-19T02:54:18Z",
+          "title": "Cookbook:Italian Marinated Chicken",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "ebec38b8eb398fd7a92d998bced994350b3e84860e8fbafdfe257f096527f91c",
+          "page_id": 222568,
+          "revision_id": 4513517,
+          "revision_timestamp": "2025-06-19T01:05:51Z",
+          "title": "Cookbook:Irish Pastie",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "6f70ee317a6fbb4fc6f6563fc69937bf89707f827a5ba59108e74b146220f3c7",
+          "page_id": 447055,
+          "revision_id": 4517546,
+          "revision_timestamp": "2025-06-21T02:43:16Z",
+          "title": "Cookbook:Leaf Masala Curry",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "9b8eadde804d0291b8fce2c6fdf9de837f386cbed3c2949bb89505b9586acec9",
+          "page_id": 457304,
+          "revision_id": 4533871,
+          "revision_timestamp": "2025-08-27T02:05:27Z",
+          "title": "Cookbook:Ibihaza (Rwandan Beans)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "c91b2985d830bab7fc3e41252d3d0a19bba274d956014cc1dc1b21a3ca07e2b8",
+          "page_id": 457607,
+          "revision_id": 4522839,
+          "revision_timestamp": "2025-07-11T20:01:52Z",
+          "title": "Cookbook:Kabalagala (Ugandan Pancakes)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "43abcbba5476252c76b6ad850f82b9241dcb715bd8c4a70972130d3c4b8a81c3",
+          "page_id": 469026,
+          "revision_id": 4587519,
+          "revision_timestamp": "2025-10-26T23:36:32Z",
+          "title": "Cookbook:Kuih Bakul (Malaysian Sweet Browned Rice Cake)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "5dfceb63bfa177dcb5273253c824c583b69fdf5dab124aa47eb71209922f6c16",
+          "page_id": 9715,
+          "revision_id": 4516390,
+          "revision_timestamp": "2025-06-20T02:54:36Z",
+          "title": "Cookbook:Louis Dressing",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "97110c3891d719faff38e2888ba06638777df811ccdc7054555b17bb530eba0f",
+          "page_id": 38386,
+          "revision_id": 4610393,
+          "revision_timestamp": "2026-01-03T23:59:59Z",
+          "title": "Cookbook:Mushroom Sauce",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "2a615c0b1980d52ff52a5fbcd2b41fa566fa5ca0b71f0d4fa15823c57c8630fa",
+          "page_id": 140194,
+          "revision_id": 4501578,
+          "revision_timestamp": "2025-06-08T18:07:54Z",
+          "title": "Cookbook:Mandoca (Fried Breaded Pepper)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "a351120171cee68f50ac53f5e6a9616062348e1326aa5a69f5a1928c533625dc",
+          "page_id": 207546,
+          "revision_id": 4518716,
+          "revision_timestamp": "2025-06-21T16:33:25Z",
+          "title": "Cookbook:Meat and Rice-Stuffed Bell Peppers",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "a70aeb734260a3000721ef8846c9f40e98be8d2d110380c88f85ce94585357e4",
+          "page_id": 451738,
+          "revision_id": 4587473,
+          "revision_timestamp": "2025-10-26T23:36:16Z",
+          "title": "Cookbook:Microwave Chocolate Chip Cookie",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "c1315258374daeb9860de4c7de89d0fc6931388189675ae80499f75a8d834fcf",
+          "page_id": 457388,
+          "revision_id": 4513291,
+          "revision_timestamp": "2025-06-19T00:48:51Z",
+          "title": "Cookbook:Liberian Country Beans Torborgee",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "3c978e5531e6dfbe205de72237c010c54bec6fa31c51ef13d72451f11442db39",
+          "page_id": 33064,
+          "revision_id": 4512549,
+          "revision_timestamp": "2025-06-18T14:01:08Z",
+          "title": "Cookbook:Naan",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "3404a11679ac05e8907c438c47a0498aeaecf0d9d77e0781cd3acaa70a8467fd",
+          "page_id": 141667,
+          "revision_id": 4517159,
+          "revision_timestamp": "2025-06-20T19:31:03Z",
+          "title": "Cookbook:Peach, Strawberry and Ice Cream Smoothie",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "1b52f7dd1c5898a514632a6e97f70c96ec4c2443cff2e105c828950c7770c7b2",
+          "page_id": 193047,
+          "revision_id": 4525004,
+          "revision_timestamp": "2025-07-18T18:47:20Z",
+          "title": "Cookbook:Paneer Butter Masala",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "58f3391612e8d6f644b7a5fb8a28dbc3028f9865ba59ea28ae86eae1e1c1dbfa",
+          "page_id": 422179,
+          "revision_id": 4506798,
+          "revision_timestamp": "2025-06-11T03:04:00Z",
+          "title": "Cookbook:Onion Confit",
+          "translation_saved": false
+        },
+        {
+          "content_sha256": "ae84b6c038c355b26dc394e86b0f8dcdad9439d87d60d88e7895fe9e4d0e2ef9",
+          "page_id": 443383,
+          "revision_id": 4502853,
+          "revision_timestamp": "2025-06-08T18:46:20Z",
+          "title": "Cookbook:Pasta with Sausage",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "0d3dc4a23746bfec6af0c204cd3bdbded6fa39e4ab94400592e3360afe76f86d",
+          "page_id": 446410,
+          "revision_id": 4518476,
+          "revision_timestamp": "2025-06-21T16:27:44Z",
+          "title": "Cookbook:Owo Soup",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "47ca9a9d57a593e780284ac9bde970aa9125cd04edf601e15ba4cd9bbb33a13c",
+          "page_id": 447170,
+          "revision_id": 4518761,
+          "revision_timestamp": "2025-06-21T16:35:30Z",
+          "title": "Cookbook:Nni Ede (Nigerian Pounded Cocoyam)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "99c329cb3b547a3cfdf4b52efb0c207af4cc05f616fe4a21abeed211447b128c",
+          "page_id": 461277,
+          "revision_id": 4630263,
+          "revision_timestamp": "2026-04-12T19:42:34Z",
+          "title": "Cookbook:Passover Hazelnut Loaf Cake",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "93165a822d9190cc8195d574ba6c75e7826438331e9a8ee8bdee2011368b7ca8",
+          "page_id": 470650,
+          "revision_id": 4603865,
+          "revision_timestamp": "2025-11-26T13:31:31Z",
+          "title": "Cookbook:Pepper Soup",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "611e4c6562ac4b0f433f3990e2a97cef3399d57fc6cec68328f0b68efacf6e71",
+          "page_id": 479550,
+          "revision_id": 4601581,
+          "revision_timestamp": "2025-11-17T02:56:35Z",
+          "title": "Cookbook:Orange Soda II",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "1b4142c9ed62c0e3bc64ca13136f8b8236c172b47f335e581a1ac780e46bfd71",
+          "page_id": 4987,
+          "revision_id": 4513001,
+          "revision_timestamp": "2025-06-19T00:33:05Z",
+          "title": "Cookbook:Rice with Lemon Coconut and Eggplant (Vangibhat)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "1a29f91e3a0d13585da5328a922a9831eca2aa91516ca0d132998661f16255e4",
+          "page_id": 8658,
+          "revision_id": 4656171,
+          "revision_timestamp": "2026-08-03T07:41:03Z",
+          "title": "Cookbook:Rice and Lentils (Mejadra)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "b0cff91d46659ed80d05699e2dcbfa9b947ab1303fc840f530b7b874d5e80040",
+          "page_id": 27581,
+          "revision_id": 4519007,
+          "revision_timestamp": "2025-06-21T17:20:05Z",
+          "title": "Cookbook:Roman Sauce I",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "5c341ce84e1c4d36909788a146be006d165dd62b8f948a7d4c34e8ce3a6a1e3e",
+          "page_id": 77719,
+          "revision_id": 4515561,
+          "revision_timestamp": "2025-06-19T03:33:52Z",
+          "title": "Cookbook:Qabuli (Central Asian Rice Pilaf)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "f1d6e579dd26bf72ecfd1873386edd5491e8b4370704b1a9d1fa7e0a33aa12c8",
+          "page_id": 97056,
+          "revision_id": 4559562,
+          "revision_timestamp": "2025-10-10T09:29:44Z",
+          "title": "Cookbook:Potato Spelt Oat Burger",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "038a96f037ff706fa7e713954c925cdd97990860c1f98e7c25753bfc9aa6a2bf",
+          "page_id": 114253,
+          "revision_id": 4517283,
+          "revision_timestamp": "2025-06-20T22:45:38Z",
+          "title": "Cookbook:Radish Tart",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "e2919354ae2f9933fd19674dffb9e9d5d39f1102977528ae052e6acadea51773",
+          "page_id": 127886,
+          "revision_id": 4515181,
+          "revision_timestamp": "2025-06-19T02:59:37Z",
+          "title": "Cookbook:Pimento Cheese Spread I",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "ff81dbc74a83db95f6c7d7abfb9844b761fac7c1fcd41359ab4f737db4f62af3",
+          "page_id": 129719,
+          "revision_id": 4525021,
+          "revision_timestamp": "2025-07-18T18:52:55Z",
+          "title": "Cookbook:Pudding with Pistachios and Rose Water (Muhallebi)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "5b4be29bdd4fb3ee0508d232c6bb13319860e62ac79c019079e02effcb080718",
+          "page_id": 203947,
+          "revision_id": 4514577,
+          "revision_timestamp": "2025-06-19T02:30:15Z",
+          "title": "Cookbook:Roast Beef Round with Au Jus",
+          "translation_saved": false
+        },
+        {
+          "content_sha256": "51020c39f757b33816199ea190ae18259b6964d00ce396cae8062204ea9e4240",
+          "page_id": 447636,
+          "revision_id": 4518765,
+          "revision_timestamp": "2025-06-21T16:35:32Z",
+          "title": "Cookbook:Poundo Potato",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "4936054fed3ef9bd72c5cd486b9ae50c5e704e9a6271d42878c0dc4365b544bd",
+          "page_id": 456947,
+          "revision_id": 4513301,
+          "revision_timestamp": "2025-06-19T00:48:54Z",
+          "title": "Cookbook:Posho and Beans",
+          "translation_saved": false
+        },
+        {
+          "content_sha256": "9793dac176840034d1f1fcd4f71dc149e2d61bf823c63866ec85c0dc52aa9259",
+          "page_id": 9079,
+          "revision_id": 4518527,
+          "revision_timestamp": "2025-06-21T16:28:12Z",
+          "title": "Cookbook:Soup with Supplì",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "5f38c8827d31b2a1044269fda923646323e37b6e0110df764827ae31adcb8660",
+          "page_id": 129695,
+          "revision_id": 4515326,
+          "revision_timestamp": "2025-06-19T03:08:37Z",
+          "title": "Cookbook:Shortbread",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "4add3f346e1b7eb0e1a82300ebfa6751d6c9c4140d2f450a2f794c75b999cb73",
+          "page_id": 190214,
+          "revision_id": 4614910,
+          "revision_timestamp": "2026-02-01T21:51:40Z",
+          "title": "Cookbook:Shark Fin Soup",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "8b87b21aed4f3f60714a7ac07102711cd28c7d35964571c2656a6233f3c32b56",
+          "page_id": 201467,
+          "revision_id": 4512014,
+          "revision_timestamp": "2025-06-18T02:19:57Z",
+          "title": "Cookbook:Smoky Chipotle Marinade",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "20a1df5a46071db66f48e09be9740f99ba5b555806739c628adbe34d3632cbf7",
+          "page_id": 205028,
+          "revision_id": 4511164,
+          "revision_timestamp": "2025-06-17T14:21:21Z",
+          "title": "Cookbook:Seared Chicken Breast with Brandy Cream Sauce",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "645b5fa44c6e6fa3ba7fd193b1928454c7850697b82f58495592e06e4664baf9",
+          "page_id": 294885,
+          "revision_id": 4518168,
+          "revision_timestamp": "2025-06-21T16:15:39Z",
+          "title": "Cookbook:Simple Chicken Salad",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "5f9d226fe4f1ba33d1b7db39e2a783d082f643b3c9689fd42edb5b3fbea9392b",
+          "page_id": 414032,
+          "revision_id": 4587444,
+          "revision_timestamp": "2025-10-26T23:36:06Z",
+          "title": "Cookbook:Semolina Pudding",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "9c2cd2cb9181824a2af878057051bbb9fbafb7f0d23cbca008391c214c7670d9",
+          "page_id": 453097,
+          "revision_id": 4515563,
+          "revision_timestamp": "2025-06-19T03:33:53Z",
+          "title": "Cookbook:Sai Bhaji (Sindhi Vegetable Curry)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "865f5cc4e30da503f95916ddf62065055ed98a8f3c8290cdc9e6fdf709710d2e",
+          "page_id": 479825,
+          "revision_id": 4601575,
+          "revision_timestamp": "2025-11-17T02:49:07Z",
+          "title": "Cookbook:Soda from Extract",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "1495f9aea0cfc4148cee2b51569a012d194a90f1594451db9d7078b5f3e9b0ba",
+          "page_id": 21779,
+          "revision_id": 4536305,
+          "revision_timestamp": "2025-09-04T23:58:56Z",
+          "title": "Cookbook:Teriyaki Sauce",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "95e407f207deed0eeea64508de996ede5e2961acc227b7528bab0b25eb9cfa6f",
+          "page_id": 32897,
+          "revision_id": 4587275,
+          "revision_timestamp": "2025-10-26T23:34:42Z",
+          "title": "Cookbook:Strawberry Rhubarb Pie",
+          "translation_saved": false
+        },
+        {
+          "content_sha256": "74edb5ca4ab60248caef4ba977fe9d5323302deb8280572df9fe7fab8e6edfdb",
+          "page_id": 77271,
+          "revision_id": 4615135,
+          "revision_timestamp": "2026-02-03T02:22:58Z",
+          "title": "Cookbook:Spinach Salad",
+          "translation_saved": false
+        },
+        {
+          "content_sha256": "ee4403be9157b33ba91a4b095b69db85e29ddffce7e74737423e98362ddc3d24",
+          "page_id": 106607,
+          "revision_id": 4630369,
+          "revision_timestamp": "2026-04-12T21:38:00Z",
+          "title": "Cookbook:Summer Rolls",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "2c95723433b03569c2ece3c95b8dd46b845e14ef5424999f087f4eb834039161",
+          "page_id": 147971,
+          "revision_id": 4525520,
+          "revision_timestamp": "2025-07-21T01:53:23Z",
+          "title": "Cookbook:Stuffed Kabocha Squash",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "fffb0c1bc3111f709272baa5c69bdc87092e2e8791c192b68dbe3979cfc6ea50",
+          "page_id": 191154,
+          "revision_id": 4515340,
+          "revision_timestamp": "2025-06-19T03:08:48Z",
+          "title": "Cookbook:Tahini Cookies",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "d0ee734dd075488105bd49a18a21059ba4afea352aed8f625049829fb450fac4",
+          "page_id": 205807,
+          "revision_id": 4517809,
+          "revision_timestamp": "2025-06-21T03:06:55Z",
+          "title": "Cookbook:Spicy Mexican Omelet",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "cec5cf5df212fba33d00d362dfec160bbeecaf69302bb48e642a5c5fbbcc5c45",
+          "page_id": 223408,
+          "revision_id": 4587409,
+          "revision_timestamp": "2025-10-26T23:35:35Z",
+          "title": "Cookbook:Tofu Chocolate Mousse",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "14a596817dbf6af6229a22a63b671e868ba5779d733055b23359e539dff98a93",
+          "page_id": 447824,
+          "revision_id": 4515991,
+          "revision_timestamp": "2025-06-20T00:16:33Z",
+          "title": "Cookbook:Swiss Meringue",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "3aa7ec0f0e56a018bab4ea87a876d134548d01891127419ad1a71a5b7168ec00",
+          "page_id": 7374,
+          "revision_id": 4587235,
+          "revision_timestamp": "2025-10-26T23:28:38Z",
+          "title": "Cookbook:Wheat Modak (Coconut Pastries)",
+          "translation_saved": false
+        },
+        {
+          "content_sha256": "ad36157640e29090b7511a820886812e3aec75b3347e29dde065deced13c5b1b",
+          "page_id": 30693,
+          "revision_id": 4513067,
+          "revision_timestamp": "2025-06-19T00:35:53Z",
+          "title": "Cookbook:Tri-Colored Autumn Rice Balls",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "a252172c3bb6d9b37d24889fe9f81848e8b770e6e44c066552a9d7af238d14ff",
+          "page_id": 80855,
+          "revision_id": 4518192,
+          "revision_timestamp": "2025-06-21T16:15:52Z",
+          "title": "Cookbook:Xató (Catalan Endives and Fish)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "391803787bcd0ffc5f2202079436e8d8bca3f7137baed5147326883fff6beec8",
+          "page_id": 108444,
+          "revision_id": 4525576,
+          "revision_timestamp": "2025-07-21T02:35:17Z",
+          "title": "Cookbook:Tuscan Soup (Meatless)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "ac32ee598156d07231e37bbf4c72995f2eda52ded4b92335a761cf11f61caf67",
+          "page_id": 128587,
+          "revision_id": 4600878,
+          "revision_timestamp": "2025-11-14T22:41:13Z",
+          "title": "Cookbook:Tortilla Soup",
+          "translation_saved": false
+        },
+        {
+          "content_sha256": "7aee8ff2bafccf93e6a580b87cb1a66a43b49e985aea5e96af7a264f464413d3",
+          "page_id": 204933,
+          "revision_id": 4598705,
+          "revision_timestamp": "2025-11-09T01:36:07Z",
+          "title": "Cookbook:Tomato Ketchup",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "d9c6420cae9188936bf77a9c09e08b1980de8c2e65967c5b198a16b6c335f2b0",
+          "page_id": 446174,
+          "revision_id": 4518693,
+          "revision_timestamp": "2025-06-21T16:31:56Z",
+          "title": "Cookbook:Ugba Stew",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "c19d3a95d848e1a0e00f4f606971d9c19b7cd540ec0c3a05204e427732c1bac5",
+          "page_id": 476203,
+          "revision_id": 4521020,
+          "revision_timestamp": "2025-07-02T23:00:43Z",
+          "title": "Cookbook:Zimbabwean Chicken and Vegetable Soup",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "d0fb01c702afed8659978c1a36c30687495f4bc28789b2fb171e8785a30430c0",
+          "page_id": 18348,
+          "revision_id": 4531781,
+          "revision_timestamp": "2025-08-21T00:52:39Z",
+          "title": "Cookbook:Cabbage Rolls in Yogurt Sauce (Sarmi)",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "7367f8000c0ec829c06d342371adaf5149f411675cedc99f0c3d580806416dc9",
+          "page_id": 88513,
+          "revision_id": 4605227,
+          "revision_timestamp": "2025-12-03T21:55:29Z",
+          "title": "Cookbook:Baked Ziti",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "1e947329b4a95d7b99d4c30358be84c28ebcb78f0052184a7ffb324cea8823a7",
+          "page_id": 5566,
+          "revision_id": 4518550,
+          "revision_timestamp": "2025-06-21T16:29:24Z",
+          "title": "Cookbook:Easy Chili",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "a9f5de4618c813ca1de18e13bc825ea4ef6c095e20d8f40ed98c182d5b01655e",
+          "page_id": 446227,
+          "revision_id": 4494020,
+          "revision_timestamp": "2025-05-25T02:54:10Z",
+          "title": "Cookbook:Nigerian Fried Yam",
+          "translation_saved": true
+        },
+        {
+          "content_sha256": "7317ab18adcf26a0b4a9d79b1850da55e36e53e05780788290fe8d21c4855d17",
+          "page_id": 21781,
+          "revision_id": 4522764,
+          "revision_timestamp": "2025-07-11T19:46:54Z",
+          "title": "Cookbook:Whole Wheat Pancakes",
+          "translation_saved": true
+        }
+      ],
+      "raw_files": [
+        {
+          "bytes": 248355,
+          "local_retrieved_at": "2026-11-10T08:41:58.677876+00:00",
+          "path": "data/raw/wikibooks/en/pages.jsonl",
+          "sha256": "8ef086b2bd83d0ae08a45445e63f47b8c192f14549b55e7c13f3af272f0a61aa"
+        }
+      ],
+      "sampling_method": "Stratified page selection: 240 evenly spaced page candidates sampled from 3,836 titles; 107 recipe candidates selected by content review, plus five complete pages from the same captured sample to replace incomplete candidates. Exact revisions and hashes are pinned per selected page.",
+      "saved_translation_pairs": 100,
+      "selected_recipe_pages": 112,
+      "selection_resource": {
+        "path": "backend/data/resources/translations/wikibooks_en_selection.json",
+        "sha256": "829a9463ab907a13350371ff5c04f43c492cd88d98df5a52d6db55d143373d22"
+      },
+      "translation_resource": {
+        "bytes": 213139,
+        "path": "backend/data/resources/translations/wikibooks_en.jsonl",
+        "review_status": "assistant_structural_check_only; not human reviewed",
+        "sha256": "ab28fc630bc52fed8a44a9bbe7eb1c73272aa7277491848729e810d382f29d9c"
+      },
+      "url": "https://en.wikibooks.org/wiki/Category:Recipes"
     }
-  ]
+  ],
+  "translation_quality": {
+    "human_reviewed": false,
+    "ingredient_item_count_difference_count": 20,
+    "numeric_mismatch_count": 0,
+    "source_pages_with_explicit_servings": 39,
+    "translation_pairs_checked": 100
+  }
 }

@@ -1,43 +1,76 @@
-kept_name,removed_original_name,kept_id,removed_id,reason,decision
-กะหล่ำปลีทอดน้ำปลา,กะหล่ำปลีผัดน้ำปลา,chokf-0581,chokf-0127,same_dish_different_recipe,keep_one
-กะเพราเครื่องในไก่,ผัดกะเพราเครื่องในไก่,chokf-0706,chokf-0245,same_dish_different_recipe,keep_one
-ข้าวผัดกะเพราหมูคลุก,ข้าวผัดกะเพราคลุก,chokf-0901,chokf-0311,same_dish_different_recipe,keep_one
-ข้าวผัดพริกแกงหมู,ข้าวผัดพริกแกง,chokf-0719,chokf-0803,same_dish_different_recipe,keep_one
-ข้าวผัดแกงเขียวหวาน,ข้าวผัดพริกแกงเขียวหวาน,chokf-0919,chokf-0872,same_dish_different_recipe,keep_one
-ข้าวหมกไก่,ข้าวมกไก่,chokf-0268,chokf-0971,same_dish_different_recipe,keep_one
-ฉู่ฉี่ปลาทู,ฉู่ฉี่ปลาทูสด,chokf-0752,chokf-0119,same_dish_different_recipe,keep_one
-ฉู่ฉี่ปลาทู,ฉูฉี่ปลาทู,chokf-0752,chokf-0018,same_dish_different_recipe,keep_one
-ตับหมูทอดกระเทียม,ตับทอดกระเทียม,chokf-0449,chokf-0809,same_dish_different_recipe,keep_one
-ต้มข่าหัวปลี,ต้มข่าหัวปลีไก่,chokf-0892,chokf-0438,same_dish_different_recipe,keep_one
-น้ำพริกปลาทูคั่ว,น้ำพริกปลาทูคั่วแห้ง,chokf-0927,chokf-0974,same_dish_different_recipe,keep_one
-น้ำพริกไข่ปูม้า,น้ำพริกไข่ปู,chokf-0934,chokf-0045,same_dish_different_recipe,keep_one
-น้ำพริกไข่เค็ม,น้ำพริกไข่เค็ม,pythainlp-0158,chokf-0135,same_dish_different_recipe,keep_one
-ปลาทอดขมิ้นใต้,ปลาทอดขมิ้น,chokf-0932,chokf-0789,same_dish_different_recipe,keep_one
-ปลาหมึกยัดไส้ทอดกระเทียม,ปลาหมึกยัดไส้หมูสับทอดกระเทียม,chokf-0766,chokf-0280,same_dish_different_recipe,keep_one
-ปลาอินทรีทอดน้ำปลา,ปลาอินทรีทอดราดน้ำปลา,chokf-0754,chokf-0288,same_dish_different_recipe,keep_one
-ปูไข่ดองน้ำปลา,ปูไข่ดองน้ำปลากวน,chokf-0810,chokf-0437,same_dish_different_recipe,keep_one
-ผัดบล็อกโคลี่กุ้งสด,ผัดบล็อกโคลี่กุ้งสด,chokf-0824,chokf-0302,same_dish_different_recipe,keep_one
-มักกะโรนีผัดซอสมะเขือเทศไก่,มักกะโรนีผัดซอสมะเขือเทศ,chokf-0731,chokf-0806,same_dish_different_recipe,keep_one
-ยำถั่วพู,ยำถั่วพู,chokf-0035,pythainlp-0023,same_dish_different_recipe,keep_one
-ยำทวาย,ยำทวาย,pythainlp-0138,chokf-0564,same_dish_different_recipe,keep_one
-ยำปลาหมึกสด,ยำปลาหมึก,pythainlp-0021,chokf-0904,same_dish_different_recipe,keep_one
-ยำผักบุ้งทอดกรอบ,ยำผักบุ้งกรอบ,chokf-0556,chokf-0147,same_dish_different_recipe,keep_one
-ยำมะม่วงปูม้า,ตำมะม่วงปูม้า,chokf-0397,chokf-0814,same_dish_different_recipe,keep_one
-ยำส้มโอ,ยำส้มโอ,chokf-0084,pythainlp-0129,same_dish_different_recipe,keep_one
-ยำไข่ดาว,ยำไข่ดาว,pythainlp-0052,chokf-0117,same_dish_different_recipe,keep_one
-ยำไข่แมงดา,ยำไข่แมงดา,pythainlp-0128,chokf-0847,same_dish_different_recipe,keep_one
-สปาเก็ตตี้ขี้เมาทะเล,สปาเก็ตตี้ขี้เมาทะเล,chokf-0876,chokf-0412,same_dish_different_recipe,keep_one
-หมกไก่ใส่หัวปลี,หมกไก่ใส่ปลี,chokf-0379,chokf-0968,same_dish_different_recipe,keep_one
-หมี่หน้าเนื้อ,หมี่หน้าเนื้อ,pythainlp-0036,pythainlp-0054,same_dish_different_recipe,keep_one
-ปลาหมึกนึ่งมะนาว,หมึกนึ่งมะนาว,chokf-0120,chokf-0068,same_dish_different_recipe,keep_one
-หมึกผัดไข่เค็ม,ปลาหมึกผัดไข่เค็ม,chokf-0041,chokf-0209,same_dish_different_recipe,keep_one
-หอยลายผัดพริกเผา,หอยลายผัดน้ำพริกเผา,chokf-0471,chokf-0046,same_dish_different_recipe,keep_one
-เมี่ยงปลาทู,เมี่ยงปลาทู,chokf-0392,pythainlp-0014,same_dish_different_recipe,keep_one
-แกงคั่วปูใบชะพลู,แกงคั่วปูม้าใบชะพลู,chokf-0977,chokf-0251,same_dish_different_recipe,keep_one
-แกงอ่อมเนื้อวัว,แกงอ่อมเนื้อ,chokf-0580,chokf-0062,same_dish_different_recipe,keep_one
-ไก่ต้มขมิ้นสด,ไก่ต้มขมิ้น,chokf-0859,chokf-0153,same_dish_different_recipe,keep_one
-ไก่ผัดขิงสด,ไก่ผัดขิง,chokf-0864,chokf-0125,same_dish_different_recipe,keep_one
-ไข่ดาว,ไข่ดาว,chokf-0649,pythainlp-0047,same_dish_different_recipe,keep_one
-ไข่ตุ๋น,ไข่ตุ๋น,pythainlp-0125,chokf-0650,same_dish_different_recipe,keep_one
-ไข่เจียว,ไข่เจียว,pythainlp-0106,chokf-0652,same_dish_different_recipe,keep_one
-ไข่เจียวแหนมสด,ไข่เจียวแหนม,chokf-0958,chokf-0413,same_dish_different_recipe,keep_one
+ประเภทคู่,รหัสสูตรหลัก,ชื่อหลัก,รหัสสูตรคู่,ชื่อสูตรคู่,คะแนนชื่อ,คะแนนวัตถุดิบ,คะแนนวิธีทำ,การตัดสิน,เหตุผล
+same_name,chokf-0581,กะหล่ำปลีผัดน้ำปลา,chokf-0127,กะหล่ำปลีผัดน้ำปลา,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0706,กะเพราเครื่องในไก่,chokf-0245,ผัดกะเพราเครื่องในไก่,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0901,ข้าวผัดกะเพราคลุก,chokf-0311,ข้าวผัดกะเพราคลุก,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0719,ข้าวผัดพริกแกง,chokf-0803,ข้าวผัดพริกแกง,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0919,ข้าวผัดแกงเขียวหวาน,chokf-0872,ข้าวผัดพริกแกงเขียวหวาน,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,wikibooks-th-24695,ข้าวหมกไก่,chokf-0268,ข้าวหมกไก่,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,wikibooks-th-24695,ข้าวหมกไก่,chokf-0971,ข้าวมกไก่,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0752,ฉู่ฉี่ปลาทู,chokf-0119,ฉู่ฉี่ปลาทูสด,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0752,ฉู่ฉี่ปลาทู,chokf-0018,ฉูฉี่ปลาทู,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,wikibooks-th-25597,ชานมไข่มุก,wikibooks-en-23257,ชานมไข่มุก,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0449,ตับหมูทอดกระเทียม,chokf-0809,ตับทอดกระเทียม,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0892,ต้มข่าหัวปลี,chokf-0438,ต้มข่าหัวปลีไก่,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,wikibooks-th-23850,ต้มข่าไก่,chokf-0009,ต้มข่าไก่,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,wikibooks-th-23835,ทอดมันกุ้ง,chokf-0330,ทอดมันกุ้ง,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0927,น้ำพริกปลาทูคั่ว,chokf-0974,น้ำพริกปลาทูคั่วแห้ง,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0934,น้ำพริกไข่ปู,chokf-0045,น้ำพริกไข่ปู,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,pythainlp-0158,น้ำพริกไข่เค็ม,chokf-0135,น้ำพริกไข่เค็ม,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0932,ปลาทอดขมิ้น,chokf-0789,ปลาทอดขมิ้น,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0766,ปลาหมึกยัดไส้ทอดกระเทียม,chokf-0280,ปลาหมึกยัดไส้หมูสับทอดกระเทียม,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0754,ปลาอินทรีทอดน้ำปลา,chokf-0288,ปลาอินทรีทอดราดน้ำปลา,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0748,ปอเปี๊ยะสด,wikibooks-en-106607,ปอเปี๊ยะสด,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0810,ปูไข่ดองน้ำปลา,chokf-0437,ปูไข่ดองน้ำปลากวน,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0824,ผัดบล็อกโคลี่กุ้งสด,chokf-0302,ผัดบล็อกโคลี่กุ้งสด,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,wikibooks-th-23847,พะแนงหมู,chokf-0006,พะแนงหมู,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0731,มักกะโรนีผัดซอสมะเขือเทศไก่,chokf-0806,มักกะโรนีผัดซอสมะเขือเทศ,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0035,ยำถั่วพู,pythainlp-0023,ยำถั่วพู,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,pythainlp-0138,ยำทวาย,chokf-0564,ยำทวาย,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,pythainlp-0021,ยำปลาหมึก,chokf-0904,ยำปลาหมึก,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0556,ยำผักบุ้งกรอบ,chokf-0147,ยำผักบุ้งกรอบ,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0397,ยำมะม่วงปูม้า,chokf-0814,ตำมะม่วงปูม้า,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0084,ยำส้มโอ,pythainlp-0129,ยำส้มโอ,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,pythainlp-0052,ยำไข่ดาว,chokf-0117,ยำไข่ดาว,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,pythainlp-0128,ยำไข่แมงดา,chokf-0847,ยำไข่แมงดา,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0876,สปาเก็ตตี้ขี้เมาทะเล,chokf-0412,สปาเก็ตตี้ขี้เมาทะเล,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0379,หมกไก่ใส่หัวปลี,chokf-0968,หมกไก่ใส่ปลี,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,pythainlp-0054,หมี่หน้าเนื้อ,pythainlp-0036,หมี่หน้าเนื้อ,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0120,หมึกนึ่งมะนาว,chokf-0068,หมึกนึ่งมะนาว,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0041,หมึกผัดไข่เค็ม,chokf-0209,ปลาหมึกผัดไข่เค็ม,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0471,หอยลายผัดพริกเผา,chokf-0046,หอยลายผัดน้ำพริกเผา,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0392,เมี่ยงปลาทู,pythainlp-0014,เมี่ยงปลาทู,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0977,แกงคั่วปูใบชะพลู,chokf-0251,แกงคั่วปูม้าใบชะพลู,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,wikibooks-th-23873,แกงนพเก้า,chokf-0838,แกงนพเก้า,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0580,แกงอ่อมเนื้อ,chokf-0062,แกงอ่อมเนื้อ,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0859,ไก่ต้มขมิ้น,chokf-0153,ไก่ต้มขมิ้น,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0864,ไก่ผัดขิง,chokf-0125,ไก่ผัดขิง,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,wikibooks-th-23875,ไก่ผัดเม็ดมะม่วง,chokf-0253,ไก่ผัดเม็ดมะม่วง,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0649,ไข่ดาว,pythainlp-0047,ไข่ดาว,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,pythainlp-0125,ไข่ตุ๋น,chokf-0650,ไข่ตุ๋น,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,pythainlp-0106,ไข่เจียว,chokf-0652,ไข่เจียว,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+same_name,chokf-0958,ไข่เจียวแหนม,chokf-0413,ไข่เจียวแหนม,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+near_name,chokf-0544,กบทอดกระเทียมพริกไทย,chokf-0358,กั้งทอดกระเทียมพริกไทย,0.905,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
+near_name,chokf-0431,กบผัดกะเพรา,pythainlp-0105,ผัดกะเพรา,0.900,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_specificity
+near_name,chokf-0699,กะเพราปลาหมึก,chokf-0683,กะเพราไข่ปลาหมึก,0.897,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
+near_name,chokf-0692,กะเพราหมูสับ,wikibooks-th-23853,ผัดกะเพราหมูสับ,0.889,,,needs_manual_review,similar names only; ingredients/methods retained separately pending semantic review
+near_name,chokf-0612,ขนมจีนน้ำยาปู,chokf-0357,ขนมจีนน้ำยาป่า,0.889,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_sauce
+near_name,chokf-0150,ข้าวผัดหนำเลี้ยบ,chokf-0939,ข้าวผัดหนำเลี้ยบเจ,0.941,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_vegetarian
+near_name,chokf-0713,ข้าวผัดหมูกรอบ,chokf-0790,ข้าวหมูกรอบ,0.880,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
+near_name,chokf-0709,ข้าวผัดไก่,chokf-0660,ข้าวผัดไข่,0.900,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
+near_name,chokf-0745,คอหมูย่าง,chokf-0393,ยำคอหมูย่าง,0.900,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
+near_name,chokf-0449,ตับหมูทอดกระเทียม,chokf-0825,หมูทอดกระเทียม,0.903,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
+near_name,chokf-0813,ตำซั่วปลาร้า,chokf-0646,ตำซั่วปูปลาร้า,0.923,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
+near_name,chokf-0812,ตำหอยแครง,chokf-0323,ยำหอยแครง,0.889,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
+near_name,pythainlp-0085,ต้มยำปลา,chokf-0781,ต้มยำปลาทู,0.889,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
+near_name,pythainlp-0109,ต้มยำหอยแมลงภู่,chokf-0985,ยำหอยแมลงภู่,0.889,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
+near_name,chokf-0262,น้ำพริกปลาทู,chokf-0906,น้ำพริกปลาทูผัด,0.889,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
+near_name,pythainlp-0143,น้ำพริกปลาเค็ม,pythainlp-0146,น้ำพริกปูเค็ม,0.889,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
+near_name,chokf-0932,ปลาทอดขมิ้น,chokf-0072,ปลาทูทอดขมิ้น,0.917,,,needs_manual_review,similar names only; ingredients/methods retained separately pending semantic review
+near_name,chokf-0953,ผัดพริกขิงกากหมู,wikibooks-th-23870,ผัดพริกขิงหมู,0.897,,,needs_manual_review,similar names only; ingredients/methods retained separately pending semantic review
+near_name,chokf-0227,ผัดวุ้นเส้นใส่ไข่,chokf-0488,แหนมผัดวุ้นเส้นใส่ไข่,0.895,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
+near_name,chokf-0589,ยำไข่ต้มยางมะตูม,chokf-0656,ไข่ต้มยางมะตูม,0.933,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
+near_name,chokf-0764,หมูก้อนทอดกระเทียมพริกไทย,chokf-0226,หมูทอดกระเทียมพริกไทย,0.913,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
+near_name,chokf-0355,หมูสามชั้นคั่วพริกเกลือ,chokf-0808,หมูสามชั้นคั่วเกลือ,0.905,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
+near_name,chokf-0137,แกงส้มเปลือกแตงโม,pythainlp-0108,แกงเปลือกแตงโม,0.903,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
+near_name,wikibooks-th-23895,แกงเขียวหวาน,chokf-0001,แกงเขียวหวานไก่,0.889,,,needs_manual_review,similar names only; ingredients/methods retained separately pending semantic review
+near_name,chokf-0022,ไก่ผัดเม็ดมะม่วงหิมพานต์,chokf-0950,ไก่ผัดเม็ดมะม่วงหิมพานต์เจ,0.960,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_vegetarian
