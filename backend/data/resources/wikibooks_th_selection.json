@@ -1,0 +1,188 @@
+{
+  "source_category": "หมวดหมู่:สูตรอาหาร",
+  "category_url": "https://th.wikibooks.org/wiki/หมวดหมู่:สูตรอาหาร",
+  "category_members_count": 30,
+  "selection_strategy": "all 30 pages returned by category at initial collection; exact revisions are pinned",
+  "pages": [
+    {
+      "page_id": 19376,
+      "title": "ตำราอาหาร:เค้ก 1-2-3-4",
+      "revision_id": 62922,
+      "content_sha256": "0eed364e4e043cea3186ddde3b1f226c1ba647c6bfbdae68943c84a9d7267a13"
+    },
+    {
+      "page_id": 20879,
+      "title": "ตำราอาหาร:บัวลอย",
+      "revision_id": 53906,
+      "content_sha256": "a0b847dc6b010d937e9b0b34a6e52249cd34da6deb90c794880d4e38c60fde5d"
+    },
+    {
+      "page_id": 21005,
+      "title": "ตำราอาหาร:ผัดบรอกโคลีกุ้ง",
+      "revision_id": 53919,
+      "content_sha256": "68284428c58884d1ce0a65fe0f1b10b9f4404e36d97469f88620790e5c66e09b"
+    },
+    {
+      "page_id": 23833,
+      "title": "ตำราอาหาร:ผัดไทย",
+      "revision_id": 62006,
+      "content_sha256": "428e4feb45ca44279551016d5eea92dc03b03545d3f14aa59ee6bbfd0a880ee5"
+    },
+    {
+      "page_id": 23835,
+      "title": "ตำราอาหาร:ทอดมันกุ้ง",
+      "revision_id": 61424,
+      "content_sha256": "ee1d149b655765375064924046b6ebf05fc41de7d4e2697fcea4f86dfc2e2036"
+    },
+    {
+      "page_id": 23847,
+      "title": "ตำราอาหาร:พะแนงหมู",
+      "revision_id": 61455,
+      "content_sha256": "7f5111fbab4bb518dff83aa806da5e22a9b9fad7b05a609a302fd9b6eec5c0a1"
+    },
+    {
+      "page_id": 23850,
+      "title": "ตำราอาหาร:ต้มข่าไก่",
+      "revision_id": 61456,
+      "content_sha256": "7eb367ce9b72d15ea1d2e8f7e075c829253a39cedf9d0778477907a23a1e7a55"
+    },
+    {
+      "page_id": 23853,
+      "title": "ตำราอาหาร:ผัดกะเพราหมูสับ",
+      "revision_id": 61459,
+      "content_sha256": "adda188be497de078eb722573cff45ce2dac4969f22252322cd0e71978aa67cd"
+    },
+    {
+      "page_id": 23860,
+      "title": "ตำราอาหาร:เบิฟบูร์กีญง",
+      "revision_id": 61473,
+      "content_sha256": "61708861fafecd2d933735f8b99dc5bb45af7ac63ad432bb11a8b913a70ee6bb"
+    },
+    {
+      "page_id": 23870,
+      "title": "ตำราอาหาร:ผัดพริกขิงหมู",
+      "revision_id": 61496,
+      "content_sha256": "8c6673f2cc3603875c4186de4595bf4525cb23be298911213486469452d8d2c7"
+    },
+    {
+      "page_id": 23876,
+      "title": "ตำราอาหาร:ปลาราดพริก",
+      "revision_id": 61518,
+      "content_sha256": "b48d17f5e43e1db0f8e76762a9e0c6d444f053019a147280c68c42c4bf1f5934"
+    },
+    {
+      "page_id": 24641,
+      "title": "ตำราอาหาร:ขนมปังปิ้ง",
+      "revision_id": 63173,
+      "content_sha256": "4e52601d3a3cbcd17097e13520b5799ee6f58fcff01768a95374605ecd5c436d"
+    },
+    {
+      "page_id": 24655,
+      "title": "ตำราอาหาร:ทองเอก",
+      "revision_id": 63170,
+      "content_sha256": "7e717789c6c8e0f9ea5e0ff6d27ea4ffced3bc05b2b6802a917d436f4804457e"
+    },
+    {
+      "page_id": 24658,
+      "title": "ตำราอาหาร:เม็ดขนุน",
+      "revision_id": 63177,
+      "content_sha256": "5c61212cbf6744d983fccd641fdc52d523258645479246baadcd3fb1db34fc20"
+    },
+    {
+      "page_id": 24670,
+      "title": "ตำราอาหาร:เสน่ห์จันทร์",
+      "revision_id": 63202,
+      "content_sha256": "9bafd54bfb249cf79ecc721b6a2e33412c68c23cd441ec86d9df8e79d6c30a59"
+    },
+    {
+      "page_id": 24686,
+      "title": "ตำราอาหาร:ดาราทอง",
+      "revision_id": 63348,
+      "content_sha256": "e6baca7efd69e85ccbd12c8b10fd14f0cf828eec67bd71a1cec36856f9e3103c"
+    },
+    {
+      "page_id": 24687,
+      "title": "ตำราอาหาร:ทองม้วน",
+      "revision_id": 63351,
+      "content_sha256": "9f8a620a2ab5cc0ec4156603f71a0f01aa2323c0cb25d0746f8251db90a51318"
+    },
+    {
+      "page_id": 24695,
+      "title": "ตำราอาหาร:ข้าวหมกไก่",
+      "revision_id": 63398,
+      "content_sha256": "73277fb54fb458d773f5904d0bc2811d4ef1a892a83da8f1bfa6db2f7a429254"
+    },
+    {
+      "page_id": 24702,
+      "title": "ตำราอาหาร:ข้าวผัดผงกะหรี่",
+      "revision_id": 63437,
+      "content_sha256": "8a62ac0448f0aae8d31b21b1403bc2ac0ced021575598ea072f5716c5fa1b593"
+    },
+    {
+      "page_id": 25597,
+      "title": "ตำราอาหาร:ชานมไข่มุก",
+      "revision_id": 65505,
+      "content_sha256": "388ea89cc31cb88d3d993a083c6f8107d38fd9a3cf731bb485682e74bd05b883"
+    },
+    {
+      "page_id": 19287,
+      "title": "ตำราอาหาร:ไข่คน",
+      "revision_id": 62620,
+      "content_sha256": "a447f3533c672994a8784f46e07bc0b33d63c083d057e131ce8761af5cf55848"
+    },
+    {
+      "page_id": 20515,
+      "title": "แม่แบบ:สูตรอาหาร",
+      "revision_id": 52361,
+      "content_sha256": "d2f7f89d842609e6367c05ded4fbc2702198a02255f3ea07d98efdbe8746c2e9"
+    },
+    {
+      "page_id": 21004,
+      "title": "ตำราอาหาร:แกงจืดเต้าหู้หมูสับ",
+      "revision_id": 53915,
+      "content_sha256": "e088690cd6281e4aa76de2c75f6bc507d0cae6a2d00fb456fefddb33608a5936"
+    },
+    {
+      "page_id": 23738,
+      "title": "ตำราอาหาร:แฮมเบอร์เกอร์",
+      "revision_id": 62713,
+      "content_sha256": "ffdcd659ba9d763dba731b84f1bb176fbcfa987e13156541dce97d12ef2fab1f"
+    },
+    {
+      "page_id": 23873,
+      "title": "ตำราอาหาร:แกงนพเก้า",
+      "revision_id": 61501,
+      "content_sha256": "ffc7a082ff5fb0069419d864be7d9a48d0fb7c946ca046c17015f60776ff1b85"
+    },
+    {
+      "page_id": 23875,
+      "title": "ตำราอาหาร:ไก่ผัดเม็ดมะม่วง",
+      "revision_id": 61505,
+      "content_sha256": "07b2927c40af64de752736cf029a661ced631e52b3cfa32099ddcc939fd45cd9"
+    },
+    {
+      "page_id": 23895,
+      "title": "ตำราอาหาร:แกงเขียวหวาน",
+      "revision_id": 61622,
+      "content_sha256": "bbf9f3438d4f90e303a1d3290775079c0f08b51dc2a12033de3afa6f2248c207"
+    },
+    {
+      "page_id": 24700,
+      "title": "ตำราอาหาร:ไก่ย่างบาร์บีคิวแบ็กยาร์ด",
+      "revision_id": 63434,
+      "content_sha256": "b2d918aee093be2d799052289e26cce4665856b1c9b4caad75b1bcaf9381307e"
+    },
+    {
+      "page_id": 24701,
+      "title": "ตำราอาหาร:ไก่ทอดฮ็อตวิงส์",
+      "revision_id": 63436,
+      "content_sha256": "f25b1cde8320bb4d1d036742417a13bd3c868525624bf06e1ede22f4f2971a9b"
+    },
+    {
+      "page_id": 24705,
+      "title": "ตำราอาหาร:ไก่ย่างกระป๋องเบียร์",
+      "revision_id": 63443,
+      "content_sha256": "04c9f766bcae80558b6d90c174e9418c3f0ac0965b3d339f653ec7dd0b87c896"
+    }
+  ]
+}

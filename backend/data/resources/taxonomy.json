@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0",
+  "categories": {
+    "general": {
+      "display_name": "อาหารทั่วไป",
+      "description": "เมนูพื้นฐานข้ามวัฒนธรรม เช่น ไข่ต้ม ไข่ดาว ไข่เจียว ข้าวผัดไข่ ขนมปังปิ้ง และเครื่องดื่มพื้นฐาน"
+    },
+    "thai": {
+      "display_name": "สูตรอาหารไทย",
+      "description": "อาหารไทย ขนมไทย และสูตรประยุกต์ที่ตั้งอยู่บนรูปแบบอาหารไทย"
+    },
+    "international": {
+      "display_name": "สูตรอาหารนานาชาติ",
+      "description": "สูตรจากอาหาร/วัฒนธรรมต่างประเทศ หรือเมนูสากลที่ไม่ใช่รายการพื้นฐานในหมวดทั่วไป"
+    }
+  },
+  "general_recipe_ids": [
+    "chokf-0649",
+    "chokf-0651",
+    "pythainlp-0106",
+    "chokf-0660",
+    "wikibooks-th-24641",
+    "wikibooks-th-19287",
+    "wikibooks-en-446463",
+    "wikibooks-en-447333",
+    "wikibooks-en-479550"
+  ],
+  "thai_wikibooks_international_page_ids": [
+    23860,
+    23738,
+    19376
+  ],
+  "english_wikibooks_thai_name_aliases": {
+    "Bubble Tea": "ชานมไข่มุก",
+    "Thai Shrimp": "กุ้งผัดไทย"
+  },
+  "canonical_name_map": {
+    "ข้าวมกไก่": "ข้าวหมกไก่",
+    "ฉูฉี่ปลาทู": "ฉู่ฉี่ปลาทู",
+    "ผัดบล็อคโคลี่กุ้งสด": "ผัดบล็อกโคลี่กุ้งสด",
+    "สปาเก็ตตี้ผัดขี้เมาทะเล": "สปาเก็ตตี้ขี้เมาทะเล",
+    "มักกะโรนีผัดซอสมะเขือเทศ": "มักกะโรนีผัดซอสมะเขือเทศไก่"
+  },
+  "equivalent_name_map": {
+    "ปลาอินทรีทอดราดน้ำปลา": "ปลาอินทรีทอดน้ำปลา",
+    "ผัดกะเพราเครื่องในไก่": "กะเพราเครื่องในไก่",
+    "ไข่เจียวแหนมสด": "ไข่เจียวแหนม",
+    "ฉู่ฉี่ปลาทูสด": "ฉู่ฉี่ปลาทู",
+    "ไก่ต้มขมิ้นสด": "ไก่ต้มขมิ้น",
+    "แกงคั่วปูม้าใบชะพลู": "แกงคั่วปูใบชะพลู",
+    "หอยลายผัดน้ำพริกเผา": "หอยลายผัดพริกเผา",
+    "ข้าวผัดพริกแกงเขียวหวาน": "ข้าวผัดแกงเขียวหวาน",
+    "ปูไข่ดองน้ำปลากวน": "ปูไข่ดองน้ำปลา",
+    "ตับทอดกระเทียม": "ตับหมูทอดกระเทียม",
+    "ปลาหมึกผัดไข่เค็ม": "หมึกผัดไข่เค็ม",
+    "ไก่ผัดขิงสด": "ไก่ผัดขิง",
+    "ยำผักบุ้งทอดกรอบ": "ยำผักบุ้งกรอบ",
+    "ปลาหมึกนึ่งมะนาว": "หมึกนึ่งมะนาว",
+    "หมกไก่ใส่ปลี": "หมกไก่ใส่หัวปลี",
+    "น้ำพริกปลาทูคั่วแห้ง": "น้ำพริกปลาทูคั่ว",
+    "ปลาหมึกยัดไส้หมูสับทอดกระเทียม": "ปลาหมึกยัดไส้ทอดกระเทียม",
+    "แกงอ่อมเนื้อวัว": "แกงอ่อมเนื้อ",
+    "น้ำพริกไข่ปูม้า": "น้ำพริกไข่ปู",
+    "ข้าวผัดกะเพราหมูคลุก": "ข้าวผัดกะเพราคลุก",
+    "ข้าวผัดพริกแกงหมู": "ข้าวผัดพริกแกง",
+    "ต้มข่าหัวปลีไก่": "ต้มข่าหัวปลี",
+    "กะหล่ำปลีทอดน้ำปลา": "กะหล่ำปลีผัดน้ำปลา",
+    "ปลาทอดขมิ้นใต้": "ปลาทอดขมิ้น",
+    "ยำปลาหมึกสด": "ยำปลาหมึก",
+    "ตำมะม่วงปูม้า": "ยำมะม่วงปูม้า"
+  },
+  "exclude_wikibooks_english": {
+    "Cookbook:Dog Biscuits": "pet_food_out_of_scope",
+    "Cookbook:Communion Wafers": "ritual_food_out_of_scope",
+    "Cookbook:Chili Powder I": "ingredient_only",
+    "Cookbook:Chipotle Fish n' Chips": "source_has_no_ingredient_list",
+    "Cookbook:Fleischnacka (Alsatian Meat and Pasta Roll)": "source_has_no_ingredient_list_and_relies_on_unlisted_quantities",
+    "Cookbook:Gunkanmaki (Topped Oval Sushi)": "source_has_no_ingredient_list",
+    "Cookbook:Galaktoboureko (Greek Semolina Custard Pastry)": "source_has_no_ingredient_or_method_sections",
+    "Cookbook:Onion Confit": "source_has_no_ingredient_list",
+    "Cookbook:Posho and Beans": "source_has_no_ingredient_or_method_sections",
+    "Cookbook:Strawberry Rhubarb Pie": "source_has_no_method_section",
+    "Cookbook:Spinach Salad": "source_has_no_ingredient_list",
+    "Cookbook:Wheat Modak (Coconut Pastries)": "source_has_no_ingredient_list",
+    "Cookbook:Tortilla Soup": "source_has_no_method_section",
+    "Cookbook:Biltong (Zambian Dried and Salted Meat)": "raw_meat_drying_method_requires_food_safety_review",
+    "Cookbook:Roast Beef Round with Au Jus": "source_recipe_targets_135F_for_medium_rare_below_current_usda_roast_guidance",
+    "Cookbook:Shark Fin Soup": "source_has_no_quantified_ingredient_list_and_requires_species_review"
+  },
+  "feature_policy": {
+    "record_unknown_as": null,
+    "do_not_infer": [
+      "servings",
+      "time",
+      "equipment",
+      "allergen_absence",
+      "health_suitability",
+      "difficulty",
+      "spiciness",
+      "mildness"
+    ],
+    "tags_require": "source evidence or explicit human review",
+    "allergen_screening_policy": "ingredient mentions are candidates only; absence in the dataset is not a safety guarantee; check packaged labels and cross-contact"
+  },
+  "allergen_rule_sources": [
+    {
+      "source": "US FDA Food Allergies",
+      "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies",
+      "groups": [
+        "milk",
+        "egg",
+        "fish",
+        "crustacean shellfish",
+        "tree nuts",
+        "peanuts",
+        "wheat",
+        "soy",
+        "sesame"
+      ]
+    },
+    {
+      "source": "NIDDK Gluten guidance",
+      "url": "https://www.niddk.nih.gov/health-information/digestive-diseases/celiac-disease/eating-diet-nutrition",
+      "groups": [
+        "wheat",
+        "barley",
+        "rye"
+      ]
+    }
+  ],
+  "classification_policy": "First apply explicit general ID set; then source cuisine/category or manual international page IDs; other PyThaiNLP, ChokF and Thai Wikibooks records default to Thai. English Wikibooks records default to international unless source-derived evidence classifies them as general or Thai."
+}

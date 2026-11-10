@@ -6,3 +6,7 @@ __pycache__/
 .pytest_cache/
 data/raw/*
 !data/raw/.gitkeep
+backend/retrieval/documents.jsonl
+backend/retrieval/vectors.npy
+backend/retrieval/lexical.json
+backend/retrieval/index_manifest.json
