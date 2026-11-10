@@ -34,10 +34,10 @@
       "dataset/สูตรอาหารไทย/เครื่องเคียง.md"
     ],
     "markdown_sha256": {
-      "dataset/สูตรอาหารทั่วไป/ของทานเล่น.md": "2c547b2923714cbface5db8a8ded73f615d61d45058313a688a763fa5d569574",
-      "dataset/สูตรอาหารทั่วไป/ของหวาน.md": "cc8648a3120b469aae28b2f33013ff6bf46c9eec0441617f7c9a77bd105e3d1d",
-      "dataset/สูตรอาหารทั่วไป/อาหารคาว.md": "647a17c3b6ab633f0c8f8e4fb801eba0f899ca1018e06c4c51a63d99627630fe",
-      "dataset/สูตรอาหารทั่วไป/เครื่องดื่ม.md": "02eea2a413bab2ec247fd85c03db57e835cb332dd33f32eff2c4ec6abac56dce",
+      "dataset/สูตรอาหารทั่วไป/ของทานเล่น.md": "c4c28d05799f7753e8c546a9b5f21ca8d6fed97205400e1ef52707be225a4f06",
+      "dataset/สูตรอาหารทั่วไป/ของหวาน.md": "48fd35e80c1ab0ef9f07faf2ff89c07ffc750f2eb446779f8f237e43abcc8bad",
+      "dataset/สูตรอาหารทั่วไป/อาหารคาว.md": "366045769ac2fd85fedba5cb6168ac4f12d6eb194e19fc88f134973774900cb4",
+      "dataset/สูตรอาหารทั่วไป/เครื่องดื่ม.md": "1625cf6733d9c6abda3fbc42ba65c5b59f0aa2d3b6d02bea3f4de3de1b5f98e3",
       "dataset/สูตรอาหารนานาชาติ/ของทานเล่น.md": "ebeeb4c7d4f118ec6ed44412ac0cd60717147d21ccbe74f8c9c9842214a752ad",
       "dataset/สูตรอาหารนานาชาติ/ของหวาน.md": "3f6ccd2e14594ae72094e69977384ef0fef08ae97b3efcb33ce1a988a1abf140",
       "dataset/สูตรอาหารนานาชาติ/อาหารคาว.md": "3552e52482da5c6b3ffaab50bb2d72ca4ab0bb48c8ff5d262c52d4977b1156b6",
@@ -66,7 +66,6 @@
     "additional_same_dish_records_merged": 5,
     "source_records_in_migration_map": 1355,
     "source_records_mapped_to_recipe_or_merge": 1354,
-    "project_authored_general_mockup_draft_count": 50,
     "final_general_recipe_count": 59,
     "final_thai_recipe_count": 1138,
     "final_international_recipe_count": 102,
@@ -75,7 +74,7 @@
     "wikibooks_en_excluded_candidate_pages": 1
   },
   "manifest_version": 1,
-  "policy": "Tracked Markdown chapters under dataset/ are the only canonical recipe corpus. Raw sources stay local under data/raw; source attribution, revisions, checksums, duplicate decisions and migration history stay outside dataset/ and are never loaded by the RAG reader. The preparation notebook validates and deterministically sorts whole existing chapters without rewriting prose. Separate CSV/JSONL recipe corpora and dataset/metadata are not retained.",
+  "policy": "Tracked Markdown chapters under dataset/ are the only canonical recipe corpus. Raw sources stay local under data/raw; source attribution, revisions, checksums, duplicate decisions and migration history stay outside dataset/ and are never loaded by the RAG reader. The preparation notebook validates and deterministically sorts whole existing chapters without rewriting prose. Project-authored mockup recipes have no in-corpus status warning by owner direction; their unreviewed and untested state is documented in the quality report outside RAG. Separate CSV/JSONL recipe corpora and dataset/metadata are not retained.",
   "sources": [
     {
       "dataset": "PyThaiNLP Thai Food Recipe v1.0",
