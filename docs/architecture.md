@@ -1,6 +1,6 @@
 # สถาปัตยกรรม
 
-Phase 1: แหล่งข้อมูล → raw หรือ quarantine ตามการตรวจสิทธิ์ → normalize แบบรักษาต้นฉบับ → แยก incomplete/ตรวจซ้ำ → CSV และ quality report; CSV เป็น source of truth สำหรับงานถัดไปในเครื่อง ไฟล์ต้นทางยังต้องเก็บเพื่อย้อนตรวจ
+Phase 1: แหล่งข้อมูลทั้งสอง → raw → normalize โดยย้อนตรวจต้นฉบับได้ → แยก incomplete/ตรวจซ้ำ → CSV และ quality report; CSV เป็น source of truth สำหรับงานถัดไปและติดตามใน Git ส่วนไฟล์ต้นฉบับอยู่ใน raw เพื่อย้อนตรวจ
 
 อนาคต: ฐานสูตรเชิงโครงสร้าง → structured filter วัตถุดิบ/เวลาเมื่อทราบ + lexical/semantic retrieval → ส่งสูตรพร้อม source ID เข้า provider interface → API → UI ภาษาไทย แยกข้อมูลสูตรจากคำตอบที่ LLM เรียบเรียง และต้องไม่สร้างรายละเอียดไม่มีหลักฐาน Vector index เป็นดัชนีสร้างซ้ำได้ ไม่ใช่ source of truth และ API key อยู่ backend เท่านั้น
 

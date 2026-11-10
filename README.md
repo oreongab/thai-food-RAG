@@ -29,14 +29,14 @@ flowchart LR
 
 ### Data pipeline และคลังสูตร
 
-ข้อมูลจาก dataset จะผ่านการเก็บต้นฉบับ, normalize, ตรวจรายการไม่สมบูรณ์และสูตรซ้ำ ก่อนส่งออกเป็น canonical corpus ใน CSV แต่ละแถวเก็บหนึ่งเมนูและใช้ JSON ภายในเซลล์สำหรับวัตถุดิบ ขั้นตอน แหล่งอ้างอิง และ quality flags เพื่อคงโครงสร้างข้อมูลไว้ CSV เป็นแหล่งข้อมูลหลักของสูตร ส่วนดัชนีค้นหาในอนาคตสร้างใหม่จาก corpus ได้
+ข้อมูลจาก dataset จะผ่านการเก็บต้นฉบับ, normalize, ตรวจรายการไม่สมบูรณ์และสูตรซ้ำ ก่อนส่งออกเป็น canonical corpus ใน CSV แต่ละแถวเก็บหนึ่งเมนู โดยรวมวัตถุดิบและเครื่องปรุงไว้ในคอลัมน์เดียว และเก็บวิธีทำกับแหล่งอ้างอิงแยกคอลัมน์ CSV เป็นแหล่งข้อมูลหลักของสูตร ส่วนดัชนีค้นหาในอนาคตสร้างใหม่จาก corpus ได้
 
 ชุดข้อมูลตั้งต้นที่เลือกศึกษา:
 
 - [PyThaiNLP Thai Food Recipe v1.0](https://huggingface.co/datasets/pythainlp/thai_food_v1.0): ชื่อเมนูและข้อความสูตร โดย dataset card ระบุ CC0-1.0 และอธิบายว่าเนื้อหามาจากหนังสือเก่าและ social network
 - [ChokF Thai Food](https://huggingface.co/datasets/ChokF/thai_food): ชื่อเมนู วัตถุดิบ เครื่องปรุง และวิธีทำแยกคอลัมน์ โดย dataset card ระบุ CC BY 4.0
 
-ป้าย license ของ dataset ไม่ได้ยืนยันสิทธิ์ของต้นฉบับทุกสูตรโดยอัตโนมัติ จึงต้องตรวจ provenance และเงื่อนไขของแหล่งเดิมก่อนเผยแพร่ข้อมูล สูตรดิบและผลลัพธ์ที่มีเนื้อหาสูตรเก็บใน local directories ซึ่ง Git ignore; source manifest เก็บ revision, checksum และรายละเอียดแหล่งข้อมูลที่ตรวจย้อนกลับได้
+CSV ที่คลีนและรวมทั้งสองชุดอยู่ใน Git เพื่อใช้ร่วมกัน ส่วนข้อมูลต้นฉบับอยู่ใน `data/raw/` และไม่ถูก commit ป้าย license ของ dataset ไม่ได้ยืนยันสิทธิ์ของต้นฉบับทุกสูตรโดยอัตโนมัติ จึงควรตรวจ provenance และเงื่อนไขของแหล่งเดิมก่อนเผยแพร่ต่อในวงกว้าง รายละเอียด attribution, revision และ checksum อยู่ใน [ทะเบียนแหล่งข้อมูล](docs/dataset_sources.md) และ [source manifest](docs/source_manifest.json)
 
 ### กระบวนการ NLP และ Retrieval-Augmented Generation
 
@@ -44,7 +44,7 @@ CSV เป็นรูปแบบจัดเก็บ ไม่ใช่หน
 
 ```mermaid
 flowchart LR
-  A[CSV row + JSON fields] --> B[Normalize while keeping source text]
+  A[CSV row + recipe fields] --> B[Normalize while keeping source text]
   B --> C1[Thai tokenize for lexical index]
   B --> C2[Build recipe and field views]
   C2 --> D[Thai-capable text embeddings]
@@ -64,7 +64,7 @@ flowchart LR
 
 กระบวนการที่เสนอสำหรับทำ baseline และการทดลองมีดังนี้:
 
-1. **อ่านข้อมูลแบบมีโครงสร้าง:** อ่าน CSV ด้วย CSV parser และถอด JSON ใน `ingredients`, `instructions` และ `source_refs` อย่าตัดเซลล์ด้วย comma เพราะข้อความอาจมี comma อยู่ภายใน เก็บ `recipe_id` และข้อความต้นฉบับเป็นกุญแจเชื่อมตลอด pipeline
+1. **อ่านข้อมูลแบบมีโครงสร้าง:** อ่าน CSV ด้วย CSV parser แล้วแยกรายการใน `ingredients` ด้วยตัวคั่น ` | `; `instructions` เป็นข้อความ และ `source_url`/`source_rows` ใช้ย้อนแหล่งต้นทาง อย่าตัด CSV ด้วย comma ธรรมดา เพราะข้อความอาจมี comma อยู่ภายใน เก็บ `recipe_id` เป็นกุญแจเชื่อมตลอด pipeline
 2. **Normalize ข้อความ:** ใช้ Unicode normalization และทำความสะอาด whitespace โดยรักษาคำไทย ตัวเลข ปริมาณ หน่วย และข้อความเดิมไว้ สร้าง field สำหรับ retrieval แยกจาก source text เพื่อปรับ preprocessing โดยไม่ทำลายข้อมูลอ้างอิง
 3. **ทำ Thai tokenization สำหรับ lexical retrieval:** ใช้ PyThaiNLP `word_tokenize` เป็น baseline โดยเริ่มทดลอง `newmm` แล้วเปรียบเทียบกับตัวเลือกหรือพจนานุกรมวัตถุดิบที่ปรับเพิ่มได้ ใช้การตัดคำแบบเดียวกันกับเอกสารและ query สำหรับ BM25/การค้นคำตรง เก็บผล tokenizer และเวอร์ชันไว้เพื่อทำซ้ำ
 4. **สร้าง retrieval documents:** เริ่มด้วยหนึ่ง document ต่อสูตร โดยประกอบชื่อเมนู วัตถุดิบ และวิธีทำจากคอลัมน์ที่มีข้อมูล พร้อมแนบ `recipe_id` และ source references อีก baseline ที่ควรเปรียบเทียบคือทำ document แยกตามมุมมอง เช่น ชื่อเมนู, วัตถุดิบ, และขั้นตอน แล้วรวมผลกลับด้วย `recipe_id`
@@ -90,8 +90,8 @@ Backend จะรับผิดชอบ API, การค้นสูตร, v
 
 | ส่วน | เครื่องมือหรือแนวทาง |
 |---|---|
-| Data pipeline | Python 3.10+, PyArrow สำหรับอ่าน Parquet, Python CSV/JSON และ Hugging Face Hub สำหรับเข้าถึงชุดข้อมูล |
-| Canonical corpus | CSV UTF-8 ที่เก็บ structured fields เป็น JSON; vector index เป็นดัชนีสร้างใหม่ ไม่ใช่ source of truth |
+| Data pipeline | Python 3.10+, PyArrow สำหรับอ่าน Parquet, Python CSV และ Hugging Face Hub สำหรับเข้าถึงชุดข้อมูล |
+| Canonical corpus | CSV UTF-8 หกคอลัมน์; vector index เป็นดัชนีสร้างใหม่ ไม่ใช่ source of truth |
 | Ingredient matching | Structured filtering จากรายการวัตถุดิบในสูตร |
 | Text retrieval | เปรียบเทียบ lexical search กับ Thai-capable embeddings และ hybrid retrieval ด้วยชุดประเมินภาษาไทยก่อนเลือก vector store |
 | LLM | Provider interface; Typhoon 2.5 เป็นผู้สมัครสำหรับสร้างคำตอบภาษาไทย |
@@ -109,15 +109,14 @@ Backend จะรับผิดชอบ API, การค้นสูตร, v
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -e .
-mkdir -p data/interim/executed
-python -m nbconvert --execute --to notebook --output-dir data/interim/executed backend/data/fetch_sources.ipynb
-python -m nbconvert --execute --to notebook --output-dir data/interim/executed backend/data/prepare_recipes.ipynb
+python -m pip install 'pyarrow>=14,<24' 'nbconvert>=7,<8' 'ipykernel>=6,<8'
+python -m nbconvert --execute --to notebook --stdout backend/data/fetch_sources.ipynb > /dev/null
+python -m nbconvert --execute --to notebook --stdout backend/data/prepare_recipes.ipynb > /dev/null
 ```
 
-คำสั่ง notebook ต้องรันจาก repository root โดยจะเก็บสำเนา notebook ที่รันแล้วไว้ใน `data/interim/executed/`
+รันคำสั่งจาก repository root หรือเปิด notebooks แล้วเลือก Run All โดยรัน `fetch_sources.ipynb` ก่อน `prepare_recipes.ipynb` คำสั่งข้างต้นไม่สร้างสำเนา notebook เพิ่มในโครงการ
 
-ผลลัพธ์ corpus อยู่ใน `data/processed/recipes_master.csv` ซึ่งเป็นไฟล์ local และไม่ถูก track โดย Git คอลัมน์ `ingredients`, `instructions`, `source_refs` และ `quality_flags` เป็น JSON ในแต่ละเซลล์ ให้อ่าน CSV ด้วย CSV parser ก่อนถอด JSON ดูความหมายของฟิลด์ใน [พจนานุกรมข้อมูล](docs/data_dictionary.md) และวิธีได้มาของชุดข้อมูลใน [ทะเบียนแหล่งข้อมูล](docs/dataset_sources.md)
+ไฟล์ [recipes_master.csv](data/processed/recipes_master.csv) เป็น CSV ที่คลีนและรวมทั้งสองชุดไว้ใน Git แล้ว ผู้ร่วมงานสามารถใช้ไฟล์นี้ได้โดยไม่ต้องรัน pipeline ซ้ำ คอลัมน์วัตถุดิบใช้ ` | ` คั่นรายการ ดู schema ใน [พจนานุกรมข้อมูล](docs/data_dictionary.md) และวิธีได้มาของชุดข้อมูลใน [ทะเบียนแหล่งข้อมูล](docs/dataset_sources.md)
 
 สำหรับตรวจ pipeline ในสภาพแวดล้อมพัฒนา:
 
@@ -130,19 +129,17 @@ python -m unittest discover -s tests/data -v
 ```text
 .
 ├── README.md
-├── pyproject.toml
 ├── .env.example
 ├── docs/
 │   ├── architecture.md
 │   ├── data_dictionary.md
 │   ├── dataset_sources.md
+│   ├── source_manifest.json
 │   └── roadmap.md
 ├── data/
 │   ├── raw/                  # ต้นฉบับในเครื่อง (Git ignored)
-│   ├── quarantine/           # ข้อมูลรอตรวจสิทธิ์ (Git ignored)
-│   ├── interim/              # ข้อมูลระหว่าง pipeline (Git ignored)
-│   ├── processed/            # canonical CSV ในเครื่อง (Git ignored)
-│   └── source_manifest.json
+│   └── processed/
+│       └── recipes_master.csv # CSV ที่คลีนและรวมแล้ว (ติดตามใน Git)
 ├── reports/data_quality/
 ├── backend/
 │   ├── data/                 # notebooks สำหรับดาวน์โหลดและเตรียมข้อมูล
@@ -159,7 +156,7 @@ python -m unittest discover -s tests/data -v
 - [Data dictionary](docs/data_dictionary.md)
 - [Dataset sources](docs/dataset_sources.md)
 - [Roadmap](docs/roadmap.md)
-- [Source manifest](data/source_manifest.json)
+- [Source manifest](docs/source_manifest.json)
 - [Quality report](reports/data_quality/data_quality_report.md)
 - [PyThaiNLP word tokenization](https://pythainlp.org/docs/5.4.0/api/tokenize.html)
 - [Sentence Transformers embeddings at Hugging Face](https://huggingface.co/docs/hub/en/sentence-transformers)

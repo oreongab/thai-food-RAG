@@ -1,6 +1,6 @@
 # Roadmap
 
-- Phase 0–1: โครงงานและ pipeline เตรียมข้อมูลในเครื่อง ตรวจคุณภาพและบันทึกสิทธิ์ที่ยังไม่ชัด
+- Phase 0–1: เตรียม raw จากสองแหล่ง รวมและตรวจข้อมูลเป็น CSV ที่ใช้ร่วมกัน พร้อมบันทึก provenance และข้อจำกัดของแหล่งข้อมูล
 - Phase 2: ตรวจสูตรด้วยคน ประเมิน Thai lexical/semantic retrieval, structured matching, chunks และ citations ก่อนเลือกเครื่องมือ
 - Phase 3: provider interface, Typhoon adapter เมื่อทบทวนเงื่อนไขแล้ว และ backend API
 - Phase 4: เว็บภาษาไทยสำหรับค้นเมนูและดูรายละเอียด

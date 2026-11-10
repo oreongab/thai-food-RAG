@@ -1,9 +1,10 @@
 import csv
 import hashlib
 import json
+import tempfile
+import types
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTEBOOK = ROOT / 'backend/data/prepare_recipes.ipynb'
@@ -11,49 +12,63 @@ NOTEBOOK = ROOT / 'backend/data/prepare_recipes.ipynb'
 
 def load_pipeline_notebook():
     notebook = json.loads(NOTEBOOK.read_text(encoding='utf-8'))
-    namespace = {'__name__': 'pipeline_notebook_tests'}
+    module = types.ModuleType('recipe_pipeline')
     for cell in notebook['cells']:
-        if cell['cell_type'] != 'code' or 'not-for-tests' in cell.get('metadata', {}).get('tags', []):
-            continue
-        exec(''.join(cell['source']), namespace)
-    return SimpleNamespace(**namespace)
+        if cell['cell_type'] == 'code' and 'not-for-tests' not in cell.get('metadata', {}).get('tags', []):
+            exec(''.join(cell['source']), module.__dict__)
+    return module
 
 
 p = load_pipeline_notebook()
 
 
 class PipelineTests(unittest.TestCase):
-    def test_parse_preserves_original_without_inventing_amounts(self):
+    def test_pythai_parser_preserves_source_ingredients_and_steps(self):
         text = '# ไข่\n## เครื่องปรุง\n- ไข่ 2 ฟอง\n- เกลือ\n## วิธีทำ\nตอกไข่แล้วทอด'
         row = p.parse_pythai({'name': ' ไข่ ', 'text': text}, 0)
-        self.assertEqual(row['source_text'], text)
-        self.assertEqual(row['ingredients'], [{'original': 'ไข่ 2 ฟอง', 'group': 'เครื่องปรุง'}, {'original': 'เกลือ', 'group': 'เครื่องปรุง'}])
-        self.assertEqual(row['instructions'][0]['original'], 'ตอกไข่แล้วทอด')
-        self.assertEqual(row, p.parse_pythai({'name': ' ไข่ ', 'text': text}, 0))
-        self.assertNotEqual(row['recipe_id'], p.parse_pythai({'name': ' ไข่ ', 'text': text}, 1)['recipe_id'])
+        self.assertEqual(row['name_th'], 'ไข่')
+        self.assertEqual(row['ingredients'], 'ไข่ 2 ฟอง | เกลือ')
+        self.assertIn('ตอกไข่แล้วทอด', row['instructions'])
+        self.assertEqual(row['source_rows'], '0')
 
-    def test_chokf_fields_stay_separate(self):
-        row = p.parse_chok({'ชื่อเมนู': 'ก', 'วัตถุดิบ (Ingredients)': 'ไข่, ข้าว', 'เครื่องปรุง (Seasonings)': 'เกลือ', 'วิธีทำ (Instructions)': 'ทอด'}, 0)
-        self.assertEqual([i['group'] for i in row['ingredients']], ['วัตถุดิบ', 'วัตถุดิบ', 'เครื่องปรุง'])
-        self.assertEqual(row['instructions'][0]['original'], 'ทอด')
+    def test_chokf_combines_columns_without_splitting_parentheses(self):
+        source = {'ชื่อเมนู': 'ไข่', 'วัตถุดิบ (Ingredients)': 'ไข่, ข้าว (ขาว, แดง)',
+                  'เครื่องปรุง (Seasonings)': 'เกลือ, ไข่', 'วิธีทำ (Instructions)': 'ทอด'}
+        row = p.parse_chok(source, 4)
+        self.assertEqual(row['ingredients'], 'ไข่ | ข้าว (ขาว, แดง) | เกลือ')
+        self.assertEqual(row['instructions'], 'ทอด')
+        self.assertEqual(row['source_rows'], '4')
 
-    @unittest.skipUnless(p.RAW.exists(), 'requires pinned local source')
-    def test_pipeline_is_repeatable_and_csv_valid(self):
-        p.run()
-        paths = [p.OUTPUT, p.REPORT / 'data_quality_report.md', p.REPORT / 'duplicate_candidates.csv', p.REPORT / 'excluded.csv']
-        before = [hashlib.sha256(path.read_bytes()).hexdigest() for path in paths]
-        p.run()
-        self.assertEqual(before, [hashlib.sha256(path.read_bytes()).hexdigest() for path in paths])
-        with p.OUTPUT.open(encoding='utf-8', newline='') as f:
-            rows = list(csv.DictReader(f))
-        self.assertEqual(len(rows), len({r['recipe_id'] for r in rows}))
-        self.assertEqual(len(rows), len({p.clean(r['name_th']).casefold() for r in rows}))
-        for row in rows:
-            self.assertTrue(json.loads(row['source_refs']))
-            self.assertTrue(json.loads(row['instructions']))
-            self.assertTrue(row['source_text'])
-            json.loads(row['ingredients'])
-            json.loads(row['quality_flags'])
+    @unittest.skipUnless(p.RAW.exists() and p.CHOK.exists(), 'requires pinned local sources')
+    def test_rebuild_matches_published_csv_and_preserves_invariants(self):
+        original_output, original_report = p.OUTPUT, p.REPORT
+        try:
+            with tempfile.TemporaryDirectory(prefix='thai-food-test-') as directory:
+                p.OUTPUT = Path(directory) / 'recipes.csv'
+                p.REPORT = Path(directory) / 'reports'
+                first_rows = p.run()
+                files = [p.OUTPUT, p.REPORT / 'data_quality_report.md', p.REPORT / 'duplicate_candidates.csv',
+                         p.REPORT / 'excluded.csv', p.REPORT / 'near_duplicate_candidates.csv']
+                first = [hashlib.sha256(path.read_bytes()).hexdigest() for path in files]
+                p.run()
+                self.assertEqual(first, [hashlib.sha256(path.read_bytes()).hexdigest() for path in files])
+                self.assertEqual(p.OUTPUT.read_bytes(), original_output.read_bytes())
+                self.assertEqual(len(first_rows), 1137)
+                self.assertEqual(len(first_rows), len({r['recipe_id'] for r in first_rows}))
+                self.assertEqual(len(first_rows), len({p.name_key(r['name_th']) for r in first_rows}))
+                groups = {p.name_key(p.GROUP_EQUIVALENT_NAMES.get(r['name_th'], r['name_th'])) for r in first_rows}
+                self.assertEqual(len(first_rows), len(groups))
+                self.assertEqual({r['recipe_id'].split('-')[0] for r in first_rows}, {'pythainlp', 'chokf'})
+                self.assertTrue(all(all(r[f] for f in p.FIELDS) for r in first_rows))
+                wonton = next(r for r in first_rows if r['recipe_id'] == 'pythainlp-0034')
+                self.assertIn(p.WONTON_URL, wonton['source_url'])
+                self.assertIn('ขั้นตอนเพิ่มเติมจากสูตรอ้างอิงภายนอก', wonton['instructions'])
+                sausage = next(r for r in first_rows if r['recipe_id'] == 'pythainlp-0062')
+                self.assertEqual(sausage['source_rows'], '62|13')
+                with (p.REPORT / 'near_duplicate_candidates.csv').open(encoding='utf-8', newline='') as f:
+                    self.assertTrue(all(r['decision'] != 'needs_review' for r in csv.DictReader(f)))
+        finally:
+            p.OUTPUT, p.REPORT = original_output, original_report
 
 
 if __name__ == '__main__':
