@@ -1,23 +1,58 @@
 {
   "clean_outputs": {
     "database": "none",
-    "format": "UTF-8 CSV",
-    "metadata_tables": [
-      "วัตถุดิบรายสูตร.csv",
-      "คุณลักษณะสูตร.csv",
-      "แหล่งอ้างอิงสูตร.csv",
-      "พจนานุกรมวัตถุดิบ.csv",
-      "กฎข้อจำกัดอาหาร.csv"
-    ],
+    "format": "UTF-8 Markdown cookbook",
+    "canonical_source_of_truth": "Markdown chapters in dataset/{สูตรอาหารทั่วไป,สูตรอาหารไทย,สูตรอาหารนานาชาติ}/",
     "recipe_categories": [
-      "สูตรอาหารทั่วไป.csv",
-      "สูตรอาหารไทย.csv",
-      "สูตรอาหารนานาชาติ.csv"
-    ]
+      "สูตรอาหารทั่วไป",
+      "สูตรอาหารไทย",
+      "สูตรอาหารนานาชาติ"
+    ],
+    "meal_type_files": [
+      "อาหารคาว.md",
+      "ของหวาน.md",
+      "เครื่องดื่ม.md",
+      "ของทานเล่น.md",
+      "เครื่องเคียง.md"
+    ],
+    "max_nonempty_markdown_files": 15,
+    "provenance_and_migration": "reports/data_quality/migration_map.csv and docs/source_manifest.json; not input to RAG",
+    "markdown_files": [
+      "dataset/สูตรอาหารทั่วไป/ของทานเล่น.md",
+      "dataset/สูตรอาหารทั่วไป/ของหวาน.md",
+      "dataset/สูตรอาหารทั่วไป/อาหารคาว.md",
+      "dataset/สูตรอาหารทั่วไป/เครื่องดื่ม.md",
+      "dataset/สูตรอาหารนานาชาติ/ของทานเล่น.md",
+      "dataset/สูตรอาหารนานาชาติ/ของหวาน.md",
+      "dataset/สูตรอาหารนานาชาติ/อาหารคาว.md",
+      "dataset/สูตรอาหารนานาชาติ/เครื่องดื่ม.md",
+      "dataset/สูตรอาหารนานาชาติ/เครื่องเคียง.md",
+      "dataset/สูตรอาหารไทย/ของทานเล่น.md",
+      "dataset/สูตรอาหารไทย/ของหวาน.md",
+      "dataset/สูตรอาหารไทย/อาหารคาว.md",
+      "dataset/สูตรอาหารไทย/เครื่องดื่ม.md",
+      "dataset/สูตรอาหารไทย/เครื่องเคียง.md"
+    ],
+    "markdown_sha256": {
+      "dataset/สูตรอาหารทั่วไป/ของทานเล่น.md": "2c547b2923714cbface5db8a8ded73f615d61d45058313a688a763fa5d569574",
+      "dataset/สูตรอาหารทั่วไป/ของหวาน.md": "cc8648a3120b469aae28b2f33013ff6bf46c9eec0441617f7c9a77bd105e3d1d",
+      "dataset/สูตรอาหารทั่วไป/อาหารคาว.md": "647a17c3b6ab633f0c8f8e4fb801eba0f899ca1018e06c4c51a63d99627630fe",
+      "dataset/สูตรอาหารทั่วไป/เครื่องดื่ม.md": "02eea2a413bab2ec247fd85c03db57e835cb332dd33f32eff2c4ec6abac56dce",
+      "dataset/สูตรอาหารนานาชาติ/ของทานเล่น.md": "ebeeb4c7d4f118ec6ed44412ac0cd60717147d21ccbe74f8c9c9842214a752ad",
+      "dataset/สูตรอาหารนานาชาติ/ของหวาน.md": "3f6ccd2e14594ae72094e69977384ef0fef08ae97b3efcb33ce1a988a1abf140",
+      "dataset/สูตรอาหารนานาชาติ/อาหารคาว.md": "3552e52482da5c6b3ffaab50bb2d72ca4ab0bb48c8ff5d262c52d4977b1156b6",
+      "dataset/สูตรอาหารนานาชาติ/เครื่องดื่ม.md": "50afcb92e90050774fa6e85bf77b044ad892c7bbd31e5c82ea860eb7db121305",
+      "dataset/สูตรอาหารนานาชาติ/เครื่องเคียง.md": "173a22127a29a4b5840b5784418fa77179b2b12d4dd7d1cfe98f0a6fb4d0b63b",
+      "dataset/สูตรอาหารไทย/ของทานเล่น.md": "bdb4a393603e1007712ab1661ec69ee06ac8b57c701c9bf9b836e16a9998531c",
+      "dataset/สูตรอาหารไทย/ของหวาน.md": "8d0e1e1345b66ede1bca313a315106ef612783f0548489540b72fba3ff90e21a",
+      "dataset/สูตรอาหารไทย/อาหารคาว.md": "630da98092a40ef2a1c12b17cd225729bbe608e357bb3c9957f2e4451632a27d",
+      "dataset/สูตรอาหารไทย/เครื่องดื่ม.md": "3953d49b203687c676005505920c481b630ec74d4eaa6df40225924dfc7a35ac",
+      "dataset/สูตรอาหารไทย/เครื่องเคียง.md": "1312f914ce36ab1dcd92e240be855427d1c1a16f7994109a2cb447ce2d010273"
+    }
   },
   "counts": {
     "chokf_raw_rows": 1023,
-    "final_recipe_count": 1304,
+    "final_recipe_count": 1299,
     "parsed_before_deduplication": 1354,
     "project_authored_general_mockup_recipes": 50,
     "pythainlp_raw_rows": 159,
@@ -25,10 +60,22 @@
     "wikibooks_en_candidate_sample_pages": 240,
     "wikibooks_en_saved_translation_pairs": 100,
     "wikibooks_en_selected_recipe_pages": 112,
-    "wikibooks_th_pinned_pages": 30
+    "wikibooks_th_pinned_pages": 30,
+    "markdown_file_count": 14,
+    "recipes_before_final_same_dish_review": 1304,
+    "additional_same_dish_records_merged": 5,
+    "source_records_in_migration_map": 1355,
+    "source_records_mapped_to_recipe_or_merge": 1354,
+    "project_authored_general_mockup_draft_count": 50,
+    "final_general_recipe_count": 59,
+    "final_thai_recipe_count": 1138,
+    "final_international_recipe_count": 102,
+    "total_source_records_merged_across_history": 55,
+    "wikibooks_en_mapped_recipe_pages": 99,
+    "wikibooks_en_excluded_candidate_pages": 1
   },
   "manifest_version": 1,
-  "policy": "Raw recipe text stays local under data/raw; this committed manifest records provenance and pinned revisions. Cleaned recipe data is exported as UTF-8 CSV under dataset/.",
+  "policy": "Tracked Markdown chapters under dataset/ are the only canonical recipe corpus. Raw sources stay local under data/raw; source attribution, revisions, checksums, duplicate decisions and migration history stay outside dataset/ and are never loaded by the RAG reader. The preparation notebook validates and deterministically sorts whole existing chapters without rewriting prose. Separate CSV/JSONL recipe corpora and dataset/metadata are not retained.",
   "sources": [
     {
       "dataset": "PyThaiNLP Thai Food Recipe v1.0",
@@ -39,7 +86,8 @@
           "bytes": 144676,
           "local_retrieved_at": "2026-11-07T16:45:23.390044+00:00",
           "path": "data/raw/pythainlp/train.parquet",
-          "sha256": "a626afdc1742070ea63c767cec50a8941c165d0fc99c1fcae4be310a92656836"
+          "sha256": "a626afdc1742070ea63c767cec50a8941c165d0fc99c1fcae4be310a92656836",
+          "currently_present_in_workspace": true
         }
       ],
       "revision": "1787e78555f8faf2980b1db237450ceda37a8356",
@@ -58,7 +106,8 @@
           "bytes": 915939,
           "local_retrieved_at": "2026-11-07T16:45:23.333563+00:00",
           "path": "data/raw/chokf/source.csv",
-          "sha256": "cdc296ed9107f6ad795a2150434e50d44a9b5c773bdd15571100cec90dabd3e6"
+          "sha256": "cdc296ed9107f6ad795a2150434e50d44a9b5c773bdd15571100cec90dabd3e6",
+          "currently_present_in_workspace": true
         }
       ],
       "revision": "c614eb6fbf031d4a68575a753f90420d564f2fee",
@@ -291,7 +340,8 @@
           "bytes": 127490,
           "local_retrieved_at": "2026-11-10T08:41:58.680490+00:00",
           "path": "data/raw/wikibooks/th/pages.jsonl",
-          "sha256": "4ad90fbdc0f538fff1eba919c7f784dddd00e6feb85764788ee01c8ea7be3669"
+          "sha256": "4ad90fbdc0f538fff1eba919c7f784dddd00e6feb85764788ee01c8ea7be3669",
+          "currently_present_in_workspace": true
         }
       ],
       "selection_resource": {
@@ -1209,7 +1259,8 @@
           "bytes": 248355,
           "local_retrieved_at": "2026-11-10T08:41:58.677876+00:00",
           "path": "data/raw/wikibooks/en/pages.jsonl",
-          "sha256": "8ef086b2bd83d0ae08a45445e63f47b8c192f14549b55e7c13f3af272f0a61aa"
+          "sha256": "8ef086b2bd83d0ae08a45445e63f47b8c192f14549b55e7c13f3af272f0a61aa",
+          "currently_present_in_workspace": true
         }
       ],
       "sampling_method": "Stratified page selection: 240 evenly spaced page candidates sampled from 3,836 titles; 107 recipe candidates selected by content review, plus five complete pages from the same captured sample to replace incomplete candidates. Exact revisions and hashes are pinned per selected page.",
@@ -1220,12 +1271,23 @@
         "sha256": "829a9463ab907a13350371ff5c04f43c492cd88d98df5a52d6db55d143373d22"
       },
       "translation_resource": {
-        "bytes": 213139,
-        "path": "backend/data/resources/translations/wikibooks_en.jsonl",
-        "review_status": "assistant_structural_check_only; not human reviewed",
-        "sha256": "ab28fc630bc52fed8a44a9bbe7eb1c73272aa7277491848729e810d382f29d9c"
+        "path": null,
+        "retained": false,
+        "note": "Translation pair JSONL was removed to avoid a second recipe corpus; target chapters and source mapping remain in Markdown and migration_map.csv."
       },
-      "url": "https://en.wikibooks.org/wiki/Category:Recipes"
+      "url": "https://en.wikibooks.org/wiki/Category:Recipes",
+      "mapped_translation_pages": 99,
+      "excluded_translation_candidates": [
+        {
+          "source_id": "wikibooks-en-190214",
+          "page_id": 190214,
+          "title": "Cookbook:Shark Fin Soup",
+          "revision_id": 4614910,
+          "content_sha256": "4add3f346e1b7eb0e1a82300ebfa6751d6c9c4140d2f450a2f794c75b999cb73",
+          "status": "excluded_candidate_pending_review",
+          "reason": "Outside the 1,304-record canonical input; retained outside the corpus pending human review of species/conservation considerations."
+        }
+      ]
     },
     {
       "dataset": "Project-authored general recipe mockups",
@@ -1288,9 +1350,9 @@
       "resource_sha256": "0cb182fd1cc379e601e44a1650d2cdd0c164806c6b5deda49f4bb2ee48b18c00",
       "revision": "seed-v1",
       "rows_read": 50,
-      "source_files": [
-        "backend/data/resources/general_recipes_mockup.jsonl"
-      ]
+      "source_files": [],
+      "canonical_markdown_location": "dataset/สูตรอาหารทั่วไป/*.md",
+      "note": "The original JSONL staging copy was removed; Markdown is the canonical copy and all 50 chapters retain the draft marker."
     }
   ],
   "translation_quality": {
@@ -1299,5 +1361,60 @@
     "numeric_mismatch_count": 0,
     "source_pages_with_explicit_servings": 39,
     "translation_pairs_checked": 100
+  },
+  "supplemental_recipe_sources_checked_not_used": [
+    {
+      "title": "Breakfast Congee Recipe and Video Tutorial",
+      "creator": "Pailin Chongchitnant",
+      "url": "https://hot-thai-kitchen.com/breakfast-congee/",
+      "checked_at": "2026-11-10",
+      "integration_status": "not used in Markdown; no explicit open reuse license confirmed",
+      "recipe_candidate": "โจ๊กหมู"
+    },
+    {
+      "title": "Stir-fried Rice Noodles with Soy Sauce and Pork",
+      "creator": "เชฟ ธนากร พลอยสีชมพู",
+      "url": "https://www.pholfoodmafia.com/recipe/stir-fried-rice-noodles-with-soy-sauce-and-pork-%E0%B8%9C%E0%B8%B1%E0%B8%94%E0%B8%8B%E0%B8%B5%E0%B8%AD%E0%B8%B4%E0%B9%8A%E0%B8%A7%E0%B8%AB%E0%B8%A1%E0%B8%B9/",
+      "checked_at": "2026-11-10",
+      "integration_status": "not used in Markdown; page shows copyright and no explicit open reuse license confirmed",
+      "recipe_candidate": "ผัดซีอิ๊วหมูชิ้น"
+    },
+    {
+      "title": "Rice Soup with Fish (ข้าวต้มปลา)",
+      "creator": "พล ตัณฑเสถียร",
+      "url": "https://www.pholfoodmafia.com/recipe/rice-soup-with-fish-%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%95%E0%B9%89%E0%B8%A1%E0%B8%9B%E0%B8%A5%E0%B8%B2/",
+      "checked_at": "2026-11-10",
+      "integration_status": "not used in Markdown; page shows copyright and no explicit open reuse license confirmed",
+      "recipe_candidate": "ข้าวต้มปลา"
+    },
+    {
+      "title": "ส้มตำไทย",
+      "creator": "Chef Cares Foundation / รสชาติไทย",
+      "url": "https://www.roschaadthai.com/th/recipe/185-som-tum-thai",
+      "checked_at": "2026-11-10",
+      "integration_status": "not used in Markdown; page shows copyright and no explicit open reuse license confirmed",
+      "recipe_candidate": "ส้มตำไทย"
+    }
+  ],
+  "local_research_notes": {
+    "path": "data/raw/web_supplements/recipe_research_notes.md",
+    "sha256": "ca0486151c95d88e6f4363f13d1951d495cf372d92ad14fa88cf565fdb3e29a9",
+    "tracked": false,
+    "note": "Paraphrased research observations only; no HTML/images retained. The pages were not used as recipe content because reuse permissions were not confirmed.",
+    "currently_present_in_workspace": true
+  },
+  "data_quality_summary": {
+    "unique_recipe_titles": 1299,
+    "methods_under_200_characters": 649,
+    "recipes_missing_ingredients_or_method": 0,
+    "malformed_source_quantity_count": 1,
+    "excluded_candidates_pending_review": 1,
+    "unlicensed_external_pages_integrated": 0,
+    "limitations": [
+      "Short methods are retained at source detail; no unsupported prose is added.",
+      "50 project mockups remain marked as drafts and have not been cooking-tested.",
+      "Wikibooks English-derived translations have not all received human review.",
+      "One translated Wikibooks candidate remains outside the 1,304-record canonical input pending species/conservation review."
+    ]
   }
 }

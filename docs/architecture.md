@@ -1,65 +1,57 @@
 # สถาปัตยกรรมโครงการ
 
-## ภาพรวมระบบเป้าหมาย
+## ภาพรวม
 
 ```mermaid
-flowchart TD
-    A[แหล่งข้อมูลและ raw] --> B[Ingest / normalize / translate]
-    B --> C[Deduplication + quality review]
-    C --> D[CSV สูตรหลัก 3 หมวด]
-    C -. ตรวจ provenance/คุณภาพเท่านั้น .-> M[metadata CSV]
-    D --> E[Recipe documents / chunks]
-    E --> F[Lexical index]
-    E --> G[Dense index]
-    Q[คำถามภาษาไทย] --> Q1[วิเคราะห์เจตนาและข้อจำกัด]
-    Q1 --> F
-    Q1 --> G
-    Q1 --> H[Structured ingredient filters]
-    F --> I[Hybrid ranking]
-    G --> I
-    H --> I
-    I --> J[Recipe IDs + provenance]
-    J --> K[LLM provider interface]
-    K --> L[Backend API]
-    L --> M[Frontend ภาษาไทย]
-    D -. source of truth .-> J
+flowchart LR
+    RAW[แหล่งข้อมูลและ raw ในเครื่อง] --> PREP[ตรวจแหล่ง / normalize / แปล / deduplicate]
+    PREP --> BOOK[คลัง Markdown ใน dataset/]
+    BOOK --> DOCS[หนึ่งบทต่อหนึ่ง document]
+    DOCS --> LEX[ค้นคำตรง เช่น BM25]
+    DOCS --> SEM[ค้นความหมายด้วย embedding ที่ประเมินแล้ว]
+    QUERY[คำถามภาษาไทย] --> NLP[ปรับรูปคำ / ตัดคำ / แยก intent และข้อจำกัด]
+    NLP --> LEX
+    NLP --> SEM
+    LEX --> RANK[รวมผลและจัดอันดับ]
+    SEM --> RANK
+    RANK --> EVIDENCE[สูตรที่พบ + ตำแหน่งบท]
+    EVIDENCE --> LLM[LLM เรียบเรียงจากหลักฐาน]
+    LLM --> API[Backend API]
+    API --> UI[เว็บภาษาไทย]
+    BOOK --> EVAL[ชุดประเมินการค้นและ groundedness]
 ```
 
-ระบบแยกความจริงของสูตรออกจากผลค้นและข้อความที่ LLM เรียบเรียง `dataset/` เป็น source of truth สำหรับสูตร; index สร้างซ้ำได้จาก CSV และไม่เป็นแหล่งข้อมูลเพียงแห่งเดียว
+คลัง Markdown ใน `dataset/` เป็นแหล่งข้อความสูตรหลัก ผู้ใช้ RAG อ่านเฉพาะไฟล์เหล่านั้น ส่วน source manifest, migration map และรายงานคุณภาพมีไว้ดูแล/ตรวจสอบข้อมูลและไม่ใช่เอกสารค้นคืน
 
-## Data pipeline
+## ชั้นข้อมูล
 
-1. อ่าน source ตาม revision และ license ที่บันทึกใน resources/manifest
-2. เก็บ raw แบบไม่แก้ไขไว้ใน `data/raw/` (local, Git ignored)
-3. แปลง field รวม/แยกให้เป็น schema ภาษาไทยเดียวกันและคง record IDs/source refs
-4. ตรวจ required fields, จำนวน/หน่วยที่มีหลักฐาน, encoding, exact-name duplicates และ candidate ชื่อใกล้เคียง
-5. เลือกหนึ่งสูตรตัวแทนต่อชื่อเมนูซ้ำโดยไม่ผสมวิธีทำ; เก็บ source references และ migration map
-6. ส่งออก CSV 3 หมวด, metadata 5 ชุด, quality report และ source manifest
+Raw อยู่ใน `data/raw/` ตามสิทธิ์และถูกละเว้นจาก Git เมื่อไม่ควรเผยแพร่ แหล่งที่ผ่านขั้นเตรียมถูกจัดเป็นบท Markdown ภาษาไทย หนึ่งเมนูต่อหนึ่งหัวข้อ `##` และหนึ่งไฟล์ตามประเภทอาหาร รายการแหล่งต้นทาง/ประวัติการ merge อยู่ในเอกสารนอก `dataset/`
 
-เวลา จำนวนเสิร์ฟ อุปกรณ์ และคุณลักษณะเฉพาะมีเฉพาะเมื่อแหล่งระบุ ไม่เติมค่า sparse ด้วยค่าเดาหรือศูนย์ ส่วนกฎแพ้อาหารเป็น candidate matching เท่านั้น ไม่รับรองความปลอดภัย
+การจัดรูปแบบไม่อ้างว่าข้อมูลทุกแหล่งมี provenance ต้นฉบับครบถ้วน ค่า license ใน manifest เป็นค่าที่แหล่งประกาศ พร้อมหมายเหตุเมื่อไม่ยืนยันสิทธิ์รายสูตร
 
-## Recipe corpus และ metadata
+## ชั้น RAG เป้าหมาย
 
-CSV หลักแบ่งเป็นอาหารทั่วไป อาหารไทย และอาหารนานาชาติ ใช้ 6 คอลัมน์เดียวกัน; หนึ่งสูตรอยู่ในหมวดหลักหนึ่งแห่ง `รหัสสูตร` ใช้เชื่อม metadata และผลค้นกลับไปยังสูตรเต็ม Metadata แยกวัตถุดิบรายสูตร คุณลักษณะ แหล่งอ้างอิง พจนานุกรมวัตถุดิบ และกฎข้อจำกัด โดย metadata tables มีไว้ตรวจ provenance/คุณภาพและไม่จำเป็นต้องโหลดเข้า RAG baseline ซึ่งใช้ CSV สูตรหลักและ source URL/ID ที่มีในแต่ละแถว
+1. **Document reader:** อ่าน Markdown ใต้สามโฟลเดอร์หมวดอาหารเท่านั้น
+2. **Boundary parser:** ตัดบทด้วย `##`; อ่าน `###` เป็นส่วนของบทเดียวกัน
+3. **Chunking:** ใช้บทเต็มเป็น baseline; หากยาวให้แบ่งที่หัวข้อ/ย่อหน้าภายในสูตร โดยเก็บชื่อสูตรและห้ามข้ามสูตร
+4. **Query NLP:** normalize Unicode/ช่องว่างและคำสะกดที่รู้จัก แยก intent, ชื่อเมนู, วัตถุดิบ, เวลา และข้อจำกัด
+5. **Retrieval:** ทดลอง lexical, dense และ hybrid; embedding/vector store เลือกหลังวัดผลภาษาไทย
+6. **Ingredient ranking:** เทียบวัตถุดิบจริงจากส่วนผสมในบท; อย่าถือคำคล้ายเป็นวัตถุดิบเดียวกันหากไม่มี mapping
+7. **Answer generation:** ส่งเฉพาะสูตรที่ค้นได้ให้ LLM สรุปโดยรักษาปริมาณ ลำดับ และเงื่อนไข พร้อมตำแหน่งบท
+8. **Evaluation:** วัดผลค้นคืนและความถูกต้องของคำตอบแยกจากคุณภาพตัวโมเดล
 
-## Retrieval และ NLP
+## คำถามเรื่องความเผ็ด ความง่าย และข้อจำกัดอาหาร
 
-เริ่ม baseline หนึ่งสูตรต่อ document ก่อน เพราะขอบเขตสูตรใน CSV ชัดและ citation ง่าย หากสูตรยาวหรือการดึงขั้นตอนไม่ดีจึงเปรียบเทียบ chunk ตาม field/ขั้นตอน ทุก chunk เก็บ recipe ID และ source refs
+คลัง Markdown ปัจจุบันไม่มี tag ที่ตรวจสอบครบสำหรับความเผ็ด ความยาก หรือการปรับสูตรสำหรับผู้ป่วย RAG อาจค้นจากคำบรรยายและขั้นตอนที่ระบุ แต่ไม่ควรอนุมานคุณสมบัติเหล่านี้จากชื่ออาหารอย่างเดียว การจัดอันดับตามเวลาใช้ได้เฉพาะสูตรที่มีเวลาในต้นฉบับ
 
-- lexical retrieval: Thai tokenization (PyThaiNLP `newmm`) และ BM25
-- dense retrieval: benchmark embedding ที่รองรับภาษาไทย เช่น multilingual E5-small และ BGE-M3
-- hybrid retrieval: รวมอันดับ lexically/dense แล้วรวมด้วย recipe ID
-- structured filtering: เทียบวัตถุดิบของผู้ใช้กับข้อความในคอลัมน์ `วัตถุดิบ` ของ CSV สูตรหลัก; ดัชนี semantic ไม่ใช่หลักฐานว่าสูตรมี ingredient และ baseline ไม่อ่าน metadata CSV
-- evaluation: Recall@k, MRR/nDCG, ingredient F1, citation correctness และ unsupported claims
+ไม่มีข้อมูลรับรอง allergen-free หรือการปนเปื้อนข้าม การไม่พบวัตถุดิบบางชนิดในรายการไม่เพียงพอที่จะยืนยันความปลอดภัย โมเดลต้องแจ้งข้อจำกัดและไม่ให้คำแนะนำทางการแพทย์แทนผู้เชี่ยวชาญ
 
-เริ่มจาก flat similarity/NumPy ได้หากขนาด corpus รองรับ การเลือก embedding, vector store และ framework ต้องอิงผล benchmark ภาษาไทย
+## LLM และ API
 
-## LLM, API และ frontend
+LLM อยู่หลัง provider interface เพื่อเปลี่ยนผู้ให้บริการได้ Typhoon เป็นตัวเลือกที่สนใจ แต่ก่อนเริ่มใช้ต้องตรวจ endpoint, rate limit, privacy และ terms ปัจจุบันใหม่ Embedding เป็นอีกบริการ/โมเดลหนึ่งและไม่สันนิษฐานว่าผู้ให้บริการ LLM มี embedding ให้
 
-หลัง retrieval ส่ง recipe IDs, เนื้อหาสูตร และ provenance ให้ provider interface เรียบเรียงคำตอบ LLM ต้องไม่สร้างปริมาณ เวลา วิธีทำ หรือข้อมูลสุขภาพที่ไม่มีหลักฐาน ตัวเลือก Typhoon 2.5 ต้องทบทวน terms/privacy/rate limits ก่อนเชื่อมต่อ; API key อยู่ฝั่ง backend เท่านั้น
+API ในอนาคตจะรับคำถามและคืนสูตรพร้อม path/title citation โดยเก็บ key ฝั่ง backend เท่านั้น Frontend แสดงข้อความจากสูตร แยกจากคำแนะนำที่โมเดลเรียบเรียง
 
-Backend API จะเป็นชั้น validation และประสาน retrieval กับ provider; frontend ภาษาไทยจะแสดงเมนูที่ตรง วัตถุดิบที่มี/ขาด ขั้นตอน ข้อมูล unknown และ source links
+## การประเมินและ operations
 
-## ขอบเขตของ notebooks
-
-`backend/data/` เป็น pipeline ที่ทำงานจริงสำหรับการเตรียมข้อมูล ส่วน `backend/retrieval/`, `backend/llm/`, `backend/src/food_rag/api/` และ `frontend/src/` ระบุ input/output/วิธีที่จะทำใน phase ถัดไป ยังไม่มี vector index, search runtime, LLM calls, API endpoints หรือหน้าเว็บที่ทำงานจริง
+เตรียมชุดคำถามไทยที่ครอบคลุมการค้นจากวัตถุดิบ ชื่อเมนู คำพ้อง ความต้องการรสชาติและหลายข้อจำกัด วัด Recall@k, MRR/nDCG, ingredient precision/recall, citation correctness และ groundedness ก่อนเลือกดัชนีหรือเผยแพร่โมเดล

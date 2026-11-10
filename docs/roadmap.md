@@ -1,47 +1,43 @@
 # Roadmap
 
-ลำดับงานออกแบบสำหรับพัฒนา Thai Food RAG ตั้งแต่ข้อมูลไปจนถึงการประเมิน โดยแต่ละระยะต้องเพิ่มหลักฐานและผลวัดก่อนขยายความสามารถ
+## คลังข้อมูลและการเตรียมสูตร
 
-## ระยะข้อมูล (Phase 0–1)
+คลังปัจจุบันเป็น Markdown ภาษาไทย 1,299 บท แบ่งเป็นสูตรทั่วไป ไทย และนานาชาติ มี 50 สูตร mockup ที่ยังติดป้ายร่าง ชุดนี้เป็นเนื้อหาหลักสำหรับงาน RAG และไม่มีตาราง metadata คู่ขนาน
 
-- จัดโครง repo, notebooks, schema ภาษาไทย, taxonomy และ manifest
-- เก็บ source revisions พร้อม checksum; แปลง PyThaiNLP, ChokF และ Wikibooks ไทย/อังกฤษ
-- แปลคู่ภาษาอังกฤษเป็นไทยแบบตรวจย้อนกลับได้; แยก structural check ออกจาก human review
-- ตรวจฟิลด์ว่าง, ชื่อซ้ำ, รายการไม่ครบ, provenance และความทำซ้ำได้
-- ส่งออก CSV 3 หมวด + metadata 5 ชุด + quality reports
+งานดูแลระยะต่อไป:
 
-คลังจากแหล่งข้อมูลและคำแปลมี 1,254 สูตร และผู้ใช้อนุญาตให้เพิ่มสูตร mockup ภาษาไทย 50 รายการในหมวดอาหารทั่วไปเพื่อทำต้นแบบ รวม 1,304 แถวปัจจุบัน โดย mockup ทุกแถวระบุว่ายังไม่ได้ตรวจโดยมนุษย์หรือทดลองทำและต้องคงป้ายนี้เมื่อทดลอง retrieval ส่วน Wikibooks อังกฤษเป็นเพียงตัวอย่าง ไม่ครอบคลุมทั้งหมวด เป้าหมาย 3,000–5,000 เป็นเป้าหมาย coverage ระยะยาว; การเพิ่มแหล่งจริงต้องยืนยันสิทธิ์และแปล/ตรวจได้ ไม่ใช้ mockup แทนข้อมูลที่ผ่านการยืนยัน
+- ตรวจสูตรที่มีวิธีปรุงสั้นกว่า 200 ตัวอักษรหรือมีส่วนผสม/วิธีทำไม่สอดคล้อง
+- ยืนยันปริมาณที่ต้นทางอ่านไม่ชัดโดยใช้แหล่งที่นำกลับมาใช้ได้ตามเงื่อนไข; หากยืนยันไม่ได้ให้คงข้อจำกัด
+- ตรวจคำแปล Wikibooks อังกฤษโดยมนุษย์และปรับศัพท์/หน่วยโดยไม่เดา
+- ตรวจ provenance รายสูตรและเงื่อนไข license ก่อนเผยแพร่หรือเพิ่มสูตรจากเว็บ
+- ทดลองทำและทบทวนสูตร mockup ก่อนนำป้ายร่างออก
 
-## Phase 2 — NLP retrieval baseline
+## Phase 2 — RAG document preparation and retrieval
 
-- สร้าง query–recipe relevance set: ภาษาไทย 300 ข้อ (dev 200 / held-out test 100)
-- ทดลอง Thai tokenization, BM25, dense embeddings และ hybrid rank fusion
-- ทดลองพจนานุกรมวัตถุดิบ, structured filtering และ ingredient matching
-- เปรียบเทียบระดับสูตรกับ chunks ตาม field/ขั้นตอน; เลือกจาก Recall@k, nDCG/MRR, ingredient F1 และ citation correctness
-- ตรึง model revision, preprocessing, tokenizer และ index manifest; ยังไม่เลือก vector database หาก flat index เพียงพอ
+- อ่าน Markdown ในสามหมวดเท่านั้น; หนึ่งหัวข้อ `##` เป็นสูตรหนึ่งรายการ
+- สร้าง document/chunk ในหน่วยความจำโดยใช้หมวด/ประเภทจาก path
+- เปรียบเทียบ BM25/lexical กับ embedding ที่รองรับภาษาไทย และ hybrid retrieval
+- สร้าง test queries ภาษาไทยสำหรับชื่อเมนู วัตถุดิบ คำเรียกหลายแบบ และคำถามเชิงความหมาย
+- เลือก chunking, embedding และ vector store จาก benchmark; ยังไม่ล็อกเทคโนโลยี
 
-## Phase 3 — LLM และ API
+## Phase 3 — NLP query understanding and grounded LLM
 
-- ระบุ request/response contract และ provider interface
-- เลือก text generation provider หลังตรวจราคา, privacy, terms และ rate limits
-- สร้าง API สำหรับค้นสูตร/ดูรายละเอียด/chat; ตรวจ input และรักษา source IDs
-- ตรวจ groundedness: ไม่แต่งเวลา ปริมาณ ขั้นตอน หรือข้อมูลสุขภาพ
+- ทดลอง PyThaiNLP สำหรับ segmentation/normalization โดยประเมินชื่อวัตถุดิบและคำทับศัพท์
+- แยก intent: ค้นจากของที่มี, ค้นชื่อเมนู, ขอวิธีทำ, ระบุเวลา/ความเผ็ด/ความง่าย/ประเภทอาหาร
+- ใช้คำในบทสูตรเป็นหลักฐาน; ไม่สร้าง label ความเผ็ด ความง่าย หรือเหมาะกับผู้ป่วยจากชื่ออาหารเพียงอย่างเดียว
+- provider interface แยก LLM ออกจาก embedding และตัวค้นคืน
+- ตอบพร้อมสูตรเต็ม/ตำแหน่งในคลัง ระบุข้อมูลที่ขาด และป้องกันการแต่งรายละเอียด
 
-## Phase 4 — Web UI
+## Phase 4 — Backend API and frontend
 
-- พัฒนา UI ภาษาไทย รองรับวัตถุดิบที่มี/ข้อห้าม/ความชอบ และการเปิดดูสูตรเต็ม
-- แสดงของที่ตรง/ขาด, ข้อมูลที่ไม่ทราบ, วิธีทำและ source links
-- รองรับผลไม่พบ ข้อมูลไม่พอ และคำถามต่อเนื่อง โดยไม่ล้างข้อห้ามของผู้ใช้
+- API สำหรับค้นสูตร รายละเอียดสูตร และถามตอบโดยใช้ evidence ที่ค้นได้
+- Web UI ภาษาไทย แสดงวัตถุดิบที่ตรง/ขาด เงื่อนไขที่รองรับ เวลาเมื่อมีข้อมูล และสูตรฉบับเต็ม
+- คีย์ผู้ให้บริการอยู่ backend; เพิ่มการจัดการ error, rate limit และ privacy ก่อนใช้งานจริง
 
-## Phase 5 — Evaluation และ iteration
+## Phase 5 — Evaluation and operations
 
-- ประเมิน retrieval, ingredient precision/recall/F1, violation rate, citation correctness และ unsupported claims
-- ทดลอง UX/latency/ค่าใช้จ่ายจากการวัดจริง
-- ปรับ dataset, synonym dictionary, ranking และ answer contract จากข้อผิดพลาดที่พบ
-- บันทึกผลใน `reports/evaluation/`; แยก dev tuning จาก held-out test
-
-## Phase 6 — การเตรียมใช้งาน
-
-- ตรวจสิทธิ์แหล่งสูตรและ attribution อีกครั้งก่อนเผยแพร่/ให้บริการ
-- จัดการ secret และข้อมูลผู้ใช้ฝั่ง backend; ไม่บันทึก key หรือข้อมูลละเอียดอ่อนใน logs
-- ทำ deployment, monitoring, error handling และคู่มือเดโมหลัง end-to-end flow ผ่านการตรวจรับ
+- สร้างชุดอ้างอิงผลค้นโดยผู้ตรวจ
+- วัด Recall@k, MRR/nDCG, ingredient matching, groundedness และ citation correctness
+- ประเมินคำถามแบบหลายเงื่อนไข ข้อความกำกวม และข้อจำกัดด้านแพ้อาหาร/สุขภาพ
+- ติดตาม latency/ค่าใช้จ่ายและเวอร์ชันข้อมูล/ดัชนี โดยลดการเก็บข้อมูลส่วนบุคคล
+- ทำคู่มือ rebuild index จาก Markdown และ deploy หลังผ่านการประเมิน

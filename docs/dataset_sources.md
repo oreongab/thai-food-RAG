@@ -1,45 +1,46 @@
 # แหล่งข้อมูลและ attribution
 
-รายละเอียดจำนวนแถว raw, revision, checksum, page IDs และ SHA-256 รายหน้าอยู่ใน [source manifest](source_manifest.json) ชุดข้อมูล raw อยู่ใน `data/raw/` และไม่ commit; สคริปต์/notebooks ใช้ revision ที่ตรึงไว้เพื่อลดการเปลี่ยนผลจากข้อมูลต้นทางรุ่นใหม่
+สูตรใน `dataset/` เป็นข้อความภาษาไทยที่เรียบเรียงตามข้อมูลจากชุดแหล่งที่ระบุด้านล่าง หมวดไฟล์ไม่ได้บอกแหล่งต้นทาง ให้ตรวจที่มาและประวัติการย้ายจาก [source manifest](source_manifest.json) และ [migration map](../reports/data_quality/migration_map.csv) ซึ่งไม่ต้องนำเข้า RAG
 
 ## PyThaiNLP Thai Food Recipe v1.0
 
-- แหล่ง: [dataset card](https://huggingface.co/datasets/pythainlp/thai_food_v1.0), revision `1787e78555f8faf2980b1db237450ceda37a8356`
-- จำนวนดิบ: 159 แถว; ไฟล์ต้นทาง `data/train-00000-of-00001-e8b362f32bb3715c.parquet` ดาวน์โหลดจาก revision ข้างต้นมาเก็บเป็น `data/raw/pythainlp/train.parquet`; raw SHA-256/ขนาด/วันรับไฟล์อยู่ใน manifest
-- Dataset card ระบุ CC0-1.0 แต่บอกว่าข้อความมาจากหนังสือเก่าและ social network; ป้ายนี้ไม่ได้ยืนยันสิทธิ์ของแหล่งต้นทางทุกสูตร
-- การแปลง: แยกชื่อ วัตถุดิบ และวิธีทำจากข้อความรวม; คง ID แถวต้นทาง; ตัดข้อมูลที่ใช้เป็นสูตรไม่ได้; คง provenance ของ record ที่เชื่อมกับสูตรอื่น
+- Dataset: [PyThaiNLP Thai Food Recipe v1.0](https://huggingface.co/datasets/pythainlp/thai_food_v1.0)
+- revision ที่ใช้และ checksum อยู่ใน manifest
+- dataset card ระบุ CC0-1.0 แต่บอกว่าเนื้อหาสูตรมาจากหนังสือเก่าและ social network ด้วย จึงไม่ถือว่าป้าย CC0 ยืนยัน provenance หรือสิทธิ์ของต้นฉบับทุกสูตรโดยอัตโนมัติ
+- ข้อความอ้างข้ามสูตรในต้นฉบับถูกย้าย/เรียบเรียงเฉพาะส่วนที่มีหลักฐานจากระเบียนที่เกี่ยวข้อง; จุดที่ปริมาณอ่านไม่ชัดถูกระบุไว้ในรายงานคุณภาพ
 
 ## ChokF Thai Food
 
-- แหล่ง: [dataset card](https://huggingface.co/datasets/ChokF/thai_food), revision `c614eb6fbf031d4a68575a753f90420d564f2fee`
-- จำนวนดิบ: 1,023 แถว; ไฟล์ต้นทาง `thai_food_dataset.csv` ดาวน์โหลดจาก revision ข้างต้นมาเก็บเป็น `data/raw/chokf/source.csv`; raw SHA-256/ขนาด/วันรับไฟล์อยู่ใน manifest
-- Dataset card ระบุ CC BY 4.0 และเตือนว่าเนื้อหาอาจมีคำหรือความหมายไม่ถูกต้อง แต่ provenance ต้นฉบับรายสูตรยังไม่ครบ
-- การแปลง: รวมวัตถุดิบและเครื่องปรุงเป็นรายการเดียว, normalize whitespace/ชื่อที่ตรวจแล้ว, คัดรายการไม่สมบูรณ์และชื่อซ้ำ พร้อมคงหมายเลขแถว
+- Dataset: [ChokF Thai Food](https://huggingface.co/datasets/ChokF/thai_food)
+- revision ที่ใช้, จำนวนแถว, และ checksum อยู่ใน manifest
+- dataset card ประกาศ CC BY 4.0 แต่ provenance รายสูตรยังไม่ครบถ้วน จึงบันทึกข้อควรตรวจไว้ในทะเบียนและไม่อ้างว่าได้ยืนยันสิทธิ์รายสูตรแล้ว
 
-## Wikibooks ภาษาไทย
+## Wikibooks ภาษาไทยและภาษาอังกฤษ
 
-- แหล่ง: [หมวดสูตรอาหารภาษาไทย](https://th.wikibooks.org/wiki/หมวดหมู่:สูตรอาหาร); คัดและตรึง 30 หน้าจากรายการที่พบ
-- เผยแพร่ภายใต้เงื่อนไข attribution/share-alike ของ [Wikibooks](https://en.wikibooks.org/wiki/Wikibooks:Copyrights); แต่ละหน้าเก็บ revision และ SHA-256
-- แยกหัวข้อสูตร ส่วนผสม วิธีทำ และ variants หากหัวข้อระบุชัด; หน้า copyright-review, template/บทความที่ไม่ใช่สูตร และหน้าที่ไม่มีวิธีทำถูกคัดออกพร้อมเหตุผล
+- [Wikibooks ภาษาไทย: หมวดสูตรอาหาร](https://th.wikibooks.org/wiki/หมวดหมู่:สูตรอาหาร)
+- [Wikibooks Cookbook](https://en.wikibooks.org/wiki/Cookbook)
+- manifest บันทึกหน้าที่เลือก page/revision ID และ checksum ของเนื้อหา ไฟล์ raw Wikibooks ไม่อยู่ใน checkout ปัจจุบัน แต่สามารถดึง revision เดิมซ้ำได้จาก `backend/data/fetch_sources.ipynb`
+- นโยบายลิขสิทธิ์ของ [Wikibooks](https://en.wikibooks.org/wiki/Wikibooks:Copyrights) ระบุเงื่อนไข attribution และ share-alike สำหรับเนื้อหาที่ใช้สัญญาอนุญาต CC BY-SA/GFDL การดัดแปลงที่เผยแพร่ต่อควรรักษาข้อมูล attribution และแจ้งว่ามีการเปลี่ยนแปลงไว้ในเอกสารประกอบ
+- คำแปลจากหน้าอังกฤษที่มีอยู่ในคลังยังไม่ผ่านการตรวจโดยผู้แปล/ผู้เชี่ยวชาญทุกสูตร การเรียบเรียงใหม่ใน Markdown ไม่ถือเป็นการตรวจความถูกต้องเชิงอาหารหรือการทดลองทำ ผู้สมัคร “ซุปหูฉลาม” อยู่นอกคลังและบันทึกเป็น `excluded_candidate_pending_review` ใน migration map เพื่อให้ตรวจชนิดสัตว์/ผลกระทบต่อประชากรฉลามก่อนตัดสินใจ; หน้า [ต้นทาง](https://en.wikibooks.org/wiki/Cookbook:Shark_Fin_Soup) ระบุข้อถกเถียงเรื่องผลต่อประชากรฉลาม
 
-## Wikibooks ภาษาอังกฤษ
+## สูตรร่างทั่วไป 50 รายการ
 
-- แหล่ง: [หมวด Recipes](https://en.wikibooks.org/wiki/Category:Recipes) มี 3,836 หน้าตาม snapshot ของการคัดเลือก
-- คัดตัวอย่าง 240 หน้าจากชื่อที่เรียงตามตัวอักษร แล้วตรวจเนื้อหาเพื่อเลือก 112 หน้าสูตรพร้อม revision/hash; ตัวอย่างนี้ไม่ใช่การเก็บทั้งหมวด
-- บันทึกคำแปลไทย 100 คู่ใน `backend/data/resources/translations/wikibooks_en.jsonl` ผูกกับ page ID, revision และ content SHA-256
-- สถานะทุกคู่เป็น `assistant_structural_check_only; not human reviewed`; numeric audit หลังตัด markup ไม่พบตัวเลขสูตรที่หายไปในคำแปล ส่วนจำนวนบรรทัดส่วนผสมที่ต่างกันยังเป็น candidate ให้ตรวจ เพราะบางสูตรบอกส่วนผสมเพิ่มในวิธีทำหรือแบ่ง/รวมรายการ
-- หน้าเนื้อหาไม่ครบ หน้าที่ไม่ใช่สูตร และกรณีที่มีสิทธิ์/ความปลอดภัย/ชนิดสัตว์ต้องพิจารณาแยก ถูกตัดออกพร้อมเหตุผลในรายงาน
+สูตร mockup ทั้ง 50 รายการถูกสร้างในโครงการเพื่อเติมเมนูชีวิตประจำวันตามคำขอ ไม่อ้างว่าเป็นสูตรจาก dataset ภายนอก ทุกบทคงป้ายว่าเป็นสูตรร่างและยังไม่ผ่านการตรวจทานหรือทดลองทำ ป้ายดังกล่าวต้องไม่ถูกตัดออกเมื่อนำไปแสดงผล
 
-## สูตรอาหารทั่วไปแบบ mockup 50 รายการ
+## แหล่งเว็บที่ตรวจแต่ไม่นำมาใช้เติมสูตร
 
-- ผู้ใช้อนุญาตให้เพิ่มสูตร mockup เพื่อให้หมวดอาหารทั่วไปมีเมนูง่ายในชีวิตประจำวันมากขึ้น ข้อมูลต้นทางอยู่ใน `backend/data/resources/general_recipes_mockup.jsonl` และ pipeline ส่งออกไป `dataset/สูตรอาหารทั่วไป.csv`
-- ครอบคลุมเมนูอาหารเช้า ซุป สลัด เครื่องเคียง อาหารจานหลัก และเครื่องดื่ม/ของหวาน ตัวอย่างแนวคิดและเมนูเทียบเคียงมาจาก [Wikibooks: Very Easy recipes](https://en.wikibooks.org/wiki/Category:Very_Easy_recipes), [Wikibooks: Breakfast](https://en.wikibooks.org/wiki/Cookbook:Breakfast), [Wikibooks: Recipes for soup](https://en.wikibooks.org/wiki/Category:Recipes_for_soup), [Wikibooks: Easy Dinners](https://en.wikibooks.org/wiki/Cookbook:Easy_Dinners), [Wikibooks: Bread](https://en.wikibooks.org/wiki/Cookbook:Bread), [Korea Tourism Organization: Yangnyeom Chicken](https://english.visitkorea.or.kr/enu/FOD/FO_EN_EC_Recipes.jsp?cid=1928339), [Embassy of Japan: Tonkatsu](https://www.us.emb-japan.go.jp/english/html/downloads/recipe-tonkatsu.pdf) และ [BBC Good Food: Creamy Mushroom Pasta](https://www.bbcgoodfood.com/recipes/creamy-mushroom-pasta); รายการอ้างอิงรายสูตรอยู่ใน JSONL และ manifest
-- หน้าเว็บใช้เป็นแหล่งอ้างอิงแนวคิดเมนูเท่านั้น ไม่ได้นำข้อความสูตรมาใส่ตรง ๆ; วัตถุดิบและวิธีทำภาษาไทยเป็นข้อความ mockup ที่ร่างขึ้นใหม่ อย่างไรก็ตาม ปริมาณและขั้นตอนยังไม่ได้รับการตรวจโดยมนุษย์หรือทดลองทำ จึงห้ามแสดงเป็นสูตรที่ยืนยันแล้ว และต้องคงคำว่า `MOCKUP`/สถานะร่างไว้
-- ตรวจชื่อซ้ำแบบตรงตัวกับหมวดไทยและนานาชาติก่อนส่งออกแล้วไม่พบ รายการอย่างโจ๊ก ข้าวต้ม ราดหน้า ผัดซีอิ๊ว ส้มตำ และสูตรมาม่าที่ผู้ใช้ยกตัวอย่างมีอยู่ในหมวดไทยเดิมจึงไม่ถูกเพิ่มซ้ำ คู่ชื่อใกล้ที่ทบทวนแล้ว เช่น `ซุปไข่` กับ `ซุปไก่` คงแยกไว้เพราะเป็นคนละวัตถุดิบหลักและวิธีทำ
-- รายละเอียด seed hash, URL, จำนวนแถว และสถานะของข้อมูลอยู่ใน `docs/source_manifest.json`; mockup เหล่านี้เป็นข้อมูลสำหรับต้นแบบ ไม่ใช่คลังสูตรที่ผ่านการยืนยันความถูกต้องหรือการตรวจสิทธิ์ของแหล่งสูตรภายนอก
+ระหว่างตรวจสูตรสั้นมีการพิจารณาหน้าสูตรจาก Hot Thai Kitchen, Phol Food Mafia และรสชาติไทย ตัวอย่างเช่น:
 
-## Attribution และการเปลี่ยนแปลง
+- [Hot Thai Kitchen — Breakfast Congee](https://hot-thai-kitchen.com/breakfast-congee/)
+- [Phol Food Mafia — ผัดซีอิ๊วหมู](https://www.pholfoodmafia.com/recipe/stir-fried-rice-noodles-with-soy-sauce-and-pork-%E0%B8%9C%E0%B8%B1%E0%B8%94%E0%B8%8B%E0%B8%B5%E0%B8%AD%E0%B8%B4%E0%B9%8A%E0%B8%A7%E0%B8%AB%E0%B8%A1%E0%B8%B9/)
+- [Phol Food Mafia — ข้าวต้มปลา](https://www.pholfoodmafia.com/recipe/rice-soup-with-fish-%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%95%E0%B9%89%E0%B8%A1%E0%B8%9B%E0%B8%A5%E0%B8%B2/)
+- [รสชาติไทย — ส้มตำไทย](https://www.roschaadthai.com/th/recipe/185-som-tum-thai)
 
-ทุกแถวที่เผยแพร่มี source URL หรือป้าย mockup พร้อม URL อ้างอิงแนวคิดและรหัสต้นทางที่ตรวจย้อนกลับได้; `แหล่งอ้างอิงสูตร.csv` ระบุ revision/hash/การเปลี่ยนแปลง ส่วนการแปลจาก Wikibooks ต้องคง attribution และเงื่อนไข share-alike ตามนโยบายของแหล่งต้นทาง โปรดตรวจเงื่อนไขล่าสุดก่อนนำไปใช้ในบริการหรือเผยแพร่ซ้ำ
+หน้าที่ตรวจพบข้อสงวนลิขสิทธิ์หรือไม่พบใบอนุญาตเปิดให้นำเนื้อหามาเรียบเรียงซ้ำอย่างชัดเจน จึงไม่นำส่วนผสม/วิธีทำจากหน้าเหล่านี้เข้าคลัง Markdown ให้ตรวจสถานะก่อนนำมาเสริมในอนาคต บันทึกสรุปและ checksum อยู่ในเครื่องที่ `data/raw/web_supplements/recipe_research_notes.md` และไม่ติดตามใน Git
 
-ค่า license จาก dataset card ถูกบันทึกตามที่ประกาศ ไม่ใช่ความเห็นทางกฎหมายและไม่รับรองสิทธิ์ที่มาของทุกสูตรโดยอัตโนมัติ ข้อมูลดิบไม่ถูกรวมใน Git; CSV คลีนและคำแปลที่อ้างอิงกลับไปต้นทางถูกติดตามใน Git ตามขอบเขตการใช้ของโครงการ
+## การดูแล provenance
+
+- raw เก็บใน `data/raw/` ตามขอบเขตการใช้และ `.gitignore`; ไม่ push raw ที่ไม่ควรเผยแพร่
+- `migration_map.csv` เชื่อมระเบียนเดิมเข้าบทปลายทางและเก็บแหล่งประกาศ/license/ประวัติ merge
+- เนื้อหาในตำราไม่มี URL หรือรหัสต้นทาง เพื่อให้ RAG อ่านได้สะอาด แต่เอกสาร provenance ต้องเก็บคู่กับ repository สำหรับการทบทวน/เผยแพร่
+- อย่าสรุปว่า license ของคลังทั้งหมดเหมือนกัน เพราะชุดข้อมูลมีเงื่อนไขและความชัดเจนต่างกัน

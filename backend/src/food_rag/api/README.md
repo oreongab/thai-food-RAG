@@ -1,5 +1,5 @@
 # Backend API
 
-โฟลเดอร์นี้สงวนไว้สำหรับ API contract, request/response validation และ runtime ใน Phase 3; ยังไม่มี endpoint หรือ business logic ในช่วงเตรียมข้อมูล
+โฟลเดอร์นี้สงวนไว้สำหรับ API ในระยะถัดไปและยังไม่มี endpoint ที่ใช้งานจริง เมื่อพัฒนาจะรับเอกสารจาก Markdown ใน `dataset/` ผ่าน retrieval layer แยกต่างหาก และอ้างสูตรด้วยหมวด/ชื่อไฟล์/หัวข้อเมนู ไม่ต้องเปิด `docs/` หรือ `reports/` เป็นข้อมูลค้นคืน
 
-API ในอนาคตจะค้นสูตรและอ่าน metadata จาก `dataset/`, ส่ง recipe IDs พร้อม source references กลับไปยัง client และเรียก LLM provider ฝั่ง backend เท่านั้น API key ต้องอยู่ใน environment และห้ามใส่ใน frontend หรือ source control
+API ที่วางแผนไว้ ได้แก่ ค้นสูตรจากวัตถุดิบหรือชื่อเมนู รายละเอียดสูตร และคำตอบที่ยึดสูตรซึ่งค้นได้ เก็บ LLM key ไว้ฝั่ง backend เท่านั้น

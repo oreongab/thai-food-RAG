@@ -1,4 +1,4 @@
-ประเภทคู่,รหัสสูตรหลัก,ชื่อหลัก,รหัสสูตรคู่,ชื่อสูตรคู่,คะแนนชื่อ,คะแนนวัตถุดิบ,คะแนนวิธีทำ,การตัดสิน,เหตุผล
+﻿ประเภทคู่,รหัสสูตรหลัก,ชื่อหลัก,รหัสสูตรคู่,ชื่อสูตรคู่,คะแนนชื่อ,คะแนนวัตถุดิบ,คะแนนวิธีทำ,การตัดสิน,เหตุผล
 same_name,chokf-0581,กะหล่ำปลีผัดน้ำปลา,chokf-0127,กะหล่ำปลีผัดน้ำปลา,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
 same_name,chokf-0706,กะเพราเครื่องในไก่,chokf-0245,ผัดกะเพราเครื่องในไก่,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
 same_name,chokf-0901,ข้าวผัดกะเพราคลุก,chokf-0311,ข้าวผัดกะเพราคลุก,,,,keep_single_name_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
@@ -52,7 +52,7 @@ same_name,chokf-0958,ไข่เจียวแหนม,chokf-0413,ไข่�
 near_name,chokf-0544,กบทอดกระเทียมพริกไทย,chokf-0358,กั้งทอดกระเทียมพริกไทย,0.905,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
 near_name,chokf-0431,กบผัดกะเพรา,pythainlp-0105,ผัดกะเพรา,0.900,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_specificity
 near_name,chokf-0699,กะเพราปลาหมึก,chokf-0683,กะเพราไข่ปลาหมึก,0.897,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
-near_name,chokf-0692,กะเพราหมูสับ,wikibooks-th-23853,ผัดกะเพราหมูสับ,0.889,,,needs_manual_review,similar names only; ingredients/methods retained separately pending semantic review
+near_name,chokf-0692,กะเพราหมูสับ,wikibooks-th-23853,ผัดกะเพราหมูสับ,0.889,,,merge_single_version,ยืนยันว่าเป็นกะเพราหมูสับเมนูเดียวกัน; เลือกสูตร Wikibooks ฉบับเดียวและเก็บเส้นทางย้ายใน migration_map
 near_name,chokf-0612,ขนมจีนน้ำยาปู,chokf-0357,ขนมจีนน้ำยาป่า,0.889,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_sauce
 near_name,chokf-0150,ข้าวผัดหนำเลี้ยบ,chokf-0939,ข้าวผัดหนำเลี้ยบเจ,0.941,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_vegetarian
 near_name,chokf-0713,ข้าวผัดหมูกรอบ,chokf-0790,ข้าวหมูกรอบ,0.880,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
@@ -65,13 +65,17 @@ near_name,pythainlp-0085,ต้มยำปลา,chokf-0781,ต้มยำป�
 near_name,pythainlp-0109,ต้มยำหอยแมลงภู่,chokf-0985,ยำหอยแมลงภู่,0.889,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
 near_name,chokf-0262,น้ำพริกปลาทู,chokf-0906,น้ำพริกปลาทูผัด,0.889,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
 near_name,pythainlp-0143,น้ำพริกปลาเค็ม,pythainlp-0146,น้ำพริกปูเค็ม,0.889,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
-near_name,chokf-0932,ปลาทอดขมิ้น,chokf-0072,ปลาทูทอดขมิ้น,0.917,,,needs_manual_review,similar names only; ingredients/methods retained separately pending semantic review
-near_name,chokf-0953,ผัดพริกขิงกากหมู,wikibooks-th-23870,ผัดพริกขิงหมู,0.897,,,needs_manual_review,similar names only; ingredients/methods retained separately pending semantic review
+near_name,chokf-0932,ปลาทอดขมิ้น,chokf-0072,ปลาทูทอดขมิ้น,0.917,,,keep_distinct_variant,ตรวจชื่อ ส่วนผสม และวิธีทำแล้วคงแยกเพราะวัตถุดิบหลักหรือรายละเอียดสูตรต่างกัน
+near_name,chokf-0953,ผัดพริกขิงกากหมู,wikibooks-th-23870,ผัดพริกขิงหมู,0.897,,,keep_distinct_variant,ตรวจชื่อ ส่วนผสม และวิธีทำแล้วคงแยกเพราะวัตถุดิบหลักหรือรายละเอียดสูตรต่างกัน
 near_name,chokf-0227,ผัดวุ้นเส้นใส่ไข่,chokf-0488,แหนมผัดวุ้นเส้นใส่ไข่,0.895,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
 near_name,chokf-0589,ยำไข่ต้มยางมะตูม,chokf-0656,ไข่ต้มยางมะตูม,0.933,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
 near_name,chokf-0764,หมูก้อนทอดกระเทียมพริกไทย,chokf-0226,หมูทอดกระเทียมพริกไทย,0.913,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
 near_name,chokf-0355,หมูสามชั้นคั่วพริกเกลือ,chokf-0808,หมูสามชั้นคั่วเกลือ,0.905,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_ingredient
 near_name,chokf-0137,แกงส้มเปลือกแตงโม,pythainlp-0108,แกงเปลือกแตงโม,0.903,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
-near_name,wikibooks-th-23895,แกงเขียวหวาน,chokf-0001,แกงเขียวหวานไก่,0.889,,,needs_manual_review,similar names only; ingredients/methods retained separately pending semantic review
+near_name,wikibooks-th-23895,แกงเขียวหวาน,chokf-0001,แกงเขียวหวานไก่,0.889,,,keep_distinct_variant,ตรวจชื่อ ส่วนผสม และวิธีทำแล้วคงแยกเพราะวัตถุดิบหลักหรือรายละเอียดสูตรต่างกัน
 near_name,chokf-0022,ไก่ผัดเม็ดมะม่วงหิมพานต์,chokf-0950,ไก่ผัดเม็ดมะม่วงหิมพานต์เจ,0.960,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_vegetarian
 near_name,general-mockup-008,ซุปไข่,wikibooks-en-419915,ซุปไก่,0.833,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_egg_vs_chicken_soup
+same_dish,chokf-0318,ผัดซีอิ๊วหมูชิ้น,chokf-0920,ผัดซีอิ๊วเส้นใหญ่,,,,merge_single_version,ชื่อ/วิธีต่างกันเล็กน้อยแต่เป็นผัดซีอิ๊วหมูจานเดียวกัน; เลือกบทผัดซีอิ๊วหมูชิ้นที่ตรวจแหล่งเสริมแล้ว
+same_dish,chokf-0318,ผัดซีอิ๊วหมูชิ้น,chokf-0724,เส้นใหญ่ผัดซีอิ๊วหมู,,,,merge_single_version,เป็นผัดซีอิ๊วหมูจานเดียวกัน; ใช้บทตัวแทนเดียว ไม่ผสมวิธีทำ
+same_dish,chokf-0725,ราดหน้าเส้นใหญ่หมูหมัก,chokf-0031,เส้นใหญ่ราดหน้าหมูหมัก,,,,merge_single_version,เป็นราดหน้าเส้นใหญ่หมูหมักจานเดียวกัน; เลือกบทตัวแทนเดียว
+same_dish,chokf-0794,ข้าวต้มปลา,chokf-0403,ข้าวต้มปลากะพง,,,,merge_single_version,ชื่อเฉพาะชนิดปลากับชื่อทั่วไปเป็นเมนูเดียวกัน; ใช้บทข้าวต้มปลาฉบับเดียวที่ตรวจแหล่งเสริมแล้ว
