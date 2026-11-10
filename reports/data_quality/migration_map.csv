@@ -121,11 +121,13 @@ chokf-0973,chokf-0973,สูตรอาหารไทย.csv,ขนมจี�
 chokf-0074,chokf-0074,สูตรอาหารไทย.csv,ขนมจีนน้ำเงี้ยว,kept,selected as deterministic representative
 pythainlp-0148,pythainlp-0148,สูตรอาหารไทย.csv,ขนมจีบหมูสับ,kept,selected as deterministic representative
 pythainlp-0042,pythainlp-0042,สูตรอาหารไทย.csv,ขนมต้มแดง,kept,selected as deterministic representative
+general-mockup-033,general-mockup-033,สูตรอาหารทั่วไป.csv,ขนมปังกระเทียม,kept,selected as deterministic representative
 wikibooks-en-444845,wikibooks-en-444845,สูตรอาหารนานาชาติ.csv,ขนมปังกล้วยใส่วอลนัต,kept,selected as deterministic representative
 wikibooks-en-33064,wikibooks-en-33064,สูตรอาหารนานาชาติ.csv,ขนมปังนาน,kept,selected as deterministic representative
 wikibooks-th-24641,wikibooks-th-24641,สูตรอาหารทั่วไป.csv,ขนมปังปิ้ง,kept,selected as deterministic representative
 chokf-0826,chokf-0826,สูตรอาหารไทย.csv,ขนมปังหน้ากุ้ง,kept,selected as deterministic representative
 chokf-0384,chokf-0384,สูตรอาหารไทย.csv,ขนมปังหน้าหมู,kept,selected as deterministic representative
+general-mockup-034,general-mockup-034,สูตรอาหารทั่วไป.csv,ขนมปังอบชีส,kept,selected as deterministic representative
 chokf-0878,chokf-0878,สูตรอาหารไทย.csv,ขนมผักกาดผัด,kept,selected as deterministic representative
 chokf-0515,chokf-0515,สูตรอาหารไทย.csv,ขนมผักกาดผัด (ไชเท้าก้วย),kept,selected as deterministic representative
 pythainlp-0037,pythainlp-0037,สูตรอาหารไทย.csv,ขนมสาลี่โคโก้,kept,selected as deterministic representative
@@ -224,14 +226,18 @@ chokf-0971,wikibooks-th-24695,สูตรอาหารไทย.csv,ข้า
 chokf-0575,chokf-0575,สูตรอาหารไทย.csv,ข้าวหมกไก่ทอด,kept,selected as deterministic representative
 chokf-0790,chokf-0790,สูตรอาหารไทย.csv,ข้าวหมูกรอบ,kept,selected as deterministic representative
 chokf-0911,chokf-0911,สูตรอาหารไทย.csv,ข้าวหมูทอดกระเทียม,kept,selected as deterministic representative
+general-mockup-036,general-mockup-036,สูตรอาหารทั่วไป.csv,ข้าวหมูย่างน้ำผึ้ง,kept,selected as deterministic representative
 chokf-0320,chokf-0320,สูตรอาหารไทย.csv,ข้าวหมูแดง,kept,selected as deterministic representative
 chokf-0736,chokf-0736,สูตรอาหารไทย.csv,ข้าวหมูแดงหมูกรอบ,kept,selected as deterministic representative
+general-mockup-035,general-mockup-035,สูตรอาหารทั่วไป.csv,ข้าวอบไก่เห็ด,kept,selected as deterministic representative
 chokf-0434,chokf-0434,สูตรอาหารไทย.csv,ข้าวเกรียบปากหม้อ,kept,selected as deterministic representative
 chokf-0613,chokf-0613,สูตรอาหารไทย.csv,ข้าวเปิ๊บสุโขทัย,kept,selected as deterministic representative
 pythainlp-0067,pythainlp-0067,สูตรอาหารไทย.csv,ข้าวเม่าคลุก,kept,selected as deterministic representative
 pythainlp-0001,pythainlp-0001,สูตรอาหารไทย.csv,ข้าวเม่าทอด,kept,selected as deterministic representative
 chokf-0762,chokf-0762,สูตรอาหารไทย.csv,ข้าวแมว (ข้าวคลุกปลาทู),kept,selected as deterministic representative
 chokf-0565,chokf-0565,สูตรอาหารไทย.csv,ข้าวแห้งไก่ (สูตรบ้านบึง),kept,selected as deterministic representative
+general-mockup-031,general-mockup-031,สูตรอาหารทั่วไป.csv,ข้าวโพดคลุกเนย,kept,selected as deterministic representative
+general-mockup-005,general-mockup-005,สูตรอาหารทั่วไป.csv,ข้าวโอ๊ตอบแอปเปิล,kept,selected as deterministic representative
 wikibooks-en-106261,wikibooks-en-106261,สูตรอาหารนานาชาติ.csv,คอร์นด็อก,kept,selected as deterministic representative
 chokf-0745,chokf-0745,สูตรอาหารไทย.csv,คอหมูย่าง,kept,selected as deterministic representative
 chokf-0926,chokf-0926,สูตรอาหารไทย.csv,คอหมูย่างคลุกฝุ่น,kept,selected as deterministic representative
@@ -278,17 +284,26 @@ chokf-0482,chokf-0482,สูตรอาหารไทย.csv,ซี่โค�
 chokf-0246,chokf-0246,สูตรอาหารไทย.csv,ซี่โครงหมูอบน้ำผึ้ง,kept,selected as deterministic representative
 wikibooks-en-9079,wikibooks-en-9079,สูตรอาหารนานาชาติ.csv,ซุปกับซุปปลลี (ซุปปลีกับน้ำซุป),kept,selected as deterministic representative
 chokf-0837,chokf-0837,สูตรอาหารไทย.csv,ซุปขนุน,kept,selected as deterministic representative
+general-mockup-009,general-mockup-009,สูตรอาหารทั่วไป.csv,ซุปข้าวโพด,kept,selected as deterministic representative
 wikibooks-en-102572,wikibooks-en-102572,สูตรอาหารนานาชาติ.csv,ซุปคนอพลา (นอร์ทดาโคตา),kept,selected as deterministic representative
+general-mockup-014,general-mockup-014,สูตรอาหารทั่วไป.csv,ซุปถั่วขาว,kept,selected as deterministic representative
 wikibooks-en-456926,wikibooks-en-456926,สูตรอาหารนานาชาติ.csv,ซุปถั่วเลนทิลสไตล์อียิปต์,kept,selected as deterministic representative
 wikibooks-en-108444,wikibooks-en-108444,สูตรอาหารนานาชาติ.csv,ซุปทัสคานีแบบไม่มีเนื้อสัตว์,kept,selected as deterministic representative
+general-mockup-015,general-mockup-015,สูตรอาหารทั่วไป.csv,ซุปผักรวม,kept,selected as deterministic representative
 wikibooks-en-470650,wikibooks-en-470650,สูตรอาหารนานาชาติ.csv,ซุปพริกไทยสไตล์ไนจีเรีย,kept,selected as deterministic representative
+general-mockup-010,general-mockup-010,สูตรอาหารทั่วไป.csv,ซุปฟักทอง,kept,selected as deterministic representative
 chokf-0427,chokf-0427,สูตรอาหารไทย.csv,ซุปมะเขือ,kept,selected as deterministic representative
+general-mockup-016,general-mockup-016,สูตรอาหารทั่วไป.csv,ซุปมักกะโรนี,kept,selected as deterministic representative
 chokf-0052,chokf-0052,สูตรอาหารไทย.csv,ซุปหน่อไม้,kept,selected as deterministic representative
+general-mockup-012,general-mockup-012,สูตรอาหารทั่วไป.csv,ซุปหัวหอม,kept,selected as deterministic representative
 chokf-0328,chokf-0328,สูตรอาหารไทย.csv,ซุปหางวัว,kept,selected as deterministic representative
+general-mockup-013,general-mockup-013,สูตรอาหารทั่วไป.csv,ซุปเห็ดครีม,kept,selected as deterministic representative
+general-mockup-011,general-mockup-011,สูตรอาหารทั่วไป.csv,ซุปแครอท,kept,selected as deterministic representative
 wikibooks-en-446410,wikibooks-en-446410,สูตรอาหารนานาชาติ.csv,ซุปโอโวสไตล์ไนจีเรีย,kept,selected as deterministic representative
 wikibooks-en-419915,wikibooks-en-419915,สูตรอาหารนานาชาติ.csv,ซุปไก่,kept,selected as deterministic representative
 chokf-0945,chokf-0945,สูตรอาหารไทย.csv,ซุปไก่ซดคล่องคอ,kept,selected as deterministic representative
 wikibooks-en-476203,wikibooks-en-476203,สูตรอาหารนานาชาติ.csv,ซุปไก่และผักสไตล์ซิมบับเว,kept,selected as deterministic representative
+general-mockup-008,general-mockup-008,สูตรอาหารทั่วไป.csv,ซุปไข่,kept,selected as deterministic representative
 wikibooks-en-113703,wikibooks-en-113703,สูตรอาหารนานาชาติ.csv,ซูเฟล่ข้าวโพด,kept,selected as deterministic representative
 wikibooks-en-165554,wikibooks-en-165554,สูตรอาหารนานาชาติ.csv,ซูเฟล่เบอร์รีรวม,kept,selected as deterministic representative
 pythainlp-0024,pythainlp-0024,สูตรอาหารไทย.csv,ซ้อสมะเขือเทศซุป,kept,selected as deterministic representative
@@ -404,7 +419,9 @@ chokf-0727,chokf-0727,สูตรอาหารไทย.csv,ทะเลผ�
 wikibooks-en-114253,wikibooks-en-114253,สูตรอาหารนานาชาติ.csv,ทาร์ตหัวไชเท้า,kept,selected as deterministic representative
 pythainlp-0053,pythainlp-0053,สูตรอาหารไทย.csv,นกปากซ่อมสับ,kept,selected as deterministic representative
 pythainlp-0015,pythainlp-0015,สูตรอาหารไทย.csv,นกพิราบตุ๋น,kept,selected as deterministic representative
+general-mockup-050,general-mockup-050,สูตรอาหารทั่วไป.csv,นมชมพู,kept,selected as deterministic representative
 chokf-0786,chokf-0786,สูตรอาหารไทย.csv,น้ำตกหมู,kept,selected as deterministic representative
+general-mockup-048,general-mockup-048,สูตรอาหารทั่วไป.csv,น้ำผึ้งมะนาว,kept,selected as deterministic representative
 chokf-0398,chokf-0398,สูตรอาหารไทย.csv,น้ำพริกกะปิกุ้งสด,kept,selected as deterministic representative
 chokf-0242,chokf-0242,สูตรอาหารไทย.csv,น้ำพริกกากหมู,kept,selected as deterministic representative
 chokf-0331,chokf-0331,สูตรอาหารไทย.csv,น้ำพริกกุ้งสด,kept,selected as deterministic representative
@@ -449,6 +466,7 @@ wikibooks-en-201467,wikibooks-en-201467,สูตรอาหารนานา�
 wikibooks-en-479825,wikibooks-en-479825,สูตรอาหารนานาชาติ.csv,น้ำอัดลมจากหัวเชื้อ,kept,selected as deterministic representative
 pythainlp-0157,pythainlp-0157,สูตรอาหารไทย.csv,น้ำเต้าบรรจุไส้,kept,selected as deterministic representative
 pythainlp-0063,pythainlp-0063,สูตรอาหารไทย.csv,น้ำเมี่ยง,kept,selected as deterministic representative
+general-mockup-032,general-mockup-032,สูตรอาหารทั่วไป.csv,บรอกโคลีอบชีส,kept,selected as deterministic representative
 chokf-0664,chokf-0664,สูตรอาหารไทย.csv,บวบผัดไข่,kept,selected as deterministic representative
 pythainlp-0026,pythainlp-0026,สูตรอาหารไทย.csv,บะหมี่ทรงเครื่อง,kept,selected as deterministic representative
 chokf-0940,chokf-0940,สูตรอาหารไทย.csv,บะหมี่ผัดกระเฉด,kept,selected as deterministic representative
@@ -537,6 +555,8 @@ chokf-0858,chokf-0858,สูตรอาหารไทย.csv,ปูผัด�
 chokf-0634,chokf-0634,สูตรอาหารไทย.csv,ปูอบวุ้นเส้น,kept,selected as deterministic representative
 chokf-0810,chokf-0810,สูตรอาหารไทย.csv,ปูไข่ดองน้ำปลา,kept,selected as deterministic representative
 chokf-0437,chokf-0810,สูตรอาหารไทย.csv,ปูไข่ดองน้ำปลา,merged_to_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+general-mockup-029,general-mockup-029,สูตรอาหารทั่วไป.csv,ผักอบรวม,kept,selected as deterministic representative
+general-mockup-030,general-mockup-030,สูตรอาหารทั่วไป.csv,ผักโขมอบชีส,kept,selected as deterministic representative
 pythainlp-0105,pythainlp-0105,สูตรอาหารไทย.csv,ผัดกะเพรา,kept,selected as deterministic representative
 wikibooks-th-23853,wikibooks-th-23853,สูตรอาหารไทย.csv,ผัดกะเพราหมูสับ,kept,selected as deterministic representative
 chokf-0439,chokf-0439,สูตรอาหารไทย.csv,ผัดกุยช่ายตับหมู,kept,selected as deterministic representative
@@ -621,6 +641,7 @@ wikibooks-en-443383,wikibooks-en-443383,สูตรอาหารนานา�
 wikibooks-en-193047,wikibooks-en-193047,สูตรอาหารนานาชาติ.csv,พาเนียร์บัตเตอร์มาซาลา,kept,selected as deterministic representative
 pythainlp-0070,pythainlp-0070,สูตรอาหารไทย.csv,พุดชาจีนเชื่อมไส้เกาลัด,kept,selected as deterministic representative
 wikibooks-en-108358,wikibooks-en-108358,สูตรอาหารนานาชาติ.csv,พุดดิงแอปเปิล,kept,selected as deterministic representative
+general-mockup-045,general-mockup-045,สูตรอาหารทั่วไป.csv,พุดดิ้งขนมปัง,kept,selected as deterministic representative
 wikibooks-en-129719,wikibooks-en-129719,สูตรอาหารนานาชาติ.csv,พุดดิ้งพิสตาชิโอและน้ำกุหลาบ (มูฮัลเลบี),kept,selected as deterministic representative
 wikibooks-en-414032,wikibooks-en-414032,สูตรอาหารนานาชาติ.csv,พุดดิ้งเซโมลินา,kept,selected as deterministic representative
 pythainlp-0022,pythainlp-0022,สูตรอาหารไทย.csv,ฟักตุ๋น,kept,selected as deterministic representative
@@ -630,6 +651,7 @@ wikibooks-en-447170,wikibooks-en-447170,สูตรอาหารนานา�
 pythainlp-0027,pythainlp-0027,สูตรอาหารไทย.csv,มะตูมเชื่อม,kept,selected as deterministic representative
 chokf-0663,chokf-0663,สูตรอาหารไทย.csv,มะระผัดไข่,kept,selected as deterministic representative
 pythainlp-0069,pythainlp-0069,สูตรอาหารไทย.csv,มะละกอโถบรรจุใส้,kept,selected as deterministic representative
+general-mockup-044,general-mockup-044,สูตรอาหารทั่วไป.csv,มะเขือม่วงอบชีส,kept,selected as deterministic representative
 chokf-0259,chokf-0259,สูตรอาหารไทย.csv,มะเขือยาวผัดเต้าเจี้ยวหมูสับ,kept,selected as deterministic representative
 pythainlp-0061,pythainlp-0061,สูตรอาหารไทย.csv,มะเขือยาวเครื่องเทศ,kept,selected as deterministic representative
 pythainlp-0050,pythainlp-0050,สูตรอาหารไทย.csv,มะเขือเทศกุ้งเผา,kept,selected as deterministic representative
@@ -638,7 +660,10 @@ chokf-0875,chokf-0875,สูตรอาหารนานาชาติ.csv,�
 chokf-0731,chokf-0731,สูตรอาหารนานาชาติ.csv,มักกะโรนีผัดซอสมะเขือเทศไก่,kept,selected as deterministic representative
 chokf-0806,chokf-0731,สูตรอาหารนานาชาติ.csv,มักกะโรนีผัดซอสมะเขือเทศไก่,merged_to_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
 pythainlp-0102,pythainlp-0102,สูตรอาหารนานาชาติ.csv,มักกะโรนีรังแตน,kept,selected as deterministic representative
+general-mockup-041,general-mockup-041,สูตรอาหารทั่วไป.csv,มักกะโรนีอบชีส,kept,selected as deterministic representative
+general-mockup-026,general-mockup-026,สูตรอาหารทั่วไป.csv,มันบด,kept,selected as deterministic representative
 pythainlp-0090,pythainlp-0090,สูตรอาหารไทย.csv,มันผรั่งบดใส่ไส้,kept,selected as deterministic representative
+general-mockup-027,general-mockup-027,สูตรอาหารทั่วไป.csv,มันฝรั่งอบ,kept,selected as deterministic representative
 wikibooks-en-202498,wikibooks-en-202498,สูตรอาหารนานาชาติ.csv,มันฝรั่งเวดจ์ชุบเกล็ดข้าวโพด,kept,selected as deterministic representative
 wikibooks-en-446463,wikibooks-en-446463,สูตรอาหารทั่วไป.csv,มันเทศต้ม,kept,selected as deterministic representative
 wikibooks-en-446227,wikibooks-en-446227,สูตรอาหารนานาชาติ.csv,มันเทศทอดสไตล์ไนจีเรีย,kept,selected as deterministic representative
@@ -829,17 +854,29 @@ chokf-0324,chokf-0324,สูตรอาหารไทย.csv,ลาบเห�
 wikibooks-en-28229,wikibooks-en-28229,สูตรอาหารนานาชาติ.csv,ลูกชิ้นทอดสไตล์เดนมาร์ก (ฟริคาเดลเลอร์),kept,selected as deterministic representative
 chokf-0579,chokf-0579,สูตรอาหารไทย.csv,ลูกชิ้นปลากรายผัดแห้งเขียวหวาน,kept,selected as deterministic representative
 chokf-0611,chokf-0611,สูตรอาหารไทย.csv,ล่าเตียง,kept,selected as deterministic representative
+general-mockup-004,general-mockup-004,สูตรอาหารทั่วไป.csv,วาฟเฟิล,kept,selected as deterministic representative
+general-mockup-049,general-mockup-049,สูตรอาหารทั่วไป.csv,วุ้นผลไม้,kept,selected as deterministic representative
 chokf-0666,chokf-0666,สูตรอาหารไทย.csv,วุ้นเส้นผัดไข่ใส่แหนม,kept,selected as deterministic representative
 wikibooks-en-7286,wikibooks-en-7286,สูตรอาหารนานาชาติ.csv,สตูว์ผักสไตล์เกรละ,kept,selected as deterministic representative
 wikibooks-en-446174,wikibooks-en-446174,สูตรอาหารนานาชาติ.csv,สตูว์อุกบาสไตล์อิกโบ,kept,selected as deterministic representative
 chokf-0876,chokf-0876,สูตรอาหารนานาชาติ.csv,สปาเก็ตตี้ขี้เมาทะเล,kept,selected as deterministic representative
 chokf-0412,chokf-0876,สูตรอาหารนานาชาติ.csv,สปาเก็ตตี้ขี้เมาทะเล,merged_to_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
+general-mockup-042,general-mockup-042,สูตรอาหารทั่วไป.csv,สปาเก็ตตี้ครีมเห็ด,kept,selected as deterministic representative
 chokf-0805,chokf-0805,สูตรอาหารนานาชาติ.csv,สปาเก็ตตี้ผัดขี้เมา,kept,selected as deterministic representative
 wikibooks-en-141667,wikibooks-en-141667,สูตรอาหารนานาชาติ.csv,สมูทตีพีช สตรอว์เบอร์รี และไอศกรีม,kept,selected as deterministic representative
+general-mockup-046,general-mockup-046,สูตรอาหารทั่วไป.csv,สมูทตี้ผลไม้รวม,kept,selected as deterministic representative
 wikibooks-en-80855,wikibooks-en-80855,สูตรอาหารนานาชาติ.csv,สลัดชาโต (เอนไดฟ์คาตาลันกับปลา),kept,selected as deterministic representative
+general-mockup-024,general-mockup-024,สูตรอาหารทั่วไป.csv,สลัดถั่วลูกไก่,kept,selected as deterministic representative
+general-mockup-017,general-mockup-017,สูตรอาหารทั่วไป.csv,สลัดทูน่า,kept,selected as deterministic representative
+general-mockup-023,general-mockup-023,สูตรอาหารทั่วไป.csv,สลัดผลไม้,kept,selected as deterministic representative
+general-mockup-025,general-mockup-025,สูตรอาหารทั่วไป.csv,สลัดพาสต้า,kept,selected as deterministic representative
+general-mockup-019,general-mockup-019,สูตรอาหารทั่วไป.csv,สลัดมันฝรั่ง,kept,selected as deterministic representative
 pythainlp-0046,pythainlp-0046,สูตรอาหารไทย.csv,สลัดหมูกรอบ,kept,selected as deterministic representative
 chokf-0386,chokf-0386,สูตรอาหารไทย.csv,สลัดแขก,kept,selected as deterministic representative
+general-mockup-022,general-mockup-022,สูตรอาหารทั่วไป.csv,สลัดแครอท,kept,selected as deterministic representative
+general-mockup-021,general-mockup-021,สูตรอาหารทั่วไป.csv,สลัดแตงกวาโยเกิร์ต,kept,selected as deterministic representative
 wikibooks-en-294885,wikibooks-en-294885,สูตรอาหารนานาชาติ.csv,สลัดไก่แบบง่าย,kept,selected as deterministic representative
+general-mockup-018,general-mockup-018,สูตรอาหารทั่วไป.csv,สลัดไข่ต้ม,kept,selected as deterministic representative
 pythainlp-0028,pythainlp-0028,สูตรอาหารไทย.csv,สังขยา,kept,selected as deterministic representative
 pythainlp-0038,pythainlp-0038,สูตรอาหารไทย.csv,สาคูเปียก,kept,selected as deterministic representative
 chokf-0317,chokf-0317,สูตรอาหารไทย.csv,สาคูไส้หมู,kept,selected as deterministic representative
@@ -887,6 +924,7 @@ chokf-0721,chokf-0721,สูตรอาหารไทย.csv,หมูชิ�
 chokf-0335,chokf-0335,สูตรอาหารไทย.csv,หมูตกครก,kept,selected as deterministic representative
 chokf-0825,chokf-0825,สูตรอาหารไทย.csv,หมูทอดกระเทียม,kept,selected as deterministic representative
 chokf-0226,chokf-0226,สูตรอาหารไทย.csv,หมูทอดกระเทียมพริกไทย,kept,selected as deterministic representative
+general-mockup-039,general-mockup-039,สูตรอาหารทั่วไป.csv,หมูทอดทงคัตสึ,kept,selected as deterministic representative
 chokf-0103,chokf-0103,สูตรอาหารไทย.csv,หมูทอดน้ำปลา,kept,selected as deterministic representative
 chokf-0960,chokf-0960,สูตรอาหารไทย.csv,หมูทอดน้ำปลาหวาน,kept,selected as deterministic representative
 chokf-0419,chokf-0419,สูตรอาหารไทย.csv,หมูทอดปลาร้า,kept,selected as deterministic representative
@@ -1006,6 +1044,8 @@ pythainlp-0137,pythainlp-0137,สูตรอาหารไทย.csv,เปล
 chokf-0841,chokf-0841,สูตรอาหารไทย.csv,เป็ดตุ๋นมะนาวดอง,kept,selected as deterministic representative
 chokf-0639,chokf-0639,สูตรอาหารไทย.csv,เป็ดพะโล้,kept,selected as deterministic representative
 chokf-0879,chokf-0879,สูตรอาหารไทย.csv,เป็ดย่างผัดกะเพรา,kept,selected as deterministic representative
+general-mockup-028,general-mockup-028,สูตรอาหารทั่วไป.csv,เฟรนช์ฟรายส์,kept,selected as deterministic representative
+general-mockup-003,general-mockup-003,สูตรอาหารทั่วไป.csv,เฟรนช์โทสต์,kept,selected as deterministic representative
 wikibooks-en-447824,wikibooks-en-447824,สูตรอาหารนานาชาติ.csv,เมอแรงก์สวิส,kept,selected as deterministic representative
 chokf-0265,chokf-0265,สูตรอาหารไทย.csv,เมี่ยงคำ,kept,selected as deterministic representative
 chokf-0392,chokf-0392,สูตรอาหารไทย.csv,เมี่ยงปลาทู,kept,selected as deterministic representative
@@ -1170,6 +1210,8 @@ wikibooks-en-143229,wikibooks-en-143229,สูตรอาหารนานา�
 chokf-0295,chokf-0295,สูตรอาหารไทย.csv,แจงลอน (ทอดมันย่าง),kept,selected as deterministic representative
 chokf-0601,chokf-0601,สูตรอาหารไทย.csv,แจ่วบอง (น้ำพริกปลาร้าสับ),kept,selected as deterministic representative
 chokf-0630,chokf-0630,สูตรอาหารไทย.csv,แจ่วฮ้อนเนื้อวัว,kept,selected as deterministic representative
+general-mockup-002,general-mockup-002,สูตรอาหารทั่วไป.csv,แซนด์วิชชีสย่าง,kept,selected as deterministic representative
+general-mockup-001,general-mockup-001,สูตรอาหารทั่วไป.csv,แซนด์วิชทูน่า,kept,selected as deterministic representative
 wikibooks-en-4002,wikibooks-en-4002,สูตรอาหารนานาชาติ.csv,แซนด์วิชเนื้ออบกับน้ำเกรวีอูว์ฌู,kept,selected as deterministic representative
 chokf-0662,chokf-0662,สูตรอาหารไทย.csv,แตงกวาผัดไข่,kept,selected as deterministic representative
 pythainlp-0142,pythainlp-0142,สูตรอาหารไทย.csv,แป้งจี่,kept,selected as deterministic representative
@@ -1182,12 +1224,17 @@ chokf-0152,chokf-0152,สูตรอาหารไทย.csv,แสร้ง�
 chokf-0523,chokf-0523,สูตรอาหารไทย.csv,แหนมซี่โครงหมูทอด,kept,selected as deterministic representative
 chokf-0488,chokf-0488,สูตรอาหารไทย.csv,แหนมผัดวุ้นเส้นใส่ไข่,kept,selected as deterministic representative
 chokf-0880,chokf-0880,สูตรอาหารไทย.csv,แอ๊บหมู,kept,selected as deterministic representative
+general-mockup-006,general-mockup-006,สูตรอาหารทั่วไป.csv,แฮชบราวน์มันฝรั่ง,kept,selected as deterministic representative
+general-mockup-043,general-mockup-043,สูตรอาหารทั่วไป.csv,แฮมเบอร์เกอร์หมู,kept,selected as deterministic representative
 chokf-0922,chokf-0922,สูตรอาหารไทย.csv,แฮ่กึ๊น,kept,selected as deterministic representative
 chokf-0514,chokf-0514,สูตรอาหารไทย.csv,แฮ่กึ๊นทอด,kept,selected as deterministic representative
 chokf-0843,chokf-0843,สูตรอาหารไทย.csv,โกยซีหมี่,kept,selected as deterministic representative
+general-mockup-047,general-mockup-047,สูตรอาหารทั่วไป.csv,โกโก้เย็น,kept,selected as deterministic representative
+general-mockup-020,general-mockup-020,สูตรอาหารทั่วไป.csv,โคลสลอว์,kept,selected as deterministic representative
 chokf-0793,chokf-0793,สูตรอาหารไทย.csv,โจ๊กหมู,kept,selected as deterministic representative
 chokf-0336,chokf-0336,สูตรอาหารไทย.csv,โจ๊กหมูสับเห็ดหอม,kept,selected as deterministic representative
 chokf-0533,chokf-0533,สูตรอาหารไทย.csv,โป๊ะแตกทะเล,kept,selected as deterministic representative
+general-mockup-007,general-mockup-007,สูตรอาหารทั่วไป.csv,โยเกิร์ตโบวล์ผลไม้,kept,selected as deterministic representative
 chokf-0260,chokf-0260,สูตรอาหารไทย.csv,ใบเหลียงผัดไข่,kept,selected as deterministic representative
 chokf-0076,chokf-0076,สูตรอาหารไทย.csv,ไก่กอและ,kept,selected as deterministic representative
 chokf-0510,chokf-0510,สูตรอาหารไทย.csv,ไก่คั่วตะไคร้,kept,selected as deterministic representative
@@ -1206,6 +1253,7 @@ chokf-0234,chokf-0234,สูตรอาหารไทย.csv,ไก่ต้�
 chokf-0949,chokf-0949,สูตรอาหารไทย.csv,ไก่ต้มน้ำปลาสูตรเข้มข้น,kept,selected as deterministic representative
 chokf-0401,chokf-0401,สูตรอาหารไทย.csv,ไก่ต้มมะขามเปียก,kept,selected as deterministic representative
 chokf-0566,chokf-0566,สูตรอาหารไทย.csv,ไก่ทอดกรอบซอสมะขาม,kept,selected as deterministic representative
+general-mockup-038,general-mockup-038,สูตรอาหารทั่วไป.csv,ไก่ทอดซอสเกาหลี,kept,selected as deterministic representative
 chokf-0644,chokf-0644,สูตรอาหารไทย.csv,ไก่ทอดตะไคร้,kept,selected as deterministic representative
 chokf-0213,chokf-0213,สูตรอาหารไทย.csv,ไก่ทอดสมุนไพร,kept,selected as deterministic representative
 chokf-0352,chokf-0352,สูตรอาหารไทย.csv,ไก่ทอดหาดใหญ่,kept,selected as deterministic representative
@@ -1219,6 +1267,7 @@ chokf-0145,chokf-0145,สูตรอาหารไทย.csv,ไก่ผั�
 chokf-0864,chokf-0864,สูตรอาหารไทย.csv,ไก่ผัดขิง,kept,selected as deterministic representative
 chokf-0125,chokf-0864,สูตรอาหารไทย.csv,ไก่ผัดขิง,merged_to_representative,same normalized menu name; source references retained and one source recipe text selected without combining methods
 chokf-0600,chokf-0600,สูตรอาหารไทย.csv,ไก่ผัดขิงเห็ดหูหนู,kept,selected as deterministic representative
+general-mockup-040,general-mockup-040,สูตรอาหารทั่วไป.csv,ไก่ผัดซอสเลมอน,kept,selected as deterministic representative
 chokf-0849,chokf-0849,สูตรอาหารไทย.csv,ไก่ผัดตะไคร้,kept,selected as deterministic representative
 chokf-0726,chokf-0726,สูตรอาหารไทย.csv,ไก่ผัดน้ำพริกเผา,kept,selected as deterministic representative
 chokf-0219,chokf-0219,สูตรอาหารไทย.csv,ไก่ผัดพริกสด,kept,selected as deterministic representative
@@ -1247,6 +1296,7 @@ chokf-0519,chokf-0519,สูตรอาหารไทย.csv,ไก่สั�
 wikibooks-en-112304,wikibooks-en-112304,สูตรอาหารนานาชาติ.csv,ไก่หมักสไตล์อิตาเลียน,kept,selected as deterministic representative
 pythainlp-0045,pythainlp-0045,สูตรอาหารไทย.csv,ไก่หยอง,kept,selected as deterministic representative
 chokf-0071,chokf-0071,สูตรอาหารไทย.csv,ไก่ห่อใบเตย,kept,selected as deterministic representative
+general-mockup-037,general-mockup-037,สูตรอาหารทั่วไป.csv,ไก่อบซอสกระเทียมน้ำผึ้ง,kept,selected as deterministic representative
 chokf-0206,chokf-0206,สูตรอาหารไทย.csv,ไก่อบตะไคร้,kept,selected as deterministic representative
 chokf-0467,chokf-0467,สูตรอาหารไทย.csv,ไก่อบโอ่ง,kept,selected as deterministic representative
 chokf-0840,chokf-0840,สูตรอาหารไทย.csv,ไก่แช่เหล้า,kept,selected as deterministic representative

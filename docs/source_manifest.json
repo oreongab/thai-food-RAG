@@ -17,8 +17,9 @@
   },
   "counts": {
     "chokf_raw_rows": 1023,
-    "final_recipe_count": 1254,
-    "parsed_before_deduplication": 1304,
+    "final_recipe_count": 1304,
+    "parsed_before_deduplication": 1354,
+    "project_authored_general_mockup_recipes": 50,
     "pythainlp_raw_rows": 159,
     "same_name_records_merged": 50,
     "wikibooks_en_candidate_sample_pages": 240,
@@ -1225,6 +1226,71 @@
         "sha256": "ab28fc630bc52fed8a44a9bbe7eb1c73272aa7277491848729e810d382f29d9c"
       },
       "url": "https://en.wikibooks.org/wiki/Category:Recipes"
+    },
+    {
+      "dataset": "Project-authored general recipe mockups",
+      "declared_license": "Project-authored mockup text; reference pages are cited for menu concepts only; no source wording copied",
+      "license_review": "Draft recipes are visibly labeled mockup, not human-reviewed or cooked-tested; references are not treated as imported recipe text",
+      "reference_pages": [
+        {
+          "title": "BBC Good Food: Creamy Mushroom Pasta",
+          "url": "https://www.bbcgoodfood.com/recipes/creamy-mushroom-pasta"
+        },
+        {
+          "title": "Embassy of Japan in the USA: Tonkatsu",
+          "url": "https://www.us.emb-japan.go.jp/english/html/downloads/recipe-tonkatsu.pdf"
+        },
+        {
+          "title": "Korea Tourism Organization: Yangnyeom Chicken",
+          "url": "https://english.visitkorea.or.kr/enu/FOD/FO_EN_EC_Recipes.jsp?cid=1928339"
+        },
+        {
+          "title": "Wikibooks Category:Recipes for soup",
+          "url": "https://en.wikibooks.org/wiki/Category:Recipes_for_soup"
+        },
+        {
+          "title": "Wikibooks Category:Very Easy recipes",
+          "url": "https://en.wikibooks.org/wiki/Category:Very_Easy_recipes"
+        },
+        {
+          "title": "Wikibooks Cookbook:Bread",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Bread"
+        },
+        {
+          "title": "Wikibooks Cookbook:Breakfast",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Breakfast"
+        },
+        {
+          "title": "Wikibooks Cookbook:Carrot Salad",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Carrot_Salad"
+        },
+        {
+          "title": "Wikibooks Cookbook:Corn Soup",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Corn_Soup"
+        },
+        {
+          "title": "Wikibooks Cookbook:Easy Dinners",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Easy_Dinners"
+        },
+        {
+          "title": "Wikibooks Cookbook:Honey Garlic Chicken",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Honey_Garlic_Chicken"
+        },
+        {
+          "title": "Wikibooks Cookbook:Potato Salad",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Potato_Salad"
+        },
+        {
+          "title": "Wikibooks Cookbook:Tuna Salad",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Tuna_Salad"
+        }
+      ],
+      "resource_sha256": "0cb182fd1cc379e601e44a1650d2cdd0c164806c6b5deda49f4bb2ee48b18c00",
+      "revision": "seed-v1",
+      "rows_read": 50,
+      "source_files": [
+        "backend/data/resources/general_recipes_mockup.jsonl"
+      ]
     }
   ],
   "translation_quality": {

@@ -1052,6 +1052,11 @@ pythainlp-0042,3,มะพร้าว 1/2 ถ้วยชา,มะพร้า
 pythainlp-0042,4,ถั่วเขียวหรือถั่วทองคั่ว 1 ช้อนชาพูน,ถั่วเขียวหรือถั่วทองคั่ว พูน,1,ช้อนชา,ถั่วเขียวหรือถั่วทองคั่ว 1 ช้อนชาพูน,candidate_surface_normalization
 pythainlp-0042,5,น้ำดอกไม้สด 4 ช้อนโต๊ะ,น้ำดอกไม้สด,4,ช้อนโต๊ะ,น้ำดอกไม้สด 4 ช้อนโต๊ะ,candidate_surface_normalization
 pythainlp-0042,6,น้ำ,น้ำ,,,น้ำ,candidate_surface_normalization
+general-mockup-033,1,ขนมปังบาแก็ต 1 ชิ้น,ขนมปังบาแก็ต,1,ชิ้น,ขนมปังบาแก็ต 1 ชิ้น,candidate_surface_normalization
+general-mockup-033,2,เนยนิ่ม 3 ช้อนโต๊ะ,เนยนิ่ม,3,ช้อนโต๊ะ,เนยนิ่ม 3 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-033,3,กระเทียมสับ 2 กลีบ,กระเทียมสับ,2,กลีบ,กระเทียมสับ 2 กลีบ,candidate_surface_normalization
+general-mockup-033,4,ผักชีฝรั่งสับ 1 ช้อนโต๊ะ,ผักชีฝรั่งสับ,1,ช้อนโต๊ะ,ผักชีฝรั่งสับ 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-033,5,เกลือเล็กน้อย,เกลือเล็กน้อย,,,เกลือเล็กน้อย,candidate_surface_normalization
 wikibooks-en-444845,1,แป้งอเนกประสงค์ 490 กรัม,แป้งอเนกประสงค์,490,กรัม,แป้งอเนกประสงค์ 490 กรัม,candidate_surface_normalization
 wikibooks-en-444845,2,ผงฟู 5½+⅛ ช้อนชา,ผงฟู ½+⅛ ช้อนชา,5,,ผงฟู 5½+⅛ ช้อนชา,candidate_surface_normalization
 wikibooks-en-444845,3,เกลือ 1 หยิบมือ,เกลือ,1,หยิบมือ,เกลือ 1 หยิบมือ,candidate_surface_normalization
@@ -1096,6 +1101,11 @@ chokf-0384,4,ผักชี (เด็ดใบสำหรับตกแต�
 chokf-0384,5,รากผักชีกระเทียมพริกไทยโขลก,รากผักชีกระเทียมพริกไทยโขลก,,,รากผักชีกระเทียมพริกไทยโขลก,candidate_surface_normalization
 chokf-0384,6,ซีอิ๊วขาว,ซีอิ๊วขาว,,,ซีอิ๊วขาว,candidate_surface_normalization
 chokf-0384,7,น้ำมันสำหรับทอด,น้ำมันสำหรับทอด,,,น้ำมันสำหรับทอด,candidate_surface_normalization
+general-mockup-034,1,ขนมปังแผ่น 4 แผ่น,ขนมปังแผ่น,4,แผ่น,ขนมปังแผ่น 4 แผ่น,candidate_surface_normalization
+general-mockup-034,2,ซอสมะเขือเทศ 4 ช้อนโต๊ะ,ซอสมะเขือเทศ,4,ช้อนโต๊ะ,ซอสมะเขือเทศ 4 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-034,3,มอสซาเรลลาชีส 1 ถ้วย,มอสซาเรลลาชีส,1,ถ้วย,มอสซาเรลลาชีส 1 ถ้วย,candidate_surface_normalization
+general-mockup-034,4,มะเขือเทศหั่นเต๋า 1/2 ถ้วย,มะเขือเทศหั่นเต๋า /2 ถ้วย,1,,มะเขือเทศหั่นเต๋า 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-034,5,ออริกาโน,ออริกาโน,,,ออริกาโน,candidate_surface_normalization
 chokf-0878,1,ขนมผักกาด (ทำจากแป้งและไชเท้าขูดนึ่งสุก) หั่นเต๋า,ขนมผักกาด หั่นเต๋า,,,ขนมผักกาด (ทำจากแป้งและไชเท้าขูดนึ่งสุก) หั่นเต๋า,candidate_surface_normalization
 chokf-0878,2,ถั่วงอก,ถั่วงอก,,,ถั่วงอก,candidate_surface_normalization
 chokf-0878,3,ใบกุยช่ายหั่นท่อน,ใบกุยช่ายหั่นท่อน,,,ใบกุยช่ายหั่นท่อน,candidate_surface_normalization
@@ -1945,6 +1955,12 @@ chokf-0911,6,ซีอิ๊วขาว,ซีอิ๊วขาว,,,ซีอ
 chokf-0911,7,ซอสปรุงรส,ซอสปรุงรส,,,ซอสปรุงรส,candidate_surface_normalization
 chokf-0911,8,น้ำตาลทราย,น้ำตาลทราย,,,น้ำตาลทราย,candidate_surface_normalization
 chokf-0911,9,พริกไทยป่น,พริกไทยป่น,,,พริกไทยป่น,candidate_surface_normalization
+general-mockup-036,1,ข้าวสวย 2 ถ้วย,ข้าวสวย,2,ถ้วย,ข้าวสวย 2 ถ้วย,candidate_surface_normalization
+general-mockup-036,2,เนื้อหมูสไลซ์ 200 กรัม,เนื้อหมูสไลซ์,200,กรัม,เนื้อหมูสไลซ์ 200 กรัม,candidate_surface_normalization
+general-mockup-036,3,น้ำผึ้ง 1 ช้อนโต๊ะ,น้ำผึ้ง,1,ช้อนโต๊ะ,น้ำผึ้ง 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-036,4,ซีอิ๊วขาว 1 ช้อนโต๊ะ,ซีอิ๊วขาว,1,ช้อนโต๊ะ,ซีอิ๊วขาว 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-036,5,กระเทียมสับ 1 กลีบ,กระเทียมสับ,1,กลีบ,กระเทียมสับ 1 กลีบ,candidate_surface_normalization
+general-mockup-036,6,งาขาวเล็กน้อย,งาขาวเล็กน้อย,,,งาขาวเล็กน้อย,candidate_surface_normalization
 chokf-0320,1,เนื้อหมูสันใน (ทำหมูแดง),เนื้อหมูสันใน,,,เนื้อหมูสันใน (ทำหมูแดง),candidate_surface_normalization
 chokf-0320,2,หมูกรอบ,หมูกรอบ,,,หมูกรอบ,candidate_surface_normalization
 chokf-0320,3,กุนเชียง,กุนเชียง,,,กุนเชียง,candidate_surface_normalization
@@ -1966,6 +1982,12 @@ chokf-0736,9,น้ำตาลทราย,น้ำตาลทราย,,,น
 chokf-0736,10,งาขาวคั่ว,งาขาวคั่ว,,,งาขาวคั่ว,candidate_surface_normalization
 chokf-0736,11,ถั่วลิสงคั่วบด,ถั่วลิสงคั่วบด,,,ถั่วลิสงคั่วบด,candidate_surface_normalization
 chokf-0736,12,แป้งมันละลายน้ำ (สำหรับทำน้ำราด),แป้งมันละลายน้ำ,,,แป้งมันละลายน้ำ (สำหรับทำน้ำราด),candidate_surface_normalization
+general-mockup-035,1,ข้าวสวย 2 ถ้วย,ข้าวสวย,2,ถ้วย,ข้าวสวย 2 ถ้วย,candidate_surface_normalization
+general-mockup-035,2,เนื้อไก่หั่น 200 กรัม,เนื้อไก่หั่น,200,กรัม,เนื้อไก่หั่น 200 กรัม,candidate_surface_normalization
+general-mockup-035,3,เห็ดหอมสด 1 ถ้วย,เห็ดหอมสด,1,ถ้วย,เห็ดหอมสด 1 ถ้วย,candidate_surface_normalization
+general-mockup-035,4,หอมหัวใหญ่ 1/2 หัว,หอมหัวใหญ่ /2 หัว,1,,หอมหัวใหญ่ 1/2 หัว,candidate_surface_normalization
+general-mockup-035,5,น้ำซุป 1/2 ถ้วย,น้ำซุป /2 ถ้วย,1,,น้ำซุป 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-035,6,ซีอิ๊วขาว 1 ช้อนโต๊ะ,ซีอิ๊วขาว,1,ช้อนโต๊ะ,ซีอิ๊วขาว 1 ช้อนโต๊ะ,candidate_surface_normalization
 chokf-0434,1,แป้งมันสำปะหลัง,แป้งมันสำปะหลัง,,,แป้งมันสำปะหลัง,candidate_surface_normalization
 chokf-0434,2,แป้งท้าวมุนมัย,แป้งท้าวมุนมัย,,,แป้งท้าวมุนมัย,candidate_surface_normalization
 chokf-0434,3,แป้งข้าวเจ้า,แป้งข้าวเจ้า,,,แป้งข้าวเจ้า,candidate_surface_normalization
@@ -2017,6 +2039,18 @@ chokf-0565,8,ต้นหอม,ต้นหอม,,,ต้นหอม,candidat
 chokf-0565,9,น้ำซุปกระดูกไก่,น้ำซุปกระดูกไก่,,,น้ำซุปกระดูกไก่,candidate_surface_normalization
 chokf-0565,10,ซีอิ๊วขาว,ซีอิ๊วขาว,,,ซีอิ๊วขาว,candidate_surface_normalization
 chokf-0565,11,พริกไทยป่น,พริกไทยป่น,,,พริกไทยป่น,candidate_surface_normalization
+general-mockup-031,1,ข้าวโพดหวานต้มสุก 1 ถ้วย,ข้าวโพดหวานต้มสุก,1,ถ้วย,ข้าวโพดหวานต้มสุก 1 ถ้วย,candidate_surface_normalization
+general-mockup-031,2,เนย 1 ช้อนโต๊ะ,เนย,1,ช้อนโต๊ะ,เนย 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-031,3,นมข้นจืด 2 ช้อนโต๊ะ,นมข้นจืด,2,ช้อนโต๊ะ,นมข้นจืด 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-031,4,น้ำตาล 1 ช้อนชา,น้ำตาล,1,ช้อนชา,น้ำตาล 1 ช้อนชา,candidate_surface_normalization
+general-mockup-031,5,เกลือเล็กน้อย,เกลือเล็กน้อย,,,เกลือเล็กน้อย,candidate_surface_normalization
+general-mockup-005,1,ข้าวโอ๊ต 1 ถ้วย,ข้าวโอ๊ต,1,ถ้วย,ข้าวโอ๊ต 1 ถ้วย,candidate_surface_normalization
+general-mockup-005,2,แอปเปิลหั่นเต๋า 1 ผล,แอปเปิลหั่นเต๋า,1,ผล,แอปเปิลหั่นเต๋า 1 ผล,candidate_surface_normalization
+general-mockup-005,3,นม 1 ถ้วย,นม,1,ถ้วย,นม 1 ถ้วย,candidate_surface_normalization
+general-mockup-005,4,ไข่ไก่ 1 ฟอง,ไข่,1,ฟอง,ไข่ไก่ 1 ฟอง,candidate_surface_normalization
+general-mockup-005,5,น้ำผึ้ง 2 ช้อนโต๊ะ,น้ำผึ้ง,2,ช้อนโต๊ะ,น้ำผึ้ง 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-005,6,ผงฟู 1/2 ช้อนชา,ผงฟู /2 ช้อนชา,1,,ผงฟู 1/2 ช้อนชา,candidate_surface_normalization
+general-mockup-005,7,อบเชยเล็กน้อย,อบเชยเล็กน้อย,,,อบเชยเล็กน้อย,candidate_surface_normalization
 wikibooks-en-106261,1,แป้งข้าวโพด ⅔ ถ้วย (160 กรัม),แป้งข้าวโพด,⅔,ถ้วย,แป้งข้าวโพด ⅔ ถ้วย (160 กรัม),candidate_surface_normalization
 wikibooks-en-106261,2,แป้งสาลี ⅓ ถ้วย (60 กรัม),แป้งสาลี,⅓,ถ้วย,แป้งสาลี ⅓ ถ้วย (60 กรัม),candidate_surface_normalization
 wikibooks-en-106261,3,เกลือ 1 ช้อนชา,เกลือ,1,ช้อนชา,เกลือ 1 ช้อนชา,candidate_surface_normalization
@@ -2356,6 +2390,12 @@ chokf-0837,7,น้ำปลา,น้ำปลา,,,น้ำปลา,candidat
 chokf-0837,8,น้ำมะนาว,น้ำมะนาว,,,น้ำมะนาว,candidate_surface_normalization
 chokf-0837,9,พริกป่น,พริกป่น,,,พริกป่น,candidate_surface_normalization
 chokf-0837,10,ข้าวคั่ว,ข้าวคั่ว,,,ข้าวคั่ว,candidate_surface_normalization
+general-mockup-009,1,ข้าวโพดหวาน 1 ถ้วย,ข้าวโพดหวาน,1,ถ้วย,ข้าวโพดหวาน 1 ถ้วย,candidate_surface_normalization
+general-mockup-009,2,หอมหัวใหญ่สับ 1/4 หัว,หอมหัวใหญ่สับ /4 หัว,1,,หอมหัวใหญ่สับ 1/4 หัว,candidate_surface_normalization
+general-mockup-009,3,นม 1 ถ้วย,นม,1,ถ้วย,นม 1 ถ้วย,candidate_surface_normalization
+general-mockup-009,4,น้ำซุป 1 ถ้วย,น้ำซุป,1,ถ้วย,น้ำซุป 1 ถ้วย,candidate_surface_normalization
+general-mockup-009,5,เนย 1 ช้อนโต๊ะ,เนย,1,ช้อนโต๊ะ,เนย 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-009,6,เกลือและพริกไทย,เกลือและพริกไทย,,,เกลือและพริกไทย,candidate_surface_normalization
 wikibooks-en-102572,1,แป้งเกี๊ยวคนอพลา ปั้นจากแป้ง 2 ถ้วย,แป้งเกี๊ยวคนอพลา ปั้นจากแป้ง,2,ถ้วย,แป้งเกี๊ยวคนอพลา ปั้นจากแป้ง 2 ถ้วย,candidate_surface_normalization
 wikibooks-en-102572,2,น้ำ 2 ควอร์ต (2 ลิตร),น้ำ ควอร์ต,2,,น้ำ 2 ควอร์ต (2 ลิตร),candidate_surface_normalization
 wikibooks-en-102572,3,ผงซุปไก่ 2 ช้อนโต๊ะ (30 มล.),ผงซุปไก่,2,ช้อนโต๊ะ,ผงซุปไก่ 2 ช้อนโต๊ะ (30 มล.),candidate_surface_normalization
@@ -2366,6 +2406,12 @@ wikibooks-en-102572,7,วิปปิงครีมเข้มข้น 1 ถ�
 wikibooks-en-102572,8,พาร์สลีย์สับ 1 ช้อนชา (5 มล.) (ใส่หรือไม่ก็ได้),พาร์สลีย์สับ,1,ช้อนชา,พาร์สลีย์สับ 1 ช้อนชา (5 มล.) (ใส่หรือไม่ก็ได้),candidate_surface_normalization
 wikibooks-en-102572,9,เกลือ (ไม่ระบุปริมาณ),เกลือ,,,เกลือ (ไม่ระบุปริมาณ),candidate_surface_normalization
 wikibooks-en-102572,10,พริกไทย (ไม่ระบุปริมาณ),พริกไทย,,,พริกไทย (ไม่ระบุปริมาณ),candidate_surface_normalization
+general-mockup-014,1,ถั่วขาวต้มสุก 1 ถ้วย,ถั่วขาวต้มสุก,1,ถ้วย,ถั่วขาวต้มสุก 1 ถ้วย,candidate_surface_normalization
+general-mockup-014,2,แครอทหั่นเต๋า 1/2 ถ้วย,แครอทหั่นเต๋า /2 ถ้วย,1,,แครอทหั่นเต๋า 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-014,3,เซเลอรีหั่น 1/4 ถ้วย,เซเลอรีหั่น /4 ถ้วย,1,,เซเลอรีหั่น 1/4 ถ้วย,candidate_surface_normalization
+general-mockup-014,4,มะเขือเทศสับ 1 ผล,มะเขือเทศสับ,1,ผล,มะเขือเทศสับ 1 ผล,candidate_surface_normalization
+general-mockup-014,5,กระเทียม 1 กลีบ,กระเทียม,1,กลีบ,กระเทียม 1 กลีบ,candidate_surface_normalization
+general-mockup-014,6,น้ำซุปผัก 2 ถ้วย,น้ำซุปผัก,2,ถ้วย,น้ำซุปผัก 2 ถ้วย,candidate_surface_normalization
 wikibooks-en-456926,1,ถั่วเลนทิลแดง 1 ถ้วย ล้างแล้ว,ถั่วเลนทิลแดง ล้างแล้ว,1,ถ้วย,ถั่วเลนทิลแดง 1 ถ้วย ล้างแล้ว,candidate_surface_normalization
 wikibooks-en-456926,2,หอมหัวใหญ่ขนาดกลาง 1 หัว สับละเอียด,หอมหัวใหญ่ขนาดกลาง สับละเอียด,1,หัว,หอมหัวใหญ่ขนาดกลาง 1 หัว สับละเอียด,candidate_surface_normalization
 wikibooks-en-456926,3,กระเทียม 2 กลีบ สับละเอียด,กระเทียม สับละเอียด,2,กลีบ,กระเทียม 2 กลีบ สับละเอียด,candidate_surface_normalization
@@ -2389,6 +2435,12 @@ wikibooks-en-108444,7,พริกไทย ¼ ช้อนชา,พริก�
 wikibooks-en-108444,8,ถั่วแดงหรือถั่วเกรตนอร์เทิร์น 1 กระป๋อง (15–16 ออนซ์) ล้างและสะเด็ดน้ำ,ถั่วแดงหรือถั่วเกรตนอร์เทิร์น ล้างและสะเด็ดน้ำ,1,กระป๋อง,ถั่วแดงหรือถั่วเกรตนอร์เทิร์น 1 กระป๋อง (15–16 ออนซ์) ล้างและสะเด็ดน้ำ,candidate_surface_normalization
 wikibooks-en-108444,9,พาสต้าเกลียวขนาดเล็กดิบ ⅔ ถ้วย,พาสต้าเกลียวขนาดเล็กดิบ,⅔,ถ้วย,พาสต้าเกลียวขนาดเล็กดิบ ⅔ ถ้วย,candidate_surface_normalization
 wikibooks-en-108444,10,เอสคาโรลหรือผักโขมสดหั่นบาง 3 ถ้วย,เอสคาโรลหรือผักโขมสดหั่นบาง,3,ถ้วย,เอสคาโรลหรือผักโขมสดหั่นบาง 3 ถ้วย,candidate_surface_normalization
+general-mockup-015,1,มันฝรั่ง 1 หัว,มันฝรั่ง,1,หัว,มันฝรั่ง 1 หัว,candidate_surface_normalization
+general-mockup-015,2,แครอท 1 หัว,แครอท,1,หัว,แครอท 1 หัว,candidate_surface_normalization
+general-mockup-015,3,กะหล่ำปลี 1 ถ้วย,กะหล่ำปลี,1,ถ้วย,กะหล่ำปลี 1 ถ้วย,candidate_surface_normalization
+general-mockup-015,4,มะเขือเทศ 1 ผล,มะเขือเทศ,1,ผล,มะเขือเทศ 1 ผล,candidate_surface_normalization
+general-mockup-015,5,หอมหัวใหญ่ 1/2 หัว,หอมหัวใหญ่ /2 หัว,1,,หอมหัวใหญ่ 1/2 หัว,candidate_surface_normalization
+general-mockup-015,6,น้ำซุปผัก 3 ถ้วย,น้ำซุปผัก,3,ถ้วย,น้ำซุปผัก 3 ถ้วย,candidate_surface_normalization
 wikibooks-en-470650,1,เนื้อแพะ ปลาดุก ไก่ หรือเนื้อรวม 1 กิโลกรัม,เนื้อแพะ ปลาดุก ไก่ หรือเนื้อรวม,1,กิโลกรัม,เนื้อแพะ ปลาดุก ไก่ หรือเนื้อรวม 1 กิโลกรัม,candidate_surface_normalization
 wikibooks-en-470650,2,เกลือ 1 ช้อนชา ปรับตามชอบ,เกลือ ปรับตามชอบ,1,ช้อนชา,เกลือ 1 ช้อนชา ปรับตามชอบ,candidate_surface_normalization
 wikibooks-en-470650,3,ก้อนปรุงรส 2–3 ก้อน,ก้อนปรุงรส,2–3,ก้อน,ก้อนปรุงรส 2–3 ก้อน,candidate_surface_normalization
@@ -2398,6 +2450,12 @@ wikibooks-en-470650,6,เครื่องเทศสำหรับซุป�
 wikibooks-en-470650,7,กุ้งแห้งป่น 1 ช้อนโต๊ะ,กุ้งแห้งป่น,1,ช้อนโต๊ะ,กุ้งแห้งป่น 1 ช้อนโต๊ะ,candidate_surface_normalization
 wikibooks-en-470650,8,พริกไทยป่น 1 ช้อนชา ปรับตามชอบ,พริกไทยป่น ปรับตามชอบ,1,ช้อนชา,พริกไทยป่น 1 ช้อนชา ปรับตามชอบ,candidate_surface_normalization
 wikibooks-en-470650,9,ใบเซนต์ 1 ถ้วย หรือใบอูซิซา,ใบเซนต์ หรือใบอูซิซา,1,ถ้วย,ใบเซนต์ 1 ถ้วย หรือใบอูซิซา,candidate_surface_normalization
+general-mockup-010,1,ฟักทองหั่นเต๋า 2 ถ้วย,ฟักทองหั่นเต๋า,2,ถ้วย,ฟักทองหั่นเต๋า 2 ถ้วย,candidate_surface_normalization
+general-mockup-010,2,หอมหัวใหญ่ 1/2 หัว,หอมหัวใหญ่ /2 หัว,1,,หอมหัวใหญ่ 1/2 หัว,candidate_surface_normalization
+general-mockup-010,3,น้ำซุป 2 ถ้วย,น้ำซุป,2,ถ้วย,น้ำซุป 2 ถ้วย,candidate_surface_normalization
+general-mockup-010,4,นม 1/2 ถ้วย,นม /2 ถ้วย,1,,นม 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-010,5,น้ำมัน 1 ช้อนโต๊ะ,น้ำมัน,1,ช้อนโต๊ะ,น้ำมัน 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-010,6,เกลือและพริกไทย,เกลือและพริกไทย,,,เกลือและพริกไทย,candidate_surface_normalization
 chokf-0427,1,มะเขือเปาะต้มสุกเปื่อย,มะเขือเปาะต้มสุกเปื่อย,,,มะเขือเปาะต้มสุกเปื่อย,candidate_surface_normalization
 chokf-0427,2,พริกหนุ่มคั่ว,พริกหนุ่มคั่ว,,,พริกหนุ่มคั่ว,candidate_surface_normalization
 chokf-0427,3,หอมแดงคั่ว,หอมแดงคั่ว,,,หอมแดงคั่ว,candidate_surface_normalization
@@ -2407,6 +2465,12 @@ chokf-0427,6,ผักชีฝรั่งซอย,ผักชีฝรั่
 chokf-0427,7,สะระแหน่,สะระแหน่,,,สะระแหน่,candidate_surface_normalization
 chokf-0427,8,น้ำปลาร้าต้มสุก,น้ำปลาร้าต้มสุก,,,น้ำปลาร้าต้มสุก,candidate_surface_normalization
 chokf-0427,9,น้ำปลา,น้ำปลา,,,น้ำปลา,candidate_surface_normalization
+general-mockup-016,1,มักกะโรนี 1 ถ้วย,มักกะโรนี,1,ถ้วย,มักกะโรนี 1 ถ้วย,candidate_surface_normalization
+general-mockup-016,2,แครอทหั่นเต๋า 1/2 ถ้วย,แครอทหั่นเต๋า /2 ถ้วย,1,,แครอทหั่นเต๋า 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-016,3,หอมหัวใหญ่ 1/2 หัว,หอมหัวใหญ่ /2 หัว,1,,หอมหัวใหญ่ 1/2 หัว,candidate_surface_normalization
+general-mockup-016,4,มะเขือเทศสับ 1 ผล,มะเขือเทศสับ,1,ผล,มะเขือเทศสับ 1 ผล,candidate_surface_normalization
+general-mockup-016,5,น้ำซุป 3 ถ้วย,น้ำซุป,3,ถ้วย,น้ำซุป 3 ถ้วย,candidate_surface_normalization
+general-mockup-016,6,เกลือและพริกไทย,เกลือและพริกไทย,,,เกลือและพริกไทย,candidate_surface_normalization
 chokf-0052,1,หน่อไม้ต้มใบย่านาง,หน่อไม้ต้มใบย่านาง,,,หน่อไม้ต้มใบย่านาง,candidate_surface_normalization
 chokf-0052,2,หอมแดงซอย,หอมแดงซอย,,,หอมแดงซอย,candidate_surface_normalization
 chokf-0052,3,ต้นหอม,ต้นหอม,,,ต้นหอม,candidate_surface_normalization
@@ -2416,6 +2480,12 @@ chokf-0052,6,น้ำปลาร้า,น้ำปลาร้า,,,น้ำ
 chokf-0052,7,มะนาว,มะนาว,,,มะนาว,candidate_surface_normalization
 chokf-0052,8,พริกป่น,พริกป่น,,,พริกป่น,candidate_surface_normalization
 chokf-0052,9,ข้าวคั่ว,ข้าวคั่ว,,,ข้าวคั่ว,candidate_surface_normalization
+general-mockup-012,1,หอมหัวใหญ่ซอย 3 หัว,หอมหัวใหญ่ซอย,3,หัว,หอมหัวใหญ่ซอย 3 หัว,candidate_surface_normalization
+general-mockup-012,2,เนย 1 ช้อนโต๊ะ,เนย,1,ช้อนโต๊ะ,เนย 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-012,3,น้ำซุป 3 ถ้วย,น้ำซุป,3,ถ้วย,น้ำซุป 3 ถ้วย,candidate_surface_normalization
+general-mockup-012,4,ขนมปัง 2 ชิ้น,ขนมปัง,2,ชิ้น,ขนมปัง 2 ชิ้น,candidate_surface_normalization
+general-mockup-012,5,ชีสขูด 1/2 ถ้วย,ชีสขูด /2 ถ้วย,1,,ชีสขูด 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-012,6,พริกไทย,พริกไทย,,,พริกไทย,candidate_surface_normalization
 chokf-0328,1,หางวัวทำความสะอาดตัดท่อน,หางวัวทำความสะอาดตัดท่อน,,,หางวัวทำความสะอาดตัดท่อน,candidate_surface_normalization
 chokf-0328,2,หอมใหญ่,หอมหัวใหญ่,,,หอมใหญ่,candidate_surface_normalization
 chokf-0328,3,มะเขือเทศ,มะเขือเทศ,,,มะเขือเทศ,candidate_surface_normalization
@@ -2426,6 +2496,18 @@ chokf-0328,7,เกลือ,เกลือ,,,เกลือ,candidate_surface
 chokf-0328,8,น้ำปลา,น้ำปลา,,,น้ำปลา,candidate_surface_normalization
 chokf-0328,9,น้ำมะนาว,น้ำมะนาว,,,น้ำมะนาว,candidate_surface_normalization
 chokf-0328,10,พริกขี้หนูสวนตำ,พริกขี้หนูสวนตำ,,,พริกขี้หนูสวนตำ,candidate_surface_normalization
+general-mockup-013,1,เห็ดหั่น 2 ถ้วย,เห็ดหั่น,2,ถ้วย,เห็ดหั่น 2 ถ้วย,candidate_surface_normalization
+general-mockup-013,2,หอมหัวใหญ่ 1/2 หัว,หอมหัวใหญ่ /2 หัว,1,,หอมหัวใหญ่ 1/2 หัว,candidate_surface_normalization
+general-mockup-013,3,เนย 1 ช้อนโต๊ะ,เนย,1,ช้อนโต๊ะ,เนย 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-013,4,แป้งสาลี 1 ช้อนโต๊ะ,แป้งสาลี,1,ช้อนโต๊ะ,แป้งสาลี 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-013,5,นม 1 ถ้วย,นม,1,ถ้วย,นม 1 ถ้วย,candidate_surface_normalization
+general-mockup-013,6,น้ำซุป 1 ถ้วย,น้ำซุป,1,ถ้วย,น้ำซุป 1 ถ้วย,candidate_surface_normalization
+general-mockup-011,1,แครอทหั่น 3 หัว,แครอทหั่น,3,หัว,แครอทหั่น 3 หัว,candidate_surface_normalization
+general-mockup-011,2,หอมหัวใหญ่ 1/2 หัว,หอมหัวใหญ่ /2 หัว,1,,หอมหัวใหญ่ 1/2 หัว,candidate_surface_normalization
+general-mockup-011,3,น้ำซุปผัก 2 ถ้วย,น้ำซุปผัก,2,ถ้วย,น้ำซุปผัก 2 ถ้วย,candidate_surface_normalization
+general-mockup-011,4,นม 1/2 ถ้วย,นม /2 ถ้วย,1,,นม 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-011,5,เนย 1 ช้อนโต๊ะ,เนย,1,ช้อนโต๊ะ,เนย 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-011,6,เกลือและพริกไทย,เกลือและพริกไทย,,,เกลือและพริกไทย,candidate_surface_normalization
 wikibooks-en-446410,1,มะเขือเทศสด (ไม่ระบุปริมาณ),มะเขือเทศสด,,,มะเขือเทศสด (ไม่ระบุปริมาณ),candidate_surface_normalization
 wikibooks-en-446410,2,พริกสด (ไม่ระบุปริมาณ),พริกสด,,,พริกสด (ไม่ระบุปริมาณ),candidate_surface_normalization
 wikibooks-en-446410,3,เนื้อแพะ เนื้อสัตว์ป่า หรือเนื้อรวม 500 กรัม ล้างแล้ว,เนื้อแพะ เนื้อสัตว์ป่า หรือเนื้อรวม ล้างแล้ว,500,กรัม,เนื้อแพะ เนื้อสัตว์ป่า หรือเนื้อรวม 500 กรัม ล้างแล้ว,candidate_surface_normalization
@@ -2466,6 +2548,12 @@ wikibooks-en-476203,9,แครอตปอกเปลือกหั่น 1 �
 wikibooks-en-476203,10,หัวผักกาดเทอร์นิพปอกเปลือกหั่น 1 ถ้วย,หัวผักกาดเทอร์นิพปอกเปลือกหั่น,1,ถ้วย,หัวผักกาดเทอร์นิพปอกเปลือกหั่น 1 ถ้วย,candidate_surface_normalization
 wikibooks-en-476203,11,กระเจี๊ยบเขียวหั่น 1 ถ้วย,กระเจี๊ยบเขียวหั่น,1,ถ้วย,กระเจี๊ยบเขียวหั่น 1 ถ้วย,candidate_surface_normalization
 wikibooks-en-476203,12,ไก่ปรุงสุกหั่น 1 ถ้วย หรือตามชอบ,ไก่ปรุงสุกหั่น หรือตามชอบ,1,ถ้วย,ไก่ปรุงสุกหั่น 1 ถ้วย หรือตามชอบ,candidate_surface_normalization
+general-mockup-008,1,น้ำซุปผัก 2 ถ้วย,น้ำซุปผัก,2,ถ้วย,น้ำซุปผัก 2 ถ้วย,candidate_surface_normalization
+general-mockup-008,2,ไข่ไก่ 2 ฟอง,ไข่,2,ฟอง,ไข่ไก่ 2 ฟอง,candidate_surface_normalization
+general-mockup-008,3,ซีอิ๊วขาว 1 ช้อนชา,ซีอิ๊วขาว,1,ช้อนชา,ซีอิ๊วขาว 1 ช้อนชา,candidate_surface_normalization
+general-mockup-008,4,แป้งข้าวโพด 1 ช้อนชา,แป้งข้าวโพด,1,ช้อนชา,แป้งข้าวโพด 1 ช้อนชา,candidate_surface_normalization
+general-mockup-008,5,น้ำ 1 ช้อนโต๊ะ,น้ำ,1,ช้อนโต๊ะ,น้ำ 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-008,6,ต้นหอมซอย,ต้นหอม,,,ต้นหอมซอย,candidate_surface_normalization
 wikibooks-en-113703,1,ข้าวโพดแช่แข็ง 1 ห่อ (16 ออนซ์),ข้าวโพดแช่แข็ง,1,ห่อ,ข้าวโพดแช่แข็ง 1 ห่อ (16 ออนซ์),candidate_surface_normalization
 wikibooks-en-113703,2,นม 1 ถ้วย,นม,1,ถ้วย,นม 1 ถ้วย,candidate_surface_normalization
 wikibooks-en-113703,3,ไข่ 3 ฟอง,ไข่,3,ฟอง,ไข่ 3 ฟอง,candidate_surface_normalization
@@ -3508,6 +3596,10 @@ pythainlp-0015,6,ผงอร่อย 1 ช้อนชา,ผงอร่อ�
 pythainlp-0015,7,เกลือ,เกลือ,,,เกลือ,candidate_surface_normalization
 pythainlp-0015,8,พริกไทย,พริกไทย,,,พริกไทย,candidate_surface_normalization
 pythainlp-0015,9,ซีอิ้วใส,ซีอิ้วใส,,,ซีอิ้วใส,candidate_surface_normalization
+general-mockup-050,1,นมสด 1 ถ้วย,นมสด,1,ถ้วย,นมสด 1 ถ้วย,candidate_surface_normalization
+general-mockup-050,2,น้ำหวานสีแดง 2 ช้อนโต๊ะ,น้ำหวานสีแดง,2,ช้อนโต๊ะ,น้ำหวานสีแดง 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-050,3,นมข้นจืด 1 ช้อนโต๊ะ,นมข้นจืด,1,ช้อนโต๊ะ,นมข้นจืด 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-050,4,น้ำแข็ง 1 ถ้วย,น้ำแข็ง,1,ถ้วย,น้ำแข็ง 1 ถ้วย,candidate_surface_normalization
 chokf-0786,1,หมูสันคอหรือหมูย่าง (ย่างกึ่งสุกกึ่งดิบหั่นชิ้นบาง),หมูสันคอหรือหมูย่าง,,,หมูสันคอหรือหมูย่าง (ย่างกึ่งสุกกึ่งดิบหั่นชิ้นบาง),candidate_surface_normalization
 chokf-0786,2,หอมแดงซอย,หอมแดงซอย,,,หอมแดงซอย,candidate_surface_normalization
 chokf-0786,3,ต้นหอมซอย,ต้นหอม,,,ต้นหอมซอย,candidate_surface_normalization
@@ -3518,6 +3610,10 @@ chokf-0786,7,ข้าวคั่ว,ข้าวคั่ว,,,ข้าวค
 chokf-0786,8,น้ำมะนาว,น้ำมะนาว,,,น้ำมะนาว,candidate_surface_normalization
 chokf-0786,9,น้ำปลา,น้ำปลา,,,น้ำปลา,candidate_surface_normalization
 chokf-0786,10,น้ำซุป (เล็กน้อย),น้ำซุป,,,น้ำซุป (เล็กน้อย),candidate_surface_normalization
+general-mockup-048,1,น้ำมะนาว 2 ช้อนโต๊ะ,น้ำมะนาว,2,ช้อนโต๊ะ,น้ำมะนาว 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-048,2,น้ำผึ้ง 1 ช้อนโต๊ะ,น้ำผึ้ง,1,ช้อนโต๊ะ,น้ำผึ้ง 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-048,3,น้ำเย็น 1 ถ้วย,น้ำเย็น,1,ถ้วย,น้ำเย็น 1 ถ้วย,candidate_surface_normalization
+general-mockup-048,4,น้ำแข็ง,น้ำแข็ง,,,น้ำแข็ง,candidate_surface_normalization
 chokf-0398,1,กุ้งขาวลวกสุก (หั่นเต๋าเล็ก),กุ้งขาวลวกสุก,,,กุ้งขาวลวกสุก (หั่นเต๋าเล็ก),candidate_surface_normalization
 chokf-0398,2,กะปิเคยย่างไฟ,กะปิเคยย่างไฟ,,,กะปิเคยย่างไฟ,candidate_surface_normalization
 chokf-0398,3,พริกขี้หนูสวน,พริกขี้หนูสวน,,,พริกขี้หนูสวน,candidate_surface_normalization
@@ -3847,6 +3943,11 @@ pythainlp-0063,6,มะขามเปียก,มะขามเปียก,,
 pythainlp-0063,7,น้ำตาลปึก,น้ำตาลปึก,,,น้ำตาลปึก,candidate_surface_normalization
 pythainlp-0063,8,เกลือ,เกลือ,,,เกลือ,candidate_surface_normalization
 pythainlp-0063,9,น้ำปลาดี,น้ำปลาดี,,,น้ำปลาดี,candidate_surface_normalization
+general-mockup-032,1,บรอกโคลี 2 ถ้วย,บรอกโคลี,2,ถ้วย,บรอกโคลี 2 ถ้วย,candidate_surface_normalization
+general-mockup-032,2,นม 1 ถ้วย,นม,1,ถ้วย,นม 1 ถ้วย,candidate_surface_normalization
+general-mockup-032,3,เนย 1 ช้อนโต๊ะ,เนย,1,ช้อนโต๊ะ,เนย 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-032,4,แป้งสาลี 1 ช้อนโต๊ะ,แป้งสาลี,1,ช้อนโต๊ะ,แป้งสาลี 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-032,5,เชดดาร์ชีสขูด 1/2 ถ้วย,เชดดาร์ชีสขูด /2 ถ้วย,1,,เชดดาร์ชีสขูด 1/2 ถ้วย,candidate_surface_normalization
 chokf-0664,1,บวบเหลี่ยม (ปอกเหลี่ยมออกหั่นชิ้นแฉลบ),บวบเหลี่ยม,,,บวบเหลี่ยม (ปอกเหลี่ยมออกหั่นชิ้นแฉลบ),candidate_surface_normalization
 chokf-0664,2,ไข่ไก่,ไข่,,,ไข่ไก่,candidate_surface_normalization
 chokf-0664,3,กระเทียมสับ,กระเทียมสับ,,,กระเทียมสับ,candidate_surface_normalization
@@ -4558,6 +4659,16 @@ chokf-0810,4,น้ำปลาอย่างดี,น้ำปลาอย่
 chokf-0810,5,น้ำตาลปี๊บ,น้ำตาลปี๊บ,,,น้ำตาลปี๊บ,candidate_surface_normalization
 chokf-0810,6,น้ำเปล่า (กวนรวมกันเป็นน้ำดอง),น้ำเปล่า,,,น้ำเปล่า (กวนรวมกันเป็นน้ำดอง),candidate_surface_normalization
 chokf-0810,7,น้ำจิ้มซีฟู้ด,น้ำจิ้มซีฟู้ด,,,น้ำจิ้มซีฟู้ด,candidate_surface_normalization
+general-mockup-029,1,แครอท 1 หัว,แครอท,1,หัว,แครอท 1 หัว,candidate_surface_normalization
+general-mockup-029,2,ฟักทอง 1 ถ้วย,ฟักทอง,1,ถ้วย,ฟักทอง 1 ถ้วย,candidate_surface_normalization
+general-mockup-029,3,บรอกโคลี 1 ถ้วย,บรอกโคลี,1,ถ้วย,บรอกโคลี 1 ถ้วย,candidate_surface_normalization
+general-mockup-029,4,น้ำมันมะกอก 1 ช้อนโต๊ะ,น้ำมันมะกอก,1,ช้อนโต๊ะ,น้ำมันมะกอก 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-029,5,เกลือและพริกไทย,เกลือและพริกไทย,,,เกลือและพริกไทย,candidate_surface_normalization
+general-mockup-030,1,ผักโขม 2 ถ้วย,ผักโขม,2,ถ้วย,ผักโขม 2 ถ้วย,candidate_surface_normalization
+general-mockup-030,2,ครีม 1/2 ถ้วย,ครีม /2 ถ้วย,1,,ครีม 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-030,3,กระเทียมสับ 1 กลีบ,กระเทียมสับ,1,กลีบ,กระเทียมสับ 1 กลีบ,candidate_surface_normalization
+general-mockup-030,4,มอสซาเรลลาชีส 1/2 ถ้วย,มอสซาเรลลาชีส /2 ถ้วย,1,,มอสซาเรลลาชีส 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-030,5,เกลือและพริกไทย,เกลือและพริกไทย,,,เกลือและพริกไทย,candidate_surface_normalization
 pythainlp-0105,1,เนื้อสัตว์ 300 กรัม,เนื้อสัตว์,300,กรัม,เนื้อสัตว์ 300 กรัม,candidate_surface_normalization
 pythainlp-0105,2,ซอสสต็อกเนื้อ (ถ้ามี) 10 กรัม,ซอสสต็อกเนื้อ,10,กรัม,ซอสสต็อกเนื้อ (ถ้ามี) 10 กรัม,candidate_surface_normalization
 pythainlp-0105,3,น้ำปลาทะเล 6 กรัม,น้ำปลาทะเล,6,กรัม,น้ำปลาทะเล 6 กรัม,candidate_surface_normalization
@@ -5290,6 +5401,12 @@ wikibooks-en-108358,5,เกลือ 1 หยิบมือ,เกลือ,1,
 wikibooks-en-108358,6,วานิลลา 1 ช้อนชา,วานิลลา,1,ช้อนชา,วานิลลา 1 ช้อนชา,candidate_surface_normalization
 wikibooks-en-108358,7,วอลนัตหรือถั่วฮิกคอรีสับ 1 ถ้วย,วอลนัตหรือถั่วฮิกคอรีสับ,1,ถ้วย,วอลนัตหรือถั่วฮิกคอรีสับ 1 ถ้วย,candidate_surface_normalization
 wikibooks-en-108358,8,แอปเปิลสับ ½ ถ้วย,แอปเปิลสับ,½,ถ้วย,แอปเปิลสับ ½ ถ้วย,candidate_surface_normalization
+general-mockup-045,1,ขนมปังหั่นเต๋า 4 ถ้วย,ขนมปังหั่นเต๋า,4,ถ้วย,ขนมปังหั่นเต๋า 4 ถ้วย,candidate_surface_normalization
+general-mockup-045,2,ไข่ไก่ 2 ฟอง,ไข่,2,ฟอง,ไข่ไก่ 2 ฟอง,candidate_surface_normalization
+general-mockup-045,3,นม 1 ถ้วย,นม,1,ถ้วย,นม 1 ถ้วย,candidate_surface_normalization
+general-mockup-045,4,น้ำตาล 1/4 ถ้วย,น้ำตาล /4 ถ้วย,1,,น้ำตาล 1/4 ถ้วย,candidate_surface_normalization
+general-mockup-045,5,วานิลลา 1 ช้อนชา,วานิลลา,1,ช้อนชา,วานิลลา 1 ช้อนชา,candidate_surface_normalization
+general-mockup-045,6,ลูกเกด 2 ช้อนโต๊ะ,ลูกเกด,2,ช้อนโต๊ะ,ลูกเกด 2 ช้อนโต๊ะ,candidate_surface_normalization
 wikibooks-en-129719,1,แป้งข้าวเจ้า ¾ ถ้วย,แป้งข้าวเจ้า,¾,ถ้วย,แป้งข้าวเจ้า ¾ ถ้วย,candidate_surface_normalization
 wikibooks-en-129719,2,แป้งข้าวโพด ¼ ถ้วย,แป้งข้าวโพด,¼,ถ้วย,แป้งข้าวโพด ¼ ถ้วย,candidate_surface_normalization
 wikibooks-en-129719,3,น้ำ 1 ถ้วย,น้ำ,1,ถ้วย,น้ำ 1 ถ้วย,candidate_surface_normalization
@@ -5358,6 +5475,11 @@ pythainlp-0069,15,ผักชี 1 ต้น,ผักชี ต้น,1,,ผ�
 pythainlp-0069,16,ไข่เป็ด 2 ฟอง,ไข่เป็ด,2,ฟอง,ไข่เป็ด 2 ฟอง,candidate_surface_normalization
 pythainlp-0069,17,น้ำเคยดี,น้ำเคยดี,,,น้ำเคยดี,candidate_surface_normalization
 pythainlp-0069,18,เกลือ,เกลือ,,,เกลือ,candidate_surface_normalization
+general-mockup-044,1,มะเขือม่วง 1 ผล,มะเขือม่วง,1,ผล,มะเขือม่วง 1 ผล,candidate_surface_normalization
+general-mockup-044,2,ซอสมะเขือเทศ 1/2 ถ้วย,ซอสมะเขือเทศ /2 ถ้วย,1,,ซอสมะเขือเทศ 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-044,3,มอสซาเรลลาชีส 1/2 ถ้วย,มอสซาเรลลาชีส /2 ถ้วย,1,,มอสซาเรลลาชีส 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-044,4,พาร์เมซานชีส 2 ช้อนโต๊ะ,พาร์เมซานชีส,2,ช้อนโต๊ะ,พาร์เมซานชีส 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-044,5,ใบโหระพา,ใบโหระพา,,,ใบโหระพา,candidate_surface_normalization
 chokf-0259,1,มะเขือยาวหั่นท่อน,มะเขือยาวหั่นท่อน,,,มะเขือยาวหั่นท่อน,candidate_surface_normalization
 chokf-0259,2,หมูสับ,หมูสับ,,,หมูสับ,candidate_surface_normalization
 chokf-0259,3,กระเทียมสับ,กระเทียมสับ,,,กระเทียมสับ,candidate_surface_normalization
@@ -5432,6 +5554,16 @@ pythainlp-0102,6,ผงชูรส 1/2 ช้อนชา,ผงชูรส /2
 pythainlp-0102,7,เกลือป่น,เกลือป่น,,,เกลือป่น,candidate_surface_normalization
 pythainlp-0102,8,พริกไทยป่น,พริกไทยป่น,,,พริกไทยป่น,candidate_surface_normalization
 pythainlp-0102,9,ซอสมะเขือเทศ,ซอสมะเขือเทศ,,,ซอสมะเขือเทศ,candidate_surface_normalization
+general-mockup-041,1,มักกะโรนี 2 ถ้วย,มักกะโรนี,2,ถ้วย,มักกะโรนี 2 ถ้วย,candidate_surface_normalization
+general-mockup-041,2,นม 1 ถ้วย,นม,1,ถ้วย,นม 1 ถ้วย,candidate_surface_normalization
+general-mockup-041,3,เชดดาร์ชีสขูด 1 ถ้วย,เชดดาร์ชีสขูด,1,ถ้วย,เชดดาร์ชีสขูด 1 ถ้วย,candidate_surface_normalization
+general-mockup-041,4,เนย 1 ช้อนโต๊ะ,เนย,1,ช้อนโต๊ะ,เนย 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-041,5,แป้งสาลี 1 ช้อนโต๊ะ,แป้งสาลี,1,ช้อนโต๊ะ,แป้งสาลี 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-026,1,มันฝรั่ง 3 หัว,มันฝรั่ง,3,หัว,มันฝรั่ง 3 หัว,candidate_surface_normalization
+general-mockup-026,2,นม 1/3 ถ้วย,นม /3 ถ้วย,1,,นม 1/3 ถ้วย,candidate_surface_normalization
+general-mockup-026,3,เนย 1 ช้อนโต๊ะ,เนย,1,ช้อนโต๊ะ,เนย 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-026,4,เกลือ 1/4 ช้อนชา,เกลือ /4 ช้อนชา,1,,เกลือ 1/4 ช้อนชา,candidate_surface_normalization
+general-mockup-026,5,พริกไทย,พริกไทย,,,พริกไทย,candidate_surface_normalization
 pythainlp-0090,1,มันฝรั่ง 6 หัวใหญ่,มันฝรั่ง ใหญ่,6,หัว,มันฝรั่ง 6 หัวใหญ่,candidate_surface_normalization
 pythainlp-0090,2,หอมหัวใหญ่หั่นสี่เหลี่ยมเล็ก 1/2 ถ้วยชา,หอมหัวใหญ่หั่นสี่เหลี่ยมเล็ก /2 ถ้วยชา,1,,หอมหัวใหญ่หั่นสี่เหลี่ยมเล็ก 1/2 ถ้วยชา,candidate_surface_normalization
 pythainlp-0090,3,เนื้อไก่ต้มสุกหั่นสี่เหลี่ยมเล็ก 1 ถ้วยชา,เนื้อไก่ต้มสุกหั่นสี่เหลี่ยมเล็ก ชา,1,ถ้วย,เนื้อไก่ต้มสุกหั่นสี่เหลี่ยมเล็ก 1 ถ้วยชา,candidate_surface_normalization
@@ -5442,6 +5574,11 @@ pythainlp-0090,7,นำ้ตาลนิดหน่อย,นำ้ตาล�
 pythainlp-0090,8,ผงชูรส,ผงชูรส,,,ผงชูรส,candidate_surface_normalization
 pythainlp-0090,9,ขนมปังแห้ง 3 แผ่นหั่นละเอียด,ขนมปังแห้ง หั่นละเอียด,3,แผ่น,ขนมปังแห้ง 3 แผ่นหั่นละเอียด,candidate_surface_normalization
 pythainlp-0090,10,ไข่ไก่สำหรับชุบก่อนทอดน้ำมันหมู,ไข่ไก่สำหรับชุบก่อนทอดน้ำมันหมู,,,ไข่ไก่สำหรับชุบก่อนทอดน้ำมันหมู,candidate_surface_normalization
+general-mockup-027,1,มันฝรั่ง 2 หัว,มันฝรั่ง,2,หัว,มันฝรั่ง 2 หัว,candidate_surface_normalization
+general-mockup-027,2,น้ำมันมะกอก 1 ช้อนโต๊ะ,น้ำมันมะกอก,1,ช้อนโต๊ะ,น้ำมันมะกอก 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-027,3,เกลือ 1/2 ช้อนชา,เกลือ /2 ช้อนชา,1,,เกลือ 1/2 ช้อนชา,candidate_surface_normalization
+general-mockup-027,4,พริกไทยดำ,พริกไทยดำ,,,พริกไทยดำ,candidate_surface_normalization
+general-mockup-027,5,ผงปาปริกาเล็กน้อย,ผงปาปริกาเล็กน้อย,,,ผงปาปริกาเล็กน้อย,candidate_surface_normalization
 wikibooks-en-202498,1,มันฝรั่งรัสเซ็ต 2 ปอนด์ หั่นเป็น 10 ชิ้นต่อหัว,มันฝรั่งรัสเซ็ต หั่นเป็น 10 ชิ้นต่อหัว,2,ปอนด์,มันฝรั่งรัสเซ็ต 2 ปอนด์ หั่นเป็น 10 ชิ้นต่อหัว,candidate_surface_normalization
 wikibooks-en-202498,2,เกลือ 2 ช้อนโต๊ะ,เกลือ,2,ช้อนโต๊ะ,เกลือ 2 ช้อนโต๊ะ,candidate_surface_normalization
 wikibooks-en-202498,3,พริกไทยดำ 2 ช้อนโต๊ะ,พริกไทยดำ,2,ช้อนโต๊ะ,พริกไทยดำ 2 ช้อนโต๊ะ,candidate_surface_normalization
@@ -7122,6 +7259,16 @@ chokf-0611,7,น้ำปลา,น้ำปลา,,,น้ำปลา,candidat
 chokf-0611,8,น้ำตาลปี๊บ,น้ำตาลปี๊บ,,,น้ำตาลปี๊บ,candidate_surface_normalization
 chokf-0611,9,พริกไทยป่น,พริกไทยป่น,,,พริกไทยป่น,candidate_surface_normalization
 chokf-0611,10,น้ำมันพืช,น้ำมันพืช,,,น้ำมันพืช,candidate_surface_normalization
+general-mockup-004,1,แป้งสาลี 1 ถ้วย,แป้งสาลี,1,ถ้วย,แป้งสาลี 1 ถ้วย,candidate_surface_normalization
+general-mockup-004,2,ไข่ไก่ 1 ฟอง,ไข่,1,ฟอง,ไข่ไก่ 1 ฟอง,candidate_surface_normalization
+general-mockup-004,3,นม 3/4 ถ้วย,นม /4 ถ้วย,3,,นม 3/4 ถ้วย,candidate_surface_normalization
+general-mockup-004,4,เนยละลาย 2 ช้อนโต๊ะ,เนยละลาย,2,ช้อนโต๊ะ,เนยละลาย 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-004,5,ผงฟู 1 ช้อนชา,ผงฟู,1,ช้อนชา,ผงฟู 1 ช้อนชา,candidate_surface_normalization
+general-mockup-004,6,น้ำตาล 1 ช้อนโต๊ะ,น้ำตาล,1,ช้อนโต๊ะ,น้ำตาล 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-049,1,ผงวุ้น 1 ช้อนชา,ผงวุ้น,1,ช้อนชา,ผงวุ้น 1 ช้อนชา,candidate_surface_normalization
+general-mockup-049,2,น้ำ 2 ถ้วย,น้ำ,2,ถ้วย,น้ำ 2 ถ้วย,candidate_surface_normalization
+general-mockup-049,3,น้ำตาล 1/3 ถ้วย,น้ำตาล /3 ถ้วย,1,,น้ำตาล 1/3 ถ้วย,candidate_surface_normalization
+general-mockup-049,4,ผลไม้หั่นเต๋า 1 ถ้วย,ผลไม้หั่นเต๋า,1,ถ้วย,ผลไม้หั่นเต๋า 1 ถ้วย,candidate_surface_normalization
 chokf-0666,1,วุ้นเส้นแช่น้ำ,วุ้นเส้นแช่น้ำ,,,วุ้นเส้นแช่น้ำ,candidate_surface_normalization
 chokf-0666,2,แหนมสดหั่นชิ้นหรือขยำ,แหนมสดหั่นชิ้นหรือขยำ,,,แหนมสดหั่นชิ้นหรือขยำ,candidate_surface_normalization
 chokf-0666,3,ไข่ไก่,ไข่,,,ไข่ไก่,candidate_surface_normalization
@@ -7174,6 +7321,12 @@ chokf-0876,10,ซอสหอยนางรม,ซอสหอยนางร�
 chokf-0876,11,ซีอิ๊วขาว,ซีอิ๊วขาว,,,ซีอิ๊วขาว,candidate_surface_normalization
 chokf-0876,12,ซอสปรุงรส,ซอสปรุงรส,,,ซอสปรุงรส,candidate_surface_normalization
 chokf-0876,13,น้ำตาลทราย,น้ำตาลทราย,,,น้ำตาลทราย,candidate_surface_normalization
+general-mockup-042,1,เส้นสปาเก็ตตี้ 200 กรัม,เส้นสปาเก็ตตี้,200,กรัม,เส้นสปาเก็ตตี้ 200 กรัม,candidate_surface_normalization
+general-mockup-042,2,เห็ด 1 ถ้วย,เห็ด,1,ถ้วย,เห็ด 1 ถ้วย,candidate_surface_normalization
+general-mockup-042,3,ครีม 1/2 ถ้วย,ครีม /2 ถ้วย,1,,ครีม 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-042,4,กระเทียม 1 กลีบ,กระเทียม,1,กลีบ,กระเทียม 1 กลีบ,candidate_surface_normalization
+general-mockup-042,5,เนย 1 ช้อนโต๊ะ,เนย,1,ช้อนโต๊ะ,เนย 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-042,6,พาร์เมซานชีส 2 ช้อนโต๊ะ,พาร์เมซานชีส,2,ช้อนโต๊ะ,พาร์เมซานชีส 2 ช้อนโต๊ะ,candidate_surface_normalization
 chokf-0805,1,เส้นสปาเก็ตตี้ต้มสุก,เส้นสปาเก็ตตี้ต้มสุก,,,เส้นสปาเก็ตตี้ต้มสุก,candidate_surface_normalization
 chokf-0805,2,กุ้งสด,กุ้งสด,,,กุ้งสด,candidate_surface_normalization
 chokf-0805,3,หมึก,หมึก,,,หมึก,candidate_surface_normalization
@@ -7191,6 +7344,11 @@ wikibooks-en-141667,1,โยเกิร์ตรสธรรมดา ½ ถ้
 wikibooks-en-141667,2,ไอศกรีมวานิลลา ½ ถ้วย (125 มล. หรือ 4.2 ออนซ์),ไอศกรีมวานิลลา,½,ถ้วย,ไอศกรีมวานิลลา ½ ถ้วย (125 มล. หรือ 4.2 ออนซ์),candidate_surface_normalization
 wikibooks-en-141667,3,พีชหั่นแว่น ½ ถ้วย (40 กรัม หรือ 1.4 ออนซ์),พีชหั่นแว่น,½,ถ้วย,พีชหั่นแว่น ½ ถ้วย (40 กรัม หรือ 1.4 ออนซ์),candidate_surface_normalization
 wikibooks-en-141667,4,สตรอว์เบอร์รีหั่นแว่น ½ ถ้วย (40 กรัม หรือ 1.4 ออนซ์),สตรอว์เบอร์รีหั่นแว่น,½,ถ้วย,สตรอว์เบอร์รีหั่นแว่น ½ ถ้วย (40 กรัม หรือ 1.4 ออนซ์),candidate_surface_normalization
+general-mockup-046,1,กล้วย 1 ผล,กล้วย,1,ผล,กล้วย 1 ผล,candidate_surface_normalization
+general-mockup-046,2,มะม่วงสุก 1/2 ผล,มะม่วงสุก /2 ผล,1,,มะม่วงสุก 1/2 ผล,candidate_surface_normalization
+general-mockup-046,3,สับปะรด 1/2 ถ้วย,สับปะรด /2 ถ้วย,1,,สับปะรด 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-046,4,โยเกิร์ตรสธรรมชาติ 1/2 ถ้วย,โยเกิร์ตรสธรรมชาติ /2 ถ้วย,1,,โยเกิร์ตรสธรรมชาติ 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-046,5,น้ำแข็ง 1 ถ้วย,น้ำแข็ง,1,ถ้วย,น้ำแข็ง 1 ถ้วย,candidate_surface_normalization
 wikibooks-en-80855,1,อัลมอนด์อบ 100 กรัม,อัลมอนด์อบ,100,กรัม,อัลมอนด์อบ 100 กรัม,candidate_surface_normalization
 wikibooks-en-80855,2,เฮเซลนัตอบ 60 กรัม,เฮเซลนัตอบ,60,กรัม,เฮเซลนัตอบ 60 กรัม,candidate_surface_normalization
 wikibooks-en-80855,3,แอนโชวีหมักเกลือ 2 ตัว (เอาเกลือออก; สำหรับซอส),แอนโชวีหมักเกลือ ตัว,2,,แอนโชวีหมักเกลือ 2 ตัว (เอาเกลือออก; สำหรับซอส),candidate_surface_normalization
@@ -7206,6 +7364,34 @@ wikibooks-en-80855,12,แอนโชวี 12 ตัว (เอาเกลื�
 wikibooks-en-80855,13,ทูน่าเค็ม 100 กรัม (เอาเกลือออก),ทูน่าเค็ม,100,กรัม,ทูน่าเค็ม 100 กรัม (เอาเกลือออก),candidate_surface_normalization
 wikibooks-en-80855,14,ปลาค็อดเค็ม 100 กรัม (เอาเกลือออกและฉีกเป็นชิ้น),ปลาค็อดเค็ม,100,กรัม,ปลาค็อดเค็ม 100 กรัม (เอาเกลือออกและฉีกเป็นชิ้น),candidate_surface_normalization
 wikibooks-en-80855,15,มะกอก Arbequina 100 กรัม,มะกอก Arbequina,100,กรัม,มะกอก Arbequina 100 กรัม,candidate_surface_normalization
+general-mockup-024,1,ถั่วลูกไก่ต้มสุก 1 ถ้วย,ถั่วลูกไก่ต้มสุก,1,ถ้วย,ถั่วลูกไก่ต้มสุก 1 ถ้วย,candidate_surface_normalization
+general-mockup-024,2,แตงกวาหั่นเต๋า 1/2 ถ้วย,แตงกวาหั่นเต๋า /2 ถ้วย,1,,แตงกวาหั่นเต๋า 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-024,3,มะเขือเทศ 1 ผล,มะเขือเทศ,1,ผล,มะเขือเทศ 1 ผล,candidate_surface_normalization
+general-mockup-024,4,หอมหัวใหญ่ 1/4 หัว,หอมหัวใหญ่ /4 หัว,1,,หอมหัวใหญ่ 1/4 หัว,candidate_surface_normalization
+general-mockup-024,5,น้ำมะนาว 1 ช้อนโต๊ะ,น้ำมะนาว,1,ช้อนโต๊ะ,น้ำมะนาว 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-024,6,ผักชีฝรั่ง,ผักชีฝรั่ง,,,ผักชีฝรั่ง,candidate_surface_normalization
+general-mockup-017,1,ทูน่ากระป๋องสะเด็ดน้ำ 1 กระป๋อง,ทูน่ากระป๋องสะเด็ดน้ำ,1,กระป๋อง,ทูน่ากระป๋องสะเด็ดน้ำ 1 กระป๋อง,candidate_surface_normalization
+general-mockup-017,2,เซเลอรีสับ 1/4 ถ้วย,เซเลอรีสับ /4 ถ้วย,1,,เซเลอรีสับ 1/4 ถ้วย,candidate_surface_normalization
+general-mockup-017,3,หอมหัวใหญ่สับ 1 ช้อนโต๊ะ,หอมหัวใหญ่สับ,1,ช้อนโต๊ะ,หอมหัวใหญ่สับ 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-017,4,มายองเนส 2 ช้อนโต๊ะ,มายองเนส,2,ช้อนโต๊ะ,มายองเนส 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-017,5,น้ำมะนาว 1 ช้อนชา,น้ำมะนาว,1,ช้อนชา,น้ำมะนาว 1 ช้อนชา,candidate_surface_normalization
+general-mockup-017,6,ผักสลัด,ผักสลัด,,,ผักสลัด,candidate_surface_normalization
+general-mockup-023,1,แอปเปิล 1 ผล,แอปเปิล,1,ผล,แอปเปิล 1 ผล,candidate_surface_normalization
+general-mockup-023,2,ส้ม 1 ผล,ส้ม,1,ผล,ส้ม 1 ผล,candidate_surface_normalization
+general-mockup-023,3,องุ่น 1/2 ถ้วย,องุ่น /2 ถ้วย,1,,องุ่น 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-023,4,กล้วย 1 ผล,กล้วย,1,ผล,กล้วย 1 ผล,candidate_surface_normalization
+general-mockup-023,5,โยเกิร์ตรสธรรมชาติ 1/2 ถ้วย,โยเกิร์ตรสธรรมชาติ /2 ถ้วย,1,,โยเกิร์ตรสธรรมชาติ 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-025,1,พาสต้าเกลียว 1 ถ้วย,พาสต้าเกลียว,1,ถ้วย,พาสต้าเกลียว 1 ถ้วย,candidate_surface_normalization
+general-mockup-025,2,มะเขือเทศเชอร์รี 1/2 ถ้วย,มะเขือเทศเชอร์รี /2 ถ้วย,1,,มะเขือเทศเชอร์รี 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-025,3,แตงกวา 1/2 ผล,แตงกวา /2 ผล,1,,แตงกวา 1/2 ผล,candidate_surface_normalization
+general-mockup-025,4,ข้าวโพดต้ม 1/2 ถ้วย,ข้าวโพดต้ม /2 ถ้วย,1,,ข้าวโพดต้ม 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-025,5,โยเกิร์ตหรือมายองเนส 3 ช้อนโต๊ะ,โยเกิร์ตหรือมายองเนส,3,ช้อนโต๊ะ,โยเกิร์ตหรือมายองเนส 3 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-019,1,มันฝรั่ง 3 หัว,มันฝรั่ง,3,หัว,มันฝรั่ง 3 หัว,candidate_surface_normalization
+general-mockup-019,2,ไข่ต้ม 1 ฟอง,ไข่ต้ม,1,ฟอง,ไข่ต้ม 1 ฟอง,candidate_surface_normalization
+general-mockup-019,3,หอมหัวใหญ่สับ 2 ช้อนโต๊ะ,หอมหัวใหญ่สับ,2,ช้อนโต๊ะ,หอมหัวใหญ่สับ 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-019,4,มายองเนส 3 ช้อนโต๊ะ,มายองเนส,3,ช้อนโต๊ะ,มายองเนส 3 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-019,5,มัสตาร์ด 1 ช้อนชา,มัสตาร์ด,1,ช้อนชา,มัสตาร์ด 1 ช้อนชา,candidate_surface_normalization
+general-mockup-019,6,แตงกวาดองสับ,แตงกวาดองสับ,,,แตงกวาดองสับ,candidate_surface_normalization
 pythainlp-0046,1,เนื้อหมู 1/2 กิโลกรัม,เนื้อหมู /2 กิโลกรัม,1,,เนื้อหมู 1/2 กิโลกรัม,candidate_surface_normalization
 pythainlp-0046,2,หัวหอม 3 หัว,หอมหัวใหญ่,3,หัว,หัวหอม 3 หัว,candidate_surface_normalization
 pythainlp-0046,3,สายบัว (ในบ่อ),สายบัว,,,สายบัว (ในบ่อ),candidate_surface_normalization
@@ -7229,12 +7415,27 @@ chokf-0386,10,ถั่วลิสงคั่วบด,ถั่วลิส�
 chokf-0386,11,น้ำมะขามเปียก,น้ำมะขามเปียก,,,น้ำมะขามเปียก,candidate_surface_normalization
 chokf-0386,12,น้ำตาลปี๊บ,น้ำตาลปี๊บ,,,น้ำตาลปี๊บ,candidate_surface_normalization
 chokf-0386,13,เกลือ (สำหรับทำน้ำสลัด),เกลือ,,,เกลือ (สำหรับทำน้ำสลัด),candidate_surface_normalization
+general-mockup-022,1,แครอท 2 หัว,แครอท,2,หัว,แครอท 2 หัว,candidate_surface_normalization
+general-mockup-022,2,น้ำมะนาว 1 ช้อนโต๊ะ,น้ำมะนาว,1,ช้อนโต๊ะ,น้ำมะนาว 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-022,3,น้ำมันมะกอก 1 ช้อนโต๊ะ,น้ำมันมะกอก,1,ช้อนโต๊ะ,น้ำมันมะกอก 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-022,4,ลูกเกด 2 ช้อนโต๊ะ,ลูกเกด,2,ช้อนโต๊ะ,ลูกเกด 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-022,5,เกลือและพริกไทย,เกลือและพริกไทย,,,เกลือและพริกไทย,candidate_surface_normalization
+general-mockup-021,1,แตงกวา 2 ผล,แตงกวา,2,ผล,แตงกวา 2 ผล,candidate_surface_normalization
+general-mockup-021,2,โยเกิร์ตรสธรรมชาติ 1/2 ถ้วย,โยเกิร์ตรสธรรมชาติ /2 ถ้วย,1,,โยเกิร์ตรสธรรมชาติ 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-021,3,น้ำมะนาว 1 ช้อนโต๊ะ,น้ำมะนาว,1,ช้อนโต๊ะ,น้ำมะนาว 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-021,4,สะระแหน่ซอย 1 ช้อนโต๊ะ,สะระแหน่ซอย,1,ช้อนโต๊ะ,สะระแหน่ซอย 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-021,5,เกลือเล็กน้อย,เกลือเล็กน้อย,,,เกลือเล็กน้อย,candidate_surface_normalization
 wikibooks-en-294885,1,ไก่ปรุงสุกหั่นเต๋า 1 ปอนด์,ไก่ปรุงสุกหั่นเต๋า,1,ปอนด์,ไก่ปรุงสุกหั่นเต๋า 1 ปอนด์,candidate_surface_normalization
 wikibooks-en-294885,2,มายองเนส 1 ช้อน,มายองเนส,1,ช้อน,มายองเนส 1 ช้อน,candidate_surface_normalization
 wikibooks-en-294885,3,ผักกาดหอมสดหั่น 1 กำมือ,ผักกาดหอมสดหั่น,1,กำมือ,ผักกาดหอมสดหั่น 1 กำมือ,candidate_surface_normalization
 wikibooks-en-294885,4,เบคอนปรุงสุกหั่นเต๋า (ไม่ระบุปริมาณ),เบคอนปรุงสุกหั่นเต๋า,,,เบคอนปรุงสุกหั่นเต๋า (ไม่ระบุปริมาณ),candidate_surface_normalization
 wikibooks-en-294885,5,น้ำสลัด 1 ช้อนชา,น้ำสลัด,1,ช้อนชา,น้ำสลัด 1 ช้อนชา,candidate_surface_normalization
 wikibooks-en-294885,6,กระเทียมสับ 1 ช้อนชา,กระเทียมสับ,1,ช้อนชา,กระเทียมสับ 1 ช้อนชา,candidate_surface_normalization
+general-mockup-018,1,ไข่ไก่ต้ม 3 ฟอง,ไข่ไก่ต้ม,3,ฟอง,ไข่ไก่ต้ม 3 ฟอง,candidate_surface_normalization
+general-mockup-018,2,มายองเนส 2 ช้อนโต๊ะ,มายองเนส,2,ช้อนโต๊ะ,มายองเนส 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-018,3,มัสตาร์ด 1 ช้อนชา,มัสตาร์ด,1,ช้อนชา,มัสตาร์ด 1 ช้อนชา,candidate_surface_normalization
+general-mockup-018,4,เซเลอรีสับ 2 ช้อนโต๊ะ,เซเลอรีสับ,2,ช้อนโต๊ะ,เซเลอรีสับ 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-018,5,พริกไทยดำ,พริกไทยดำ,,,พริกไทยดำ,candidate_surface_normalization
 pythainlp-0028,1,ไข่ 2 ฟอง,ไข่,2,ฟอง,ไข่ 2 ฟอง,candidate_surface_normalization
 pythainlp-0028,2,น้ำตาลมะพร้าว หรือน้ำตาลโตนด 4 ถ้วยชา,น้ำตาลมะพร้าว หรือน้ำตาลโตนด ชา,4,ถ้วย,น้ำตาลมะพร้าว หรือน้ำตาลโตนด 4 ถ้วยชา,candidate_surface_normalization
 pythainlp-0028,3,มะพร้าว หัวกะทิข้น ๆ 1 ช้อนโต๊ะ,มะพร้าว หัวกะทิข้น ๆ,1,ช้อนโต๊ะ,มะพร้าว หัวกะทิข้น ๆ 1 ช้อนโต๊ะ,candidate_surface_normalization
@@ -7609,6 +7810,11 @@ chokf-0226,2,กระเทียม,กระเทียม,,,กระเท
 chokf-0226,3,พริกไทย,พริกไทย,,,พริกไทย,candidate_surface_normalization
 chokf-0226,4,ซีอิ๊วขาว,ซีอิ๊วขาว,,,ซีอิ๊วขาว,candidate_surface_normalization
 chokf-0226,5,น้ำปลา,น้ำปลา,,,น้ำปลา,candidate_surface_normalization
+general-mockup-039,1,เนื้อหมูชิ้นหนา 2 ชิ้น,เนื้อหมูชิ้นหนา,2,ชิ้น,เนื้อหมูชิ้นหนา 2 ชิ้น,candidate_surface_normalization
+general-mockup-039,2,แป้งสาลี 1/2 ถ้วย,แป้งสาลี /2 ถ้วย,1,,แป้งสาลี 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-039,3,ไข่ไก่ 1 ฟอง,ไข่,1,ฟอง,ไข่ไก่ 1 ฟอง,candidate_surface_normalization
+general-mockup-039,4,เกล็ดขนมปัง 1 ถ้วย,เกล็ดขนมปัง,1,ถ้วย,เกล็ดขนมปัง 1 ถ้วย,candidate_surface_normalization
+general-mockup-039,5,เกลือและพริกไทย,เกลือและพริกไทย,,,เกลือและพริกไทย,candidate_surface_normalization
 chokf-0103,1,หมูสามชั้นหรือสันคอหมู,หมูสามชั้นหรือสันคอหมู,,,หมูสามชั้นหรือสันคอหมู,candidate_surface_normalization
 chokf-0103,2,น้ำปลาอย่างดี,น้ำปลาอย่างดี,,,น้ำปลาอย่างดี,candidate_surface_normalization
 chokf-0103,3,พริกไทยขาว,พริกไทยขาว,,,พริกไทยขาว,candidate_surface_normalization
@@ -8603,6 +8809,15 @@ chokf-0879,5,ซอสหอยนางรม,ซอสหอยนางรม
 chokf-0879,6,ซีอิ๊วขาว,ซีอิ๊วขาว,,,ซีอิ๊วขาว,candidate_surface_normalization
 chokf-0879,7,น้ำตาลทราย,น้ำตาลทราย,,,น้ำตาลทราย,candidate_surface_normalization
 chokf-0879,8,น้ำเปล่าเล็กน้อย,น้ำเปล่าเล็กน้อย,,,น้ำเปล่าเล็กน้อย,candidate_surface_normalization
+general-mockup-028,1,มันฝรั่ง 2 หัว,มันฝรั่ง,2,หัว,มันฝรั่ง 2 หัว,candidate_surface_normalization
+general-mockup-028,2,น้ำมันสำหรับทอดหรือทา,น้ำมันสำหรับทอดหรือทา,,,น้ำมันสำหรับทอดหรือทา,candidate_surface_normalization
+general-mockup-028,3,เกลือ 1/2 ช้อนชา,เกลือ /2 ช้อนชา,1,,เกลือ 1/2 ช้อนชา,candidate_surface_normalization
+general-mockup-003,1,ขนมปัง 4 แผ่น,ขนมปัง,4,แผ่น,ขนมปัง 4 แผ่น,candidate_surface_normalization
+general-mockup-003,2,ไข่ไก่ 2 ฟอง,ไข่,2,ฟอง,ไข่ไก่ 2 ฟอง,candidate_surface_normalization
+general-mockup-003,3,นม 1/3 ถ้วย,นม /3 ถ้วย,1,,นม 1/3 ถ้วย,candidate_surface_normalization
+general-mockup-003,4,น้ำตาล 1 ช้อนโต๊ะ,น้ำตาล,1,ช้อนโต๊ะ,น้ำตาล 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-003,5,อบเชยป่น 1/4 ช้อนชา,อบเชยป่น /4 ช้อนชา,1,,อบเชยป่น 1/4 ช้อนชา,candidate_surface_normalization
+general-mockup-003,6,เนยสำหรับทอด,เนยสำหรับทอด,,,เนยสำหรับทอด,candidate_surface_normalization
 wikibooks-en-447824,1,ไข่ขาว 8 ออนซ์ (250 กรัม),ไข่ขาว,8,ออนซ์,ไข่ขาว 8 ออนซ์ (250 กรัม),candidate_surface_normalization
 wikibooks-en-447824,2,น้ำตาลทรายละเอียดพิเศษ 1 ปอนด์ (500 กรัม),น้ำตาลทรายละเอียดพิเศษ,1,ปอนด์,น้ำตาลทรายละเอียดพิเศษ 1 ปอนด์ (500 กรัม),candidate_surface_normalization
 chokf-0265,1,ใบชะพลู,ใบชะพลู,,,ใบชะพลู,candidate_surface_normalization
@@ -10013,6 +10228,15 @@ chokf-0630,13,ตะไคร้,ตะไคร้,,,ตะไคร้,candida
 chokf-0630,14,ใบมะกรูด,ใบมะกรูด,,,ใบมะกรูด,candidate_surface_normalization
 chokf-0630,15,น้ำปลาร้า,น้ำปลาร้า,,,น้ำปลาร้า,candidate_surface_normalization
 chokf-0630,16,เลือดวัวสด (สำหรับผสมซุป),เลือดวัวสด,,,เลือดวัวสด (สำหรับผสมซุป),candidate_surface_normalization
+general-mockup-002,1,ขนมปัง 2 แผ่น,ขนมปัง,2,แผ่น,ขนมปัง 2 แผ่น,candidate_surface_normalization
+general-mockup-002,2,เชดดาร์ชีส 2 แผ่น,เชดดาร์ชีส,2,แผ่น,เชดดาร์ชีส 2 แผ่น,candidate_surface_normalization
+general-mockup-002,3,เนย 1 ช้อนชา,เนย,1,ช้อนชา,เนย 1 ช้อนชา,candidate_surface_normalization
+general-mockup-001,1,ขนมปัง 4 แผ่น,ขนมปัง,4,แผ่น,ขนมปัง 4 แผ่น,candidate_surface_normalization
+general-mockup-001,2,ทูน่ากระป๋องสะเด็ดน้ำ 1 กระป๋อง,ทูน่ากระป๋องสะเด็ดน้ำ,1,กระป๋อง,ทูน่ากระป๋องสะเด็ดน้ำ 1 กระป๋อง,candidate_surface_normalization
+general-mockup-001,3,มายองเนส 2 ช้อนโต๊ะ,มายองเนส,2,ช้อนโต๊ะ,มายองเนส 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-001,4,หอมใหญ่สับ 1 ช้อนโต๊ะ,หอมใหญ่สับ,1,ช้อนโต๊ะ,หอมใหญ่สับ 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-001,5,ผักกาดหอม 2 ใบ,ผักกาดหอม,2,ใบ,ผักกาดหอม 2 ใบ,candidate_surface_normalization
+general-mockup-001,6,พริกไทยดำ,พริกไทยดำ,,,พริกไทยดำ,candidate_surface_normalization
 wikibooks-en-4002,1,แป้งสาลี 3 ช้อนโต๊ะ,แป้งสาลี,3,ช้อนโต๊ะ,แป้งสาลี 3 ช้อนโต๊ะ,candidate_surface_normalization
 wikibooks-en-4002,2,เนื้อวัว 2–3 ปอนด์ ส่วนสำหรับย่างหรือเนื้อส่วนอื่น,เนื้อวัว ส่วนสำหรับย่างหรือเนื้อส่วนอื่น,2–3,ปอนด์,เนื้อวัว 2–3 ปอนด์ ส่วนสำหรับย่างหรือเนื้อส่วนอื่น,candidate_surface_normalization
 wikibooks-en-4002,3,ซุปเนื้อก้อน 1 ก้อน,ซุปเนื้อก้อน,1,ก้อน,ซุปเนื้อก้อน 1 ก้อน,candidate_surface_normalization
@@ -10108,6 +10332,16 @@ chokf-0880,9,กะปิ,กะปิ,,,กะปิ,candidate_surface_normaliz
 chokf-0880,10,เกลือ,เกลือ,,,เกลือ,candidate_surface_normalization
 chokf-0880,11,น้ำปลา,น้ำปลา,,,น้ำปลา,candidate_surface_normalization
 chokf-0880,12,ผงนัว (เล็กน้อย),ผงนัว,,,ผงนัว (เล็กน้อย),candidate_surface_normalization
+general-mockup-006,1,มันฝรั่ง 2 หัว,มันฝรั่ง,2,หัว,มันฝรั่ง 2 หัว,candidate_surface_normalization
+general-mockup-006,2,เกลือ 1/4 ช้อนชา,เกลือ /4 ช้อนชา,1,,เกลือ 1/4 ช้อนชา,candidate_surface_normalization
+general-mockup-006,3,พริกไทยเล็กน้อย,พริกไทยเล็กน้อย,,,พริกไทยเล็กน้อย,candidate_surface_normalization
+general-mockup-006,4,น้ำมันพืช 1 ช้อนโต๊ะ,น้ำมันพืช,1,ช้อนโต๊ะ,น้ำมันพืช 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-043,1,หมูบด 250 กรัม,หมูบด,250,กรัม,หมูบด 250 กรัม,candidate_surface_normalization
+general-mockup-043,2,หอมหัวใหญ่สับ 2 ช้อนโต๊ะ,หอมหัวใหญ่สับ,2,ช้อนโต๊ะ,หอมหัวใหญ่สับ 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-043,3,เกล็ดขนมปัง 2 ช้อนโต๊ะ,เกล็ดขนมปัง,2,ช้อนโต๊ะ,เกล็ดขนมปัง 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-043,4,ไข่ไก่ 1/2 ฟอง,ไข่ไก่ /2 ฟอง,1,,ไข่ไก่ 1/2 ฟอง,candidate_surface_normalization
+general-mockup-043,5,เกลือและพริกไทย,เกลือและพริกไทย,,,เกลือและพริกไทย,candidate_surface_normalization
+general-mockup-043,6,ขนมปังเบอร์เกอร์,ขนมปังเบอร์เกอร์,,,ขนมปังเบอร์เกอร์,candidate_surface_normalization
 chokf-0922,1,เนื้อกุ้งสับหยาบ,เนื้อกุ้งสับหยาบ,,,เนื้อกุ้งสับหยาบ,candidate_surface_normalization
 chokf-0922,2,มันหมูแข็งสับละเอียด,มันหมูแข็งสับละเอียด,,,มันหมูแข็งสับละเอียด,candidate_surface_normalization
 chokf-0922,3,แผ่นฟองเต้าหู้ (สำหรับห่อ),แผ่นฟองเต้าหู้,,,แผ่นฟองเต้าหู้ (สำหรับห่อ),candidate_surface_normalization
@@ -10138,6 +10372,16 @@ chokf-0843,8,ซอสหอยนางรม,ซอสหอยนางรม
 chokf-0843,9,น้ำมันงา,น้ำมันงา,,,น้ำมันงา,candidate_surface_normalization
 chokf-0843,10,พริกไทยป่น,พริกไทยป่น,,,พริกไทยป่น,candidate_surface_normalization
 chokf-0843,11,แป้งมันละลายน้ำ,แป้งมันละลายน้ำ,,,แป้งมันละลายน้ำ,candidate_surface_normalization
+general-mockup-047,1,ผงโกโก้ 2 ช้อนโต๊ะ,ผงโกโก้,2,ช้อนโต๊ะ,ผงโกโก้ 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-047,2,น้ำร้อน 1/4 ถ้วย,น้ำร้อน /4 ถ้วย,1,,น้ำร้อน 1/4 ถ้วย,candidate_surface_normalization
+general-mockup-047,3,น้ำตาล 1 ช้อนโต๊ะ,น้ำตาล,1,ช้อนโต๊ะ,น้ำตาล 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-047,4,นม 3/4 ถ้วย,นม /4 ถ้วย,3,,นม 3/4 ถ้วย,candidate_surface_normalization
+general-mockup-047,5,น้ำแข็ง 1 ถ้วย,น้ำแข็ง,1,ถ้วย,น้ำแข็ง 1 ถ้วย,candidate_surface_normalization
+general-mockup-020,1,กะหล่ำปลีซอย 2 ถ้วย,กะหล่ำปลีซอย,2,ถ้วย,กะหล่ำปลีซอย 2 ถ้วย,candidate_surface_normalization
+general-mockup-020,2,แครอทขูด 1/2 ถ้วย,แครอทขูด /2 ถ้วย,1,,แครอทขูด 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-020,3,มายองเนส 3 ช้อนโต๊ะ,มายองเนส,3,ช้อนโต๊ะ,มายองเนส 3 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-020,4,น้ำส้มสายชู 1 ช้อนโต๊ะ,น้ำส้มสายชู,1,ช้อนโต๊ะ,น้ำส้มสายชู 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-020,5,น้ำตาล 1 ช้อนชา,น้ำตาล,1,ช้อนชา,น้ำตาล 1 ช้อนชา,candidate_surface_normalization
 chokf-0793,1,ปลายข้าวหอมมะลิต้มจนเละละเอียด,ปลายข้าวหอมมะลิต้มจนเละละเอียด,,,ปลายข้าวหอมมะลิต้มจนเละละเอียด,candidate_surface_normalization
 chokf-0793,2,หมูเด้งหรือหมูสับหมักพริกไทยปั้นก้อน,หมูเด้งหรือหมูสับหมักพริกไทยปั้นก้อน,,,หมูเด้งหรือหมูสับหมักพริกไทยปั้นก้อน,candidate_surface_normalization
 chokf-0793,3,ขิงซอย,ขิงซอย,,,ขิงซอย,candidate_surface_normalization
@@ -10167,6 +10411,11 @@ chokf-0533,10,พริกขี้หนูทุบ,พริกขี้ห�
 chokf-0533,11,น้ำมะนาว,น้ำมะนาว,,,น้ำมะนาว,candidate_surface_normalization
 chokf-0533,12,น้ำปลา,น้ำปลา,,,น้ำปลา,candidate_surface_normalization
 chokf-0533,13,เกลือเล็กน้อย,เกลือเล็กน้อย,,,เกลือเล็กน้อย,candidate_surface_normalization
+general-mockup-007,1,โยเกิร์ตรสธรรมชาติ 1 ถ้วย,โยเกิร์ตรสธรรมชาติ,1,ถ้วย,โยเกิร์ตรสธรรมชาติ 1 ถ้วย,candidate_surface_normalization
+general-mockup-007,2,กล้วยหั่น 1 ผล,กล้วยหั่น,1,ผล,กล้วยหั่น 1 ผล,candidate_surface_normalization
+general-mockup-007,3,ผลไม้ตามฤดูกาล 1/2 ถ้วย,ผลไม้ตามฤดูกาล /2 ถ้วย,1,,ผลไม้ตามฤดูกาล 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-007,4,กราโนลา 1/4 ถ้วย,กราโนลา /4 ถ้วย,1,,กราโนลา 1/4 ถ้วย,candidate_surface_normalization
+general-mockup-007,5,น้ำผึ้ง 1 ช้อนชา,น้ำผึ้ง,1,ช้อนชา,น้ำผึ้ง 1 ช้อนชา,candidate_surface_normalization
 chokf-0260,1,ใบเหลียง (เลือกเฉพาะใบอ่อน),ใบเหลียง,,,ใบเหลียง (เลือกเฉพาะใบอ่อน),candidate_surface_normalization
 chokf-0260,2,ไข่ไก่,ไข่,,,ไข่ไก่,candidate_surface_normalization
 chokf-0260,3,กระเทียมสับ,กระเทียมสับ,,,กระเทียมสับ,candidate_surface_normalization
@@ -10314,6 +10563,12 @@ chokf-0566,6,น้ำมะขามเปียก,น้ำมะขามเ
 chokf-0566,7,น้ำตาลปี๊บ,น้ำตาลปี๊บ,,,น้ำตาลปี๊บ,candidate_surface_normalization
 chokf-0566,8,น้ำปลา,น้ำปลา,,,น้ำปลา,candidate_surface_normalization
 chokf-0566,9,น้ำเปล่าเล็กน้อย,น้ำเปล่าเล็กน้อย,,,น้ำเปล่าเล็กน้อย,candidate_surface_normalization
+general-mockup-038,1,ปีกไก่ 500 กรัม,ปีกไก่,500,กรัม,ปีกไก่ 500 กรัม,candidate_surface_normalization
+general-mockup-038,2,แป้งข้าวโพด 1/2 ถ้วย,แป้งข้าวโพด /2 ถ้วย,1,,แป้งข้าวโพด 1/2 ถ้วย,candidate_surface_normalization
+general-mockup-038,3,ซีอิ๊วขาว 1 ช้อนโต๊ะ,ซีอิ๊วขาว,1,ช้อนโต๊ะ,ซีอิ๊วขาว 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-038,4,โคชูจัง 1 ช้อนโต๊ะ,โคชูจัง,1,ช้อนโต๊ะ,โคชูจัง 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-038,5,น้ำผึ้ง 1 ช้อนโต๊ะ,น้ำผึ้ง,1,ช้อนโต๊ะ,น้ำผึ้ง 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-038,6,กระเทียมสับ 1 กลีบ,กระเทียมสับ,1,กลีบ,กระเทียมสับ 1 กลีบ,candidate_surface_normalization
 chokf-0644,1,ปีกไก่หรือเนื้อไก่หั่นชิ้น,ปีกไก่หรือเนื้อไก่หั่นชิ้น,,,ปีกไก่หรือเนื้อไก่หั่นชิ้น,candidate_surface_normalization
 chokf-0644,2,ตะไคร้ (ตำให้แหลกฟูเป็นเส้นๆ),ตะไคร้,,,ตะไคร้ (ตำให้แหลกฟูเป็นเส้นๆ),candidate_surface_normalization
 chokf-0644,3,รากผักชี,รากผักชี,,,รากผักชี,candidate_surface_normalization
@@ -10420,6 +10675,12 @@ chokf-0600,8,เต้าเจี้ยว,เต้าเจี้ยว,,,เ
 chokf-0600,9,ซอสหอยนางรม,ซอสหอยนางรม,,,ซอสหอยนางรม,candidate_surface_normalization
 chokf-0600,10,ซีอิ๊วขาว,ซีอิ๊วขาว,,,ซีอิ๊วขาว,candidate_surface_normalization
 chokf-0600,11,น้ำตาลทราย,น้ำตาลทราย,,,น้ำตาลทราย,candidate_surface_normalization
+general-mockup-040,1,อกไก่หั่นชิ้น 250 กรัม,อกไก่หั่นชิ้น,250,กรัม,อกไก่หั่นชิ้น 250 กรัม,candidate_surface_normalization
+general-mockup-040,2,น้ำเลมอน 2 ช้อนโต๊ะ,น้ำเลมอน,2,ช้อนโต๊ะ,น้ำเลมอน 2 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-040,3,น้ำผึ้ง 1 ช้อนชา,น้ำผึ้ง,1,ช้อนชา,น้ำผึ้ง 1 ช้อนชา,candidate_surface_normalization
+general-mockup-040,4,ซีอิ๊วขาว 1 ช้อนโต๊ะ,ซีอิ๊วขาว,1,ช้อนโต๊ะ,ซีอิ๊วขาว 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-040,5,กระเทียมสับ 1 กลีบ,กระเทียมสับ,1,กลีบ,กระเทียมสับ 1 กลีบ,candidate_surface_normalization
+general-mockup-040,6,น้ำมัน 1 ช้อนโต๊ะ,น้ำมัน,1,ช้อนโต๊ะ,น้ำมัน 1 ช้อนโต๊ะ,candidate_surface_normalization
 chokf-0849,1,เนื้อไก่หั่นชิ้น,เนื้อไก่หั่นชิ้น,,,เนื้อไก่หั่นชิ้น,candidate_surface_normalization
 chokf-0849,2,ตะไคร้ซอยจำนวนมาก,ตะไคร้ซอยจำนวนมาก,,,ตะไคร้ซอยจำนวนมาก,candidate_surface_normalization
 chokf-0849,3,กระเทียมสับ,กระเทียมสับ,,,กระเทียมสับ,candidate_surface_normalization
@@ -10647,6 +10908,11 @@ chokf-0071,6,ซอสหอยนางรม,ซอสหอยนางรม
 chokf-0071,7,ซีอิ๊วขาว,ซีอิ๊วขาว,,,ซีอิ๊วขาว,candidate_surface_normalization
 chokf-0071,8,น้ำมันงา,น้ำมันงา,,,น้ำมันงา,candidate_surface_normalization
 chokf-0071,9,น้ำตาลทราย,น้ำตาลทราย,,,น้ำตาลทราย,candidate_surface_normalization
+general-mockup-037,1,สะโพกไก่ 2 ชิ้น,สะโพกไก่,2,ชิ้น,สะโพกไก่ 2 ชิ้น,candidate_surface_normalization
+general-mockup-037,2,น้ำผึ้ง 1 ช้อนโต๊ะ,น้ำผึ้ง,1,ช้อนโต๊ะ,น้ำผึ้ง 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-037,3,กระเทียมสับ 2 กลีบ,กระเทียมสับ,2,กลีบ,กระเทียมสับ 2 กลีบ,candidate_surface_normalization
+general-mockup-037,4,ซีอิ๊วขาว 1 ช้อนโต๊ะ,ซีอิ๊วขาว,1,ช้อนโต๊ะ,ซีอิ๊วขาว 1 ช้อนโต๊ะ,candidate_surface_normalization
+general-mockup-037,5,น้ำมัน 1 ช้อนชา,น้ำมัน,1,ช้อนชา,น้ำมัน 1 ช้อนชา,candidate_surface_normalization
 chokf-0206,1,เนื้อไก่,เนื้อไก่,,,เนื้อไก่,candidate_surface_normalization
 chokf-0206,2,ตะไคร้,ตะไคร้,,,ตะไคร้,candidate_surface_normalization
 chokf-0206,3,กระเทียม,กระเทียม,,,กระเทียม,candidate_surface_normalization

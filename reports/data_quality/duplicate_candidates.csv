@@ -74,3 +74,4 @@ near_name,chokf-0355,หมูสามชั้นคั่วพริกเ�
 near_name,chokf-0137,แกงส้มเปลือกแตงโม,pythainlp-0108,แกงเปลือกแตงโม,0.903,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_preparation
 near_name,wikibooks-th-23895,แกงเขียวหวาน,chokf-0001,แกงเขียวหวานไก่,0.889,,,needs_manual_review,similar names only; ingredients/methods retained separately pending semantic review
 near_name,chokf-0022,ไก่ผัดเม็ดมะม่วงหิมพานต์,chokf-0950,ไก่ผัดเม็ดมะม่วงหิมพานต์เจ,0.960,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_vegetarian
+near_name,general-mockup-008,ซุปไข่,wikibooks-en-419915,ซุปไก่,0.833,,,keep_distinct_curated_prior_review,prior distinction: keep_distinct_egg_vs_chicken_soup
