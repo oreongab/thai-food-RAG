@@ -30,8 +30,16 @@
 - สถานะทุกคู่เป็น `assistant_structural_check_only; not human reviewed`; numeric audit หลังตัด markup ไม่พบตัวเลขสูตรที่หายไปในคำแปล ส่วนจำนวนบรรทัดส่วนผสมที่ต่างกันยังเป็น candidate ให้ตรวจ เพราะบางสูตรบอกส่วนผสมเพิ่มในวิธีทำหรือแบ่ง/รวมรายการ
 - หน้าเนื้อหาไม่ครบ หน้าที่ไม่ใช่สูตร และกรณีที่มีสิทธิ์/ความปลอดภัย/ชนิดสัตว์ต้องพิจารณาแยก ถูกตัดออกพร้อมเหตุผลในรายงาน
 
+## สูตรอาหารทั่วไปแบบ mockup 50 รายการ
+
+- ผู้ใช้อนุญาตให้เพิ่มสูตร mockup เพื่อให้หมวดอาหารทั่วไปมีเมนูง่ายในชีวิตประจำวันมากขึ้น ข้อมูลต้นทางอยู่ใน `backend/data/resources/general_recipes_mockup.jsonl` และ pipeline ส่งออกไป `dataset/สูตรอาหารทั่วไป.csv`
+- ครอบคลุมเมนูอาหารเช้า ซุป สลัด เครื่องเคียง อาหารจานหลัก และเครื่องดื่ม/ของหวาน ตัวอย่างแนวคิดและเมนูเทียบเคียงมาจาก [Wikibooks: Very Easy recipes](https://en.wikibooks.org/wiki/Category:Very_Easy_recipes), [Wikibooks: Breakfast](https://en.wikibooks.org/wiki/Cookbook:Breakfast), [Wikibooks: Recipes for soup](https://en.wikibooks.org/wiki/Category:Recipes_for_soup), [Wikibooks: Easy Dinners](https://en.wikibooks.org/wiki/Cookbook:Easy_Dinners), [Wikibooks: Bread](https://en.wikibooks.org/wiki/Cookbook:Bread), [Korea Tourism Organization: Yangnyeom Chicken](https://english.visitkorea.or.kr/enu/FOD/FO_EN_EC_Recipes.jsp?cid=1928339), [Embassy of Japan: Tonkatsu](https://www.us.emb-japan.go.jp/english/html/downloads/recipe-tonkatsu.pdf) และ [BBC Good Food: Creamy Mushroom Pasta](https://www.bbcgoodfood.com/recipes/creamy-mushroom-pasta); รายการอ้างอิงรายสูตรอยู่ใน JSONL และ manifest
+- หน้าเว็บใช้เป็นแหล่งอ้างอิงแนวคิดเมนูเท่านั้น ไม่ได้นำข้อความสูตรมาใส่ตรง ๆ; วัตถุดิบและวิธีทำภาษาไทยเป็นข้อความ mockup ที่ร่างขึ้นใหม่ อย่างไรก็ตาม ปริมาณและขั้นตอนยังไม่ได้รับการตรวจโดยมนุษย์หรือทดลองทำ จึงห้ามแสดงเป็นสูตรที่ยืนยันแล้ว และต้องคงคำว่า `MOCKUP`/สถานะร่างไว้
+- ตรวจชื่อซ้ำแบบตรงตัวกับหมวดไทยและนานาชาติก่อนส่งออกแล้วไม่พบ รายการอย่างโจ๊ก ข้าวต้ม ราดหน้า ผัดซีอิ๊ว ส้มตำ และสูตรมาม่าที่ผู้ใช้ยกตัวอย่างมีอยู่ในหมวดไทยเดิมจึงไม่ถูกเพิ่มซ้ำ คู่ชื่อใกล้ที่ทบทวนแล้ว เช่น `ซุปไข่` กับ `ซุปไก่` คงแยกไว้เพราะเป็นคนละวัตถุดิบหลักและวิธีทำ
+- รายละเอียด seed hash, URL, จำนวนแถว และสถานะของข้อมูลอยู่ใน `docs/source_manifest.json`; mockup เหล่านี้เป็นข้อมูลสำหรับต้นแบบ ไม่ใช่คลังสูตรที่ผ่านการยืนยันความถูกต้องหรือการตรวจสิทธิ์ของแหล่งสูตรภายนอก
+
 ## Attribution และการเปลี่ยนแปลง
 
-ทุกแถวที่เผยแพร่มี source URL และต้นทางที่ตรวจย้อนกลับได้; `แหล่งอ้างอิงสูตร.csv` ระบุ revision/hash/การเปลี่ยนแปลง ส่วนการแปลจาก Wikibooks ต้องคง attribution และเงื่อนไข share-alike ตามนโยบายของแหล่งต้นทาง โปรดตรวจเงื่อนไขล่าสุดก่อนนำไปใช้ในบริการหรือเผยแพร่ซ้ำ
+ทุกแถวที่เผยแพร่มี source URL หรือป้าย mockup พร้อม URL อ้างอิงแนวคิดและรหัสต้นทางที่ตรวจย้อนกลับได้; `แหล่งอ้างอิงสูตร.csv` ระบุ revision/hash/การเปลี่ยนแปลง ส่วนการแปลจาก Wikibooks ต้องคง attribution และเงื่อนไข share-alike ตามนโยบายของแหล่งต้นทาง โปรดตรวจเงื่อนไขล่าสุดก่อนนำไปใช้ในบริการหรือเผยแพร่ซ้ำ
 
 ค่า license จาก dataset card ถูกบันทึกตามที่ประกาศ ไม่ใช่ความเห็นทางกฎหมายและไม่รับรองสิทธิ์ที่มาของทุกสูตรโดยอัตโนมัติ ข้อมูลดิบไม่ถูกรวมใน Git; CSV คลีนและคำแปลที่อ้างอิงกลับไปต้นทางถูกติดตามใน Git ตามขอบเขตการใช้ของโครงการ

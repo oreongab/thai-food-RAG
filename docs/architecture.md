@@ -6,7 +6,8 @@
 flowchart TD
     A[แหล่งข้อมูลและ raw] --> B[Ingest / normalize / translate]
     B --> C[Deduplication + quality review]
-    C --> D[CSV corpus + metadata]
+    C --> D[CSV สูตรหลัก 3 หมวด]
+    C -. ตรวจ provenance/คุณภาพเท่านั้น .-> M[metadata CSV]
     D --> E[Recipe documents / chunks]
     E --> F[Lexical index]
     E --> G[Dense index]
@@ -39,7 +40,7 @@ flowchart TD
 
 ## Recipe corpus และ metadata
 
-CSV หลักแบ่งเป็นอาหารทั่วไป อาหารไทย และอาหารนานาชาติ ใช้ 6 คอลัมน์เดียวกัน; หนึ่งสูตรอยู่ในหมวดหลักหนึ่งแห่ง `รหัสสูตร` ใช้เชื่อม metadata และผลค้นกลับไปยังสูตรเต็ม Metadata แยกวัตถุดิบรายสูตร คุณลักษณะ แหล่งอ้างอิง พจนานุกรมวัตถุดิบ และกฎข้อจำกัด
+CSV หลักแบ่งเป็นอาหารทั่วไป อาหารไทย และอาหารนานาชาติ ใช้ 6 คอลัมน์เดียวกัน; หนึ่งสูตรอยู่ในหมวดหลักหนึ่งแห่ง `รหัสสูตร` ใช้เชื่อม metadata และผลค้นกลับไปยังสูตรเต็ม Metadata แยกวัตถุดิบรายสูตร คุณลักษณะ แหล่งอ้างอิง พจนานุกรมวัตถุดิบ และกฎข้อจำกัด โดย metadata tables มีไว้ตรวจ provenance/คุณภาพและไม่จำเป็นต้องโหลดเข้า RAG baseline ซึ่งใช้ CSV สูตรหลักและ source URL/ID ที่มีในแต่ละแถว
 
 ## Retrieval และ NLP
 
@@ -48,7 +49,7 @@ CSV หลักแบ่งเป็นอาหารทั่วไป อา
 - lexical retrieval: Thai tokenization (PyThaiNLP `newmm`) และ BM25
 - dense retrieval: benchmark embedding ที่รองรับภาษาไทย เช่น multilingual E5-small และ BGE-M3
 - hybrid retrieval: รวมอันดับ lexically/dense แล้วรวมด้วย recipe ID
-- structured filtering: จับวัตถุดิบ/ของที่ขาด/ข้อห้ามจาก metadata จริง ไม่ใช้ embedding ยืนยันว่ามี ingredient
+- structured filtering: เทียบวัตถุดิบของผู้ใช้กับข้อความในคอลัมน์ `วัตถุดิบ` ของ CSV สูตรหลัก; ดัชนี semantic ไม่ใช่หลักฐานว่าสูตรมี ingredient และ baseline ไม่อ่าน metadata CSV
 - evaluation: Recall@k, MRR/nDCG, ingredient F1, citation correctness และ unsupported claims
 
 เริ่มจาก flat similarity/NumPy ได้หากขนาด corpus รองรับ การเลือก embedding, vector store และ framework ต้องอิงผล benchmark ภาษาไทย
