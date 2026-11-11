@@ -94,7 +94,8 @@
       "source_files": [
         "data/train-00000-of-00001-e8b362f32bb3715c.parquet"
       ],
-      "url": "https://huggingface.co/datasets/pythainlp/thai_food_v1.0"
+      "url": "https://huggingface.co/datasets/pythainlp/thai_food_v1.0",
+      "acquisition_method": "Downloaded the pinned Parquet dataset file from Hugging Face; the project did not scrape the original book or social-network sources."
     },
     {
       "dataset": "ChokF Thai Food",
@@ -114,7 +115,8 @@
       "source_files": [
         "thai_food_dataset.csv"
       ],
-      "url": "https://huggingface.co/datasets/ChokF/thai_food"
+      "url": "https://huggingface.co/datasets/ChokF/thai_food",
+      "acquisition_method": "Downloaded the pinned CSV dataset file from Hugging Face; the project did not scrape recipe pages individually."
     },
     {
       "category_member_count": 30,
@@ -347,7 +349,8 @@
         "path": "backend/data/resources/wikibooks_th_selection.json",
         "sha256": "a8a7462879199456555a92799ad95752f4784c171306194c6e1c82aec02752f7"
       },
-      "url": "https://th.wikibooks.org/wiki/หมวดหมู่:สูตรอาหาร"
+      "url": "https://th.wikibooks.org/wiki/หมวดหมู่:สูตรอาหาร",
+      "acquisition_method": "Collected selected category members and page revisions/text directly through the Wikibooks MediaWiki Action API using backend/data/fetch_sources.ipynb."
     },
     {
       "candidate_sample_count": 240,
@@ -1286,12 +1289,13 @@
           "status": "excluded_candidate_pending_review",
           "reason": "Outside the 1,304-record canonical input; retained outside the corpus pending human review of species/conservation considerations."
         }
-      ]
+      ],
+      "acquisition_method": "Collected selected category members and page revisions/text directly through the Wikibooks MediaWiki Action API using backend/data/fetch_sources.ipynb."
     },
     {
       "dataset": "Project-authored general recipe mockups",
       "declared_license": "Project-authored mockup text; reference pages are cited for menu concepts only; no source wording copied",
-      "license_review": "Draft recipes are visibly labeled mockup, not human-reviewed or cooked-tested; references are not treated as imported recipe text",
+      "license_review": "Project-authored mockup recipes are not human-reviewed or cooking-tested; there is no status warning in the RAG Markdown by owner direction. Reference pages are menu-concept research, not imported recipe text.",
       "reference_pages": [
         {
           "title": "BBC Good Food: Creamy Mushroom Pasta",
@@ -1351,7 +1355,8 @@
       "rows_read": 50,
       "source_files": [],
       "canonical_markdown_location": "dataset/สูตรอาหารทั่วไป/*.md",
-      "note": "The original JSONL staging copy was removed; Markdown is the canonical copy and all 50 chapters retain the draft marker."
+      "note": "The original JSONL staging copy was removed; Markdown is canonical. All 50 chapters remain without an in-corpus draft-status warning by owner direction.",
+      "acquisition_method": "Authored within the project; not scraped or imported from reference pages."
     }
   ],
   "translation_quality": {
@@ -1411,7 +1416,7 @@
     "unlicensed_external_pages_integrated": 0,
     "limitations": [
       "Short methods are retained at source detail; no unsupported prose is added.",
-      "50 project mockups remain marked as drafts and have not been cooking-tested.",
+      "50 project-authored mockups have no in-corpus status warning and have not been individually reviewed or cooking-tested.",
       "Wikibooks English-derived translations have not all received human review.",
       "One translated Wikibooks candidate remains outside the 1,304-record canonical input pending species/conservation review."
     ]

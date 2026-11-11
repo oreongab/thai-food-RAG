@@ -5,6 +5,7 @@
 ## PyThaiNLP Thai Food Recipe v1.0
 
 - Dataset: [PyThaiNLP Thai Food Recipe v1.0](https://huggingface.co/datasets/pythainlp/thai_food_v1.0)
+- ดาวน์โหลดไฟล์ Parquet จาก revision ที่ pin ไว้บน Hugging Face; โครงการไม่ scrape หนังสือหรือ social network ต้นทางโดยตรง
 - revision ที่ใช้และ checksum อยู่ใน manifest
 - dataset card ระบุ CC0-1.0 แต่บอกว่าเนื้อหาสูตรมาจากหนังสือเก่าและ social network ด้วย จึงไม่ถือว่าป้าย CC0 ยืนยัน provenance หรือสิทธิ์ของต้นฉบับทุกสูตรโดยอัตโนมัติ
 - ข้อความอ้างข้ามสูตรในต้นฉบับถูกย้าย/เรียบเรียงเฉพาะส่วนที่มีหลักฐานจากระเบียนที่เกี่ยวข้อง; จุดที่ปริมาณอ่านไม่ชัดถูกระบุไว้ในรายงานคุณภาพ
@@ -12,6 +13,7 @@
 ## ChokF Thai Food
 
 - Dataset: [ChokF Thai Food](https://huggingface.co/datasets/ChokF/thai_food)
+- ดาวน์โหลดไฟล์ CSV จาก revision ที่ pin ไว้บน Hugging Face; เป็นการนำเข้า dataset ไม่ใช่การ scrape หน้าเว็บสูตรทีละหน้า
 - revision ที่ใช้, จำนวนแถว, และ checksum อยู่ใน manifest
 - dataset card ประกาศ CC BY 4.0 แต่ provenance รายสูตรยังไม่ครบถ้วน จึงบันทึกข้อควรตรวจไว้ในทะเบียนและไม่อ้างว่าได้ยืนยันสิทธิ์รายสูตรแล้ว
 
@@ -19,7 +21,8 @@
 
 - [Wikibooks ภาษาไทย: หมวดสูตรอาหาร](https://th.wikibooks.org/wiki/หมวดหมู่:สูตรอาหาร)
 - [Wikibooks Cookbook](https://en.wikibooks.org/wiki/Cookbook)
-- manifest บันทึกหน้าที่เลือก page/revision ID และ checksum ของเนื้อหา ไฟล์ raw Wikibooks ไม่อยู่ใน checkout ปัจจุบัน แต่สามารถดึง revision เดิมซ้ำได้จาก `backend/data/fetch_sources.ipynb`
+- โครงการดึงรายชื่อหน้าและเนื้อหาจาก Wikibooks โดยตรงผ่าน MediaWiki Action API ใน `backend/data/fetch_sources.ipynb` จึงเป็นการเก็บข้อมูลหน้าเว็บผ่าน API ไม่ใช่การ scrape ผลค้นหาจาก Google
+- ไฟล์ raw ที่ดึงไว้เก็บใน `data/raw/wikibooks/{th,en}/` เฉพาะในเครื่องและถูก gitignore; manifest บันทึกหน้า/revision ที่เลือกและ checksum เพื่อดึงซ้ำได้
 - นโยบายลิขสิทธิ์ของ [Wikibooks](https://en.wikibooks.org/wiki/Wikibooks:Copyrights) ระบุเงื่อนไข attribution และ share-alike สำหรับเนื้อหาที่ใช้สัญญาอนุญาต CC BY-SA/GFDL การดัดแปลงที่เผยแพร่ต่อควรรักษาข้อมูล attribution และแจ้งว่ามีการเปลี่ยนแปลงไว้ในเอกสารประกอบ
 - คำแปลจากหน้าอังกฤษที่มีอยู่ในคลังยังไม่ผ่านการตรวจโดยผู้แปล/ผู้เชี่ยวชาญทุกสูตร การเรียบเรียงใหม่ใน Markdown ไม่ถือเป็นการตรวจความถูกต้องเชิงอาหารหรือการทดลองทำ ผู้สมัคร “ซุปหูฉลาม” อยู่นอกคลังและบันทึกเป็น `excluded_candidate_pending_review` ใน migration map เพื่อให้ตรวจชนิดสัตว์/ผลกระทบต่อประชากรฉลามก่อนตัดสินใจ; หน้า [ต้นทาง](https://en.wikibooks.org/wiki/Cookbook:Shark_Fin_Soup) ระบุข้อถกเถียงเรื่องผลต่อประชากรฉลาม
 
