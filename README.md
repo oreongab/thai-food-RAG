@@ -19,7 +19,7 @@
 
 ```text
 dataset/
-├── MenuFusion_FreeBook.pdf        # local source candidate; not part of Markdown RAG corpus
+├── MenuFusion_FreeBook.pdf        # tracked source PDF; not part of Markdown RAG corpus
 ├── สูตรอาหารทั่วไป/
 │   ├── อาหารคาว.md
 │   ├── ของหวาน.md
@@ -51,7 +51,7 @@ dataset/
 
 คำสั่งถอดเฉพาะเลขหน้าพิมพ์ 9–81 (PDF หน้า 10–82) คือ `pdftotext -f 10 -l 82 -layout dataset/MenuFusion_FreeBook.pdf tmp/pdfs/MenuFusion_FreeBook_p09-81.txt`; หากใช้ PyMuPDF ให้เลือก `doc[9:82]` เพราะดัชนีเริ่มที่ 0 และปลายช่วงไม่รวม
 
-หน้า [FreeBook ของสถาบันโภชนาการ มหาวิทยาลัยมหิดล](https://inmu.mahidol.ac.th/th/freebook/) มีรายการดาวน์โหลด แต่ยังไม่พบเงื่อนไขอนุญาตให้นำเนื้อหาไปเผยแพร่ซ้ำในตัว PDF/รายการดังกล่าว ไฟล์ต้นฉบับจึงคงไว้ในเครื่องและไม่รวมใน Git จนกว่าจะตรวจสิทธิ์ได้
+หน้า [FreeBook ของสถาบันโภชนาการ มหาวิทยาลัยมหิดล](https://inmu.mahidol.ac.th/th/freebook/) มีรายการดาวน์โหลด แต่ยังไม่พบเงื่อนไขอนุญาตให้นำเนื้อหาไปเผยแพร่ซ้ำในตัว PDF/รายการดังกล่าว ไฟล์ PDF ถูก commit/push ตามคำขอของเจ้าของโครงการ แต่สถานะนี้ไม่ได้ยืนยันสิทธิ์นำเนื้อหาสูตรไปใช้ซ้ำ และ 30 เมนูยังไม่ถูกรวมใน Markdown/RAG
 
 ## รูปแบบบทสูตร
 

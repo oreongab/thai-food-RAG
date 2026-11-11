@@ -129,14 +129,14 @@
       "source_page_url": "https://inmu.mahidol.ac.th/th/freebook/",
       "source_pdf_url": "https://inmu.mahidol.ac.th/uploads_file/freebook/MenuFusion_FreeBook.pdf",
       "declared_license": "No explicit open reuse license identified in the inspected PDF or listing page; review pending.",
-      "license_review": "The official page lists a downloadable FreeBook, but redistribution/reuse terms were not identified. Keep local and do not commit or incorporate recipe text until rights are confirmed.",
-      "acquisition_method": "User-provided local PDF; digital text layer inspected with pdftotext, PyMuPDF, rendered page review, and a one-page Tesseract OCR trial.",
+      "license_review": "No explicit open reuse license was identified in the inspected PDF or official listing page. The source PDF was committed/pushed at the owner's explicit request; extracted recipe content remains outside the Markdown RAG corpus pending rights review, text validation, and deduplication.",
+      "acquisition_method": "User-provided PDF tracked in Git at the owner's explicit request; digital text layer inspected with pdftotext, PyMuPDF, rendered page review, and a one-page Tesseract OCR trial.",
       "source_file": {
         "path": "dataset/MenuFusion_FreeBook.pdf",
         "bytes": 7629753,
         "sha256": "0eac55597f252f3d3df261c5bae25f7bdd9d04eabb7859e5908cdefaac1e5d56",
         "currently_present_in_workspace": true,
-        "currently_tracked": false
+        "currently_tracked": true
       },
       "pdf_pages": 94,
       "table_of_contents_menu_count": 30,
