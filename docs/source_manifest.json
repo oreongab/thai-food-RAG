@@ -71,7 +71,9 @@
     "final_international_recipe_count": 102,
     "total_source_records_merged_across_history": 55,
     "wikibooks_en_mapped_recipe_pages": 99,
-    "wikibooks_en_excluded_candidate_pages": 1
+    "wikibooks_en_excluded_candidate_pages": 1,
+    "menufusion_pdf_pages": 94,
+    "menufusion_pdf_menus_pending_ingestion": 30
   },
   "manifest_version": 1,
   "policy": "Tracked Markdown chapters under dataset/ are the only canonical recipe corpus. Raw sources stay local under data/raw; source attribution, revisions, checksums, duplicate decisions and migration history stay outside dataset/ and are never loaded by the RAG reader. The preparation notebook validates and deterministically sorts whole existing chapters without rewriting prose. Project-authored mockup recipes have no in-corpus status warning by owner direction; their unreviewed and untested state is documented in the quality report outside RAG. Separate CSV/JSONL recipe corpora and dataset/metadata are not retained.",
@@ -117,6 +119,43 @@
       ],
       "url": "https://huggingface.co/datasets/ChokF/thai_food",
       "acquisition_method": "Downloaded the pinned CSV dataset file from Hugging Face; the project did not scrape recipe pages individually."
+    },
+    {
+      "dataset": "MenuFusion FreeBook — รังสรรค์เมนูฟิวชั่นด้วยผัก ผลไม้ 100 กรัม",
+      "author": "ผศ. ดร. ชนิพรรณ บุตรยี่",
+      "publisher": "สถาบันโภชนาการ มหาวิทยาลัยมหิดล",
+      "publication_year_be": 2561,
+      "isbn": "978-616-443-087-7",
+      "source_page_url": "https://inmu.mahidol.ac.th/th/freebook/",
+      "source_pdf_url": "https://inmu.mahidol.ac.th/uploads_file/freebook/MenuFusion_FreeBook.pdf",
+      "declared_license": "No explicit open reuse license identified in the inspected PDF or listing page; review pending.",
+      "license_review": "The official page lists a downloadable FreeBook, but redistribution/reuse terms were not identified. Keep local and do not commit or incorporate recipe text until rights are confirmed.",
+      "acquisition_method": "User-provided local PDF; digital text layer inspected with pdftotext, PyMuPDF, rendered page review, and a one-page Tesseract OCR trial.",
+      "source_file": {
+        "path": "dataset/MenuFusion_FreeBook.pdf",
+        "bytes": 7629753,
+        "sha256": "0eac55597f252f3d3df261c5bae25f7bdd9d04eabb7859e5908cdefaac1e5d56",
+        "currently_present_in_workspace": true,
+        "currently_tracked": false
+      },
+      "pdf_pages": 94,
+      "table_of_contents_menu_count": 30,
+      "table_of_contents_categories": {
+        "อาหารว่าง": 10,
+        "อาหารจานหลัก": 10,
+        "เครื่องดื่ม": 10
+      },
+      "text_extraction": {
+        "text_layer_detected": true,
+        "ocr_required_for_initial_extraction": false,
+        "pdftotext_layout_replacement_characters": 682,
+        "pymupdf_replacement_characters": 5,
+        "pymupdf_micro_sign_anomalies": 672,
+        "tesseract_trial": "One rendered recipe page was tested with tha+eng; recognition introduced title/word errors, so OCR is fallback only.",
+        "workflow": "Extract selectable text first, compare with rendered pages, correct glyph mapping and recipe boundaries; OCR only pages with no usable text and verify its result visually."
+      },
+      "ingestion_status": "pending_rights_review_text_validation_and_deduplication",
+      "canonical_recipe_count_includes_this_source": false
     },
     {
       "category_member_count": 30,
@@ -1418,7 +1457,9 @@
       "Short methods are retained at source detail; no unsupported prose is added.",
       "50 project-authored mockups have no in-corpus status warning and have not been individually reviewed or cooking-tested.",
       "Wikibooks English-derived translations have not all received human review.",
-      "One translated Wikibooks candidate remains outside the 1,304-record canonical input pending species/conservation review."
-    ]
+      "One translated Wikibooks candidate remains outside the 1,304-record canonical input pending species/conservation review.",
+      "MenuFusion FreeBook has 30 candidate menus pending rights review, text normalization, recipe-level verification, and deduplication; they are not included in the 1,299 Markdown corpus."
+    ],
+    "candidate_pdf_menus_not_in_master": 30
   }
 }

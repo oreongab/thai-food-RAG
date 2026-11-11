@@ -11,3 +11,6 @@ backend/retrieval/documents.jsonl
 backend/retrieval/vectors.npy
 backend/retrieval/lexical.json
 backend/retrieval/index_manifest.json
+
+# Local source PDF pending reuse-license review
+/dataset/MenuFusion_FreeBook.pdf
