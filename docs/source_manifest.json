@@ -152,10 +152,26 @@
         "pymupdf_replacement_characters": 5,
         "pymupdf_micro_sign_anomalies": 672,
         "tesseract_trial": "One rendered recipe page was tested with tha+eng; recognition introduced title/word errors, so OCR is fallback only.",
-        "workflow": "Extract selectable text first, compare with rendered pages, correct glyph mapping and recipe boundaries; OCR only pages with no usable text and verify its result visually."
+        "workflow": "Restrict extraction to printed pages 9-81 (1-based PDF pages 10-82 inclusive; PyMuPDF slice doc[9:82]); extract selectable text first, compare with rendered pages, correct glyph mapping and recipe boundaries; OCR only if a rendered page visibly contains recipe text but has no usable text layer.",
+        "selected_pdf_page_count": 73,
+        "selected_pages_with_selectable_text": 55,
+        "selected_pages_without_selectable_text": 18,
+        "no_text_page_visual_review": "All 18 pages without selectable text in PDF pages 10-82 were visually checked and contain food photographs or dividers, not recipe text; OCR is not needed for those pages."
       },
       "ingestion_status": "pending_rights_review_text_validation_and_deduplication",
-      "canonical_recipe_count_includes_this_source": false
+      "canonical_recipe_count_includes_this_source": false,
+      "requested_printed_pages_inclusive": [
+        9,
+        81
+      ],
+      "requested_pdf_pages_1_based_inclusive": [
+        10,
+        82
+      ],
+      "requested_pdf_page_slice_pymupdf_zero_based": [
+        9,
+        82
+      ]
     },
     {
       "category_member_count": 30,
