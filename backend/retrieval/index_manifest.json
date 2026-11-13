@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "stage": "not_built",
+  "build_id": null,
+  "corpus": null,
+  "embedding": {
+    "model_id": "intfloat/multilingual-e5-small",
+    "revision": null,
+    "dimension": null
+  },
+  "chunking": null,
+  "artifacts": {},
+  "index": null,
+  "packages": {}
+}

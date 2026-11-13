@@ -66,6 +66,7 @@
 │   │   ├── 02_build_indexes.ipynb
 │   │   ├── 03_search_recipes.ipynb
 │   │   ├── 04_evaluate_retrieval.ipynb
+│   │   ├── index_manifest.json
 │   │   └── qdrant_storage/.gitkeep
 │   ├── llm/grounded_answers.ipynb
 │   └── src/food_rag/api/
@@ -90,8 +91,10 @@
 
 ### Phase 2 — เตรียมเอกสารและการค้นคืน
 
-- อ่านเฉพาะ `dataset/{หมวด}/*.md`; ไม่โหลด `reports/`, `docs/`, source manifest หรือไฟล์ raw เข้า index
-- แบ่งเอกสารที่หัวข้อ `##`; หนึ่งบทเป็น document หนึ่งรายการ
+มีโค้ด baseline ใน notebook 01–04 แล้ว โดยแยก section สำหรับ configuration, tokenizer/model loading, embeddings, index, retrieval และ eval ตามหน้าที่ งานเขียนรอบนี้ตรวจแบบ static เท่านั้น ยังไม่รันหรือสร้างดัชนีจริง ขั้นต่อไปให้ผู้ใช้ติดตั้ง environment แล้วรันตาม `backend/retrieval/README.md`
+
+- อ่านเฉพาะสามโฟลเดอร์หลักและ `dataset/MenuFusion.md`; ไม่โหลด `reports/`, `docs/`, source manifest หรือไฟล์ raw เข้า index
+- แบ่งที่ `##` สำหรับคลังหลักและ `###` ใต้หมวด `##` สำหรับ MenuFusion; หนึ่งเมนูเป็น document หนึ่งรายการ
 - เก็บหมวดจากชื่อโฟลเดอร์และประเภทจากชื่อไฟล์เป็น metadata ที่สร้างในหน่วยความจำ
 - ใช้ชื่อเมนูเป็นหัวข้อ และเก็บเนื้อหาบทเต็ม; ถ้ายาวให้แบ่งภายในบทด้วยหัวข้อการเตรียมหรือวิธีปรุง ห้าม chunk คาบข้ามบท
 - สร้างตำแหน่งอ้างอิงจาก `path + recipe heading`; ไม่มี ID ฝังในสูตร
@@ -108,7 +111,11 @@
 - แยกการจับคู่ส่วนผสมแบบตรงออกจาก semantic search เพื่อไม่ให้ความคล้ายของคำถูกตีความว่าเป็นวัตถุดิบเดียวกัน
 - ประเมินด้วย nDCG@5, Pooled Recall@20 และ MRR@10 พร้อมบันทึกตัวอย่างข้อผิดพลาดเรื่องวัตถุดิบและตำแหน่งสูตร
 
+ค่าเริ่มต้นที่เขียนไว้คือ `multilingual-e5-small`, 384 input tokens ต่อ chunk, overlap 64 เฉพาะ long windows, BM25/newmm, cosine และ RRF ที่ระดับสูตร ส่วน `fetch_k=20`/`top_k=5` ต้องวัดก่อนปรับ ค่า embedding revision resolve เป็น SHA ตอนรัน 01 การกรองวัตถุดิบ/เวลา/การแพ้อาหารแบบมีโครงสร้างยังเป็นงานต่อจาก baseline; ปัจจุบันตัวกรองตรงมีเพียงหมวดและประเภทที่ทราบ
+
 ### Phase 3 — วิเคราะห์คำถามและ LLM
+
+มีโค้ด provider interface และ Typhoon Chat Completions adapter ใน `backend/llm/grounded_answers.ipynb` แล้ว รับ context ที่ 03 ค้นได้ ตรวจเวอร์ชันและส่งสูตรเต็มภายใต้งบตัวอักษร เรียก API เฉพาะ section ที่ระบุเมื่อผู้ใช้รันเอง ยังไม่เรียกบริการหรือยืนยันคุณภาพคำตอบในงานเขียนรอบนี้
 
 - สร้าง intent/query parser สำหรับชื่อเมนู วัตถุดิบที่มี/ไม่ต้องการ ความเผ็ด ความง่าย เวลา และประเภทอาหาร
 - ใช้ PyThaiNLP เป็นตัวเลือกเริ่มต้นสำหรับการตัดคำ; ตรวจการแยกชื่อวัตถุดิบ คำติดกัน คำทับศัพท์ คำสะกดผิด และภาษาพูดบนชุดตัวอย่างจริง

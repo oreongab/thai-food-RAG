@@ -34,7 +34,7 @@ Raw อยู่ใน `data/raw/` ตามสิทธิ์และถูก
 
 1. **Document reader:** อ่าน Markdown 14 ไฟล์ในสามหมวดหลักและ transcript MenuFusion หนึ่งไฟล์ รวม 1,329 เมนู; ไม่อ่านโฟลเดอร์บทสูตรฟิวชั่นซ้ำ
 2. **Boundary parser:** สูตรหลักเริ่มที่ `##`; MenuFusion ใช้ `##` เป็นหมวดและ `###` เป็นชื่อเมนู โดยคงตารางและลำดับตามหนังสือ
-3. **Chunking:** ใช้บทเต็มเป็น baseline; หากยาวให้แบ่งที่หัวข้อ/ย่อหน้าภายในสูตร โดยเก็บ `recipe_key` ของบทแม่และห้ามข้ามสูตร
+3. **Chunking:** โค้ด baseline ใช้บทเต็มเมื่ออยู่ในงบ 384 input tokens; หากยาวให้แบ่งที่หัวข้อ/ย่อหน้าภายในสูตรและใช้ overlap 64 เฉพาะ long windows โดยเก็บ `recipe_key` ของบทแม่และห้ามข้ามสูตร
 4. **Query NLP:** normalize Unicode/ช่องว่างและคำสะกดที่รู้จัก แยก intent, ชื่อเมนู, วัตถุดิบ, เวลา และข้อจำกัด
 5. **Retrieval:** ใช้ Qdrant เป็น vector-store baseline; dense vectors และ payload ที่สร้างจาก Markdown อยู่ใน `backend/retrieval/qdrant_storage/` ซึ่งเป็นข้อมูล local ที่ Git ละเว้น ส่วน BM25 ภาษาไทยต้องประเมิน tokenizer แยกก่อนรวมผลค้น ตรวจ exact duplicate จากเนื้อหาก่อนสร้างเวกเตอร์ และรวม chunk ที่มี `recipe_key` เดียวกันก่อนแสดงผล; ทดลอง `fetch_k=20`/`top_k=5` แล้วปรับด้วยผลประเมิน ไม่ลบ variant ด้วย vector similarity อย่างเดียว
 6. **Ingredient ranking:** เทียบวัตถุดิบจริงจากส่วนผสมในบท; อย่าถือคำคล้ายเป็นวัตถุดิบเดียวกันหากไม่มี mapping
@@ -68,3 +68,11 @@ API ในอนาคตจะรับคำถามและคืนสู�
 ชุดทดสอบแยกจากรายงาน: `evaluation/questions/` เป็น input สองคอลัมน์, `evaluation/annotations/` เป็นข้อมูลผู้ประเมิน และ `reports/evaluation/` เป็นผลหลังรัน ห้ามใส่ระดับ เฉลย หรือรายการสูตรอ้างอิงลงใน payload ของคำถาม
 
 ระดับง่ายครอบคลุมคำขอทั่วไปทั้งชื่อเมนูและวัตถุดิบ ระดับกลางวัดการเข้าใจความหมายหรือเงื่อนไขเฉพาะ ส่วนระดับยากวัดการรวมหลายเงื่อนไขและการอ่านหลักฐานหลายส่วนของสูตร แสดงผลแยกตามระดับและสถานการณ์โดยใช้เกณฑ์เดียวกับ `evaluation/README.md` ความไม่ครบของข้อมูลเป็นข้อจำกัดที่ต้องวิเคราะห์แยกจากระดับความยาก
+
+## การส่งงานระหว่าง notebook baseline
+
+`01` อ่าน source แล้วเขียน documents/chunks และ manifest; `02` โหลด embedding model ตาม revision ใน manifest แล้วสร้าง Qdrant/BM25; `03` เปิดดัชนีเดิมและคืนสูตรแม่ โดยส่ง `retrieved_context.json` ให้ notebook LLM ส่วนการประเมินเป็นอีกทางหนึ่ง: `03` เก็บ rankings ของ BM25/dense/hybrid → `04` อ่านผลและ labels โดยไม่โหลดโมเดลหรือเรียก LLM
+
+embedding เริ่มที่ `intfloat/multilingual-e5-small` ใช้ prefix ตาม model card และ cosine ส่วน hybrid รวม RRF หลังยุบ chunk เป็นสูตร บันทึก corpus/artifact hashes และ revision เพื่อป้องกันการใช้ผลคนละรุ่น การสลับคำถามทำใน 03; LLM ตรวจสูตรเต็มใน context กับ catalog ก่อนเรียก Typhoon
+
+โค้ด baseline ถูกจัดทำแล้วแต่ยังไม่รันในรอบนี้ การแยก intent/ข้อจำกัดอัตโนมัติ พจนานุกรมวัตถุดิบที่ตรวจแล้ว hard filters ด้านเวลา/การแพ้อาหาร API และ UI ยังคงเป็นงานพัฒนาต่อ ไม่ใช้ semantic similarity แทนการยืนยันเงื่อนไขเหล่านี้

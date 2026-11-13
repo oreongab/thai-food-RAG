@@ -59,3 +59,19 @@ Vector database เป็นดัชนีที่สร้างจาก Mar
 `evaluation/questions/{dev,test}.csv` มีเพียง `ข้อ` และ `คำถาม` สำหรับป้อนเข้าระบบ `evaluation/annotations/` เก็บระดับและ qrels สำหรับผู้ประเมินโดยอ้างเลขข้อ รายงานผลอยู่ใน `reports/evaluation/` ทั้งสามส่วนนี้ไม่ใช่ข้อความสูตรสำหรับ index
 
 `ระดับ` หมายถึงความซับซ้อนของการค้นคืน: ง่าย = คำขอทั่วไปจากชื่อหรือวัตถุดิบ, กลาง = เข้าใจความหมายหรือข้อกำหนดเฉพาะ, ยาก = รวมหลายเงื่อนไขหรือเชื่อมหลายส่วนของสูตร ฟิลด์ `เหตุผลระดับ` อธิบายการจัดแต่ละข้อ โดยไม่ใช้จำนวนคำหรือจำนวนวัตถุดิบเป็นตัวตัดสินอัตโนมัติ คำถามและป้ายกำกับที่เปลี่ยนต้องบันทึกเวอร์ชันควบคู่ผลประเมิน
+
+## Runtime artifacts ของ RAG baseline
+
+ไฟล์เหล่านี้สร้างจาก notebook ภายใต้ `backend/retrieval/` เมื่อผู้ใช้รัน ไม่เพิ่ม master dataset หรือ metadata กลับเข้า `dataset/`
+
+| Artifact | ข้อมูลหลัก |
+|---|---|
+| `documents.jsonl` | `recipe_key`, `path`, `title`, `category`, `meal_type`, `source_section`, `body`, `content_sha256` |
+| `chunks.jsonl` | `chunk_id` แบบ UUID, `recipe_key` บทแม่, หมวด/ตำแหน่ง, `chunk_index`, `text`, `embedding_text`, `token_count` |
+| `lexical.json` | ลำดับ chunk IDs, token lists, รุ่น PyThaiNLP, engine และพารามิเตอร์ BM25 |
+| `index_manifest.json` | stage, build/corpus/artifact hashes, จำนวนจริงเมื่อสร้าง, model/revision/dimension, chunk config, collection และ package versions |
+| `retrieved_context.json` | คำถาม mode/config และสูตรเต็มที่ 03 เลือกให้ LLM |
+
+`embedding_text` มี prefix ของ E5 กับชื่อ/หมวดก่อนข้อความ chunk; `body` เป็นเนื้อหาสูตรเดิม `recipe_key` ใช้อ้างอิงภายในและจับคู่ qrels ส่วน `chunk_id` ใช้กับ Qdrant และไม่แสดงในตำรา ค่า `meal_type=None` ของ MenuFusion ยังคงเป็นไม่ทราบ ไม่เติมจากชื่อหมวดโดยเดา
+
+manifest เริ่มด้วย `stage=not_built` และค่าผลลัพธ์ว่างจริง 01 เปลี่ยนเป็น `prepared` และ 02 เปลี่ยนเป็น `indexed` หลังตรวจจำนวน points แล้วเท่านั้น ทุก run ของการค้นเก็บ hash คำถามและ configuration ส่วนการประเมินเก็บ hash ของ cases/qrels/review pool แยกจาก input ของโมเดล

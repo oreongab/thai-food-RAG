@@ -97,21 +97,36 @@ allowlist สำหรับ corpus ที่เลือกประกอบ�
 ## เครื่องมือและส่วนประกอบ
 
 - **Python และ Jupyter Notebook** — ตรวจแหล่งข้อมูล จัดรูปแบบ และตรวจคลัง Markdown
-- **PyThaiNLP** — ตัวเลือกสำหรับทดลองการตัดคำและประมวลผลข้อความไทย
+- **PyThaiNLP** — ใช้ `newmm` ตัดคำสำหรับ BM25 ในโค้ด baseline
 - **BM25/การค้นคำ** — baseline สำหรับจับชื่อและวัตถุดิบที่ตรงกัน
-- **Qdrant** — vector database หลักที่วางไว้สำหรับ Phase 2; พื้นที่ข้อมูลในเครื่องอยู่ที่ `backend/retrieval/qdrant_storage/` และไม่ commit ไฟล์ฐานข้อมูลจริง ตอนนี้มีเพียงโครงเตรียมงาน ยังไม่มี embedding หรือ collection ส่วน embedding ภาษาไทย/หลายภาษายังต้องเลือกจากผล benchmark
-- **LLM provider interface** — วางแผนให้สลับผู้ให้บริการได้ Typhoon เป็นตัวเลือกที่สนใจ แต่ต้องตรวจ API, เงื่อนไข และความเป็นส่วนตัวอีกครั้งก่อนใช้
-- **Backend API และเว็บภาษาไทย** — อยู่ในแผนพัฒนาถัดไป ยังไม่มีการค้น RAG หรือการตอบด้วย LLM ที่ใช้งานจริงใน repository นี้
+- **Sentence Transformers / multilingual-e5-small** — embedding baseline ที่ใช้ `passage:`/`query:` แยกตามหน้าที่; เลือกโมเดลและขนาด chunk ขั้นสุดท้ายหลัง benchmark ภาษาไทย
+- **Qdrant** — โค้ด baseline สร้างและค้น dense index ผ่าน Docker โดยเก็บข้อมูลใน `backend/retrieval/qdrant_storage/`; ไม่ commit vector data
+- **LLM provider interface** — มี Typhoon adapter สำหรับตอบจากสูตรที่ค้นได้ อ่าน API key จาก `.env` ฝั่ง backend
+- **Backend API และเว็บภาษาไทย** — เป็นงานถัดจาก notebook baseline
 
 Embedding สำหรับค้นความหมายและ LLM สำหรับเรียบเรียงคำตอบเป็นคนละส่วน ต้องเลือกและประเมินแยกกัน
 
 ## การอ่านคลังสูตร
 
-เปิด Markdown ใน `dataset/` ได้โดยตรง; input ที่เลือกสำหรับ RAG คือสามโฟลเดอร์หลักและ `dataset/MenuFusion.md` เท่านั้น ตัวอ่านแบบ read-only อยู่ใน `backend/retrieval/01_prepare_documents.ipynb` ตัวตรวจ corpus อยู่ใน `backend/data/prepare_recipes.ipynb` ชุดคำถามอยู่ใน `evaluation/` และผลวัดหลังรันอยู่ใน `reports/evaluation/`
+เปิด Markdown ใน `dataset/` ได้โดยตรง; input ที่เลือกสำหรับ RAG คือสามโฟลเดอร์หลักและ `dataset/MenuFusion.md` เท่านั้น `backend/retrieval/01_prepare_documents.ipynb` อ่านต้นฉบับโดยไม่แก้ Markdown แล้วสร้าง runtime documents/chunks ตัวตรวจ corpus อยู่ใน `backend/data/prepare_recipes.ipynb` ชุดคำถามอยู่ใน `evaluation/` และผลวัดหลังรันอยู่ใน `reports/evaluation/`
 
 
 
 โน้ตบุ๊ก `backend/data/prepare_recipes.ipynb` ใช้ตรวจความครบและเรียงบทเดิมอย่างคงที่ ไม่สร้างร้อยแก้วใหม่หรือเขียนทับบทที่แก้ไว้
+
+## การใช้ RAG baseline
+
+ติดตั้งด้วย Python 3.10 ขึ้นไป: `python -m pip install -e ".[notebooks,rag]"` คัดลอก `.env.example` เป็น `.env` เมื่อยังไม่มีไฟล์นี้ เติม API key ด้วยตนเอง แล้วเริ่ม Qdrant ตาม [คู่มือ baseline](backend/retrieval/README.md)
+
+| ลำดับ | Notebook | หน้าที่ |
+|---|---|---|
+| 1 | [01_prepare_documents](backend/retrieval/01_prepare_documents.ipynb) | อ่าน Markdown ตรวจซ้ำ โหลด tokenizer และแบ่ง chunk |
+| 2 | [02_build_indexes](backend/retrieval/02_build_indexes.ipynb) | โหลด embedding model สร้างเวกเตอร์/BM25 และบันทึก Qdrant |
+| 3 | [03_search_recipes](backend/retrieval/03_search_recipes.ipynb) | ค้น BM25/dense/hybrid รวมผลเป็นสูตรและบันทึก context |
+| 4 | [grounded_answers](backend/llm/grounded_answers.ipynb) | จัด prompt เรียก Typhoon และแสดงคำตอบพร้อม citation |
+| แยกประเมิน | [04_evaluate_retrieval](backend/retrieval/04_evaluate_retrieval.ipynb) | อ่านผล batch จาก 03 สร้าง pool ให้ตรวจและคำนวณสาม metric |
+
+แต่ละไฟล์แบ่ง section และ cell ตามขั้นตอน โหลดโมเดลเฉพาะที่ใช้ และไม่เรียก notebook ก่อนหน้าซ้ำโดยอัตโนมัติ การเขียน baseline รอบนี้ยังไม่รัน notebook ไม่ดาวน์โหลดโมเดลหรือสร้างดัชนี และไม่เรียก API จึงยังไม่มีผลยืนยันการทำงานหรือคะแนน benchmark จริง
 
 ## โครงสร้างโครงการ
 
@@ -131,6 +146,7 @@ backend/
 │   ├── 02_build_indexes.ipynb
 │   ├── 03_search_recipes.ipynb
 │   ├── 04_evaluate_retrieval.ipynb
+│   ├── index_manifest.json    # template ก่อน build; เก็บรุ่นและ hashes เมื่อรัน
 │   └── qdrant_storage/.gitkeep  # ที่เก็บข้อมูล persistent ในเครื่อง; ไฟล์ฐานข้อมูลถูกละเว้นจาก Git
 ├── llm/grounded_answers.ipynb
 └── src/food_rag/api/

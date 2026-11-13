@@ -16,6 +16,8 @@
 
 ## Phase 2 — RAG document preparation and retrieval
 
+เขียน notebook baseline 01–04 แล้ว แยก section ตามหน้าที่ และเตรียม dependency group `rag` พร้อม `.env.example` ยังไม่รันโมเดลหรือบริการ งานถัดไปคือรันตามคู่มือ ตรวจ artifacts และเปรียบเทียบ BM25/dense/hybrid จากผลจริง
+
 - อ่าน Markdown สามหมวดหลักและ transcript MenuFusion; แยกบทตามระดับหัวข้อของแต่ละแหล่ง
 - สร้าง document/chunk ในหน่วยความจำโดยใช้หมวด/ประเภทจาก path
 - ใช้ Qdrant เป็น vector-store baseline แบบ Docker local; เก็บ persistent data ที่ `backend/retrieval/qdrant_storage/` โดยไม่ commit binary/index จริง
@@ -30,6 +32,8 @@
 - จัดทำชุดคำค้น CSV และ qrels ที่ตรวจโดยคนสำหรับวัดสาม metric ของ retrieval
 
 ## Phase 3 — NLP query understanding and grounded LLM
+
+เขียน Typhoon provider adapter และขั้นตอน grounded answer ใน notebook แล้ว แต่ยังไม่เรียก API ส่วน query understanding และ structured filtering ที่ผ่านการตรวจยังเป็นงานถัดไป
 
 - ทดลอง PyThaiNLP สำหรับ segmentation/normalization โดยประเมินชื่อวัตถุดิบและคำทับศัพท์
 - ทำพจนานุกรมวัตถุดิบและคำพ้องที่ทบทวนโดยคน; ห้ามถือว่าวัตถุดิบทดแทนเป็นคำพ้องหรือเทียบกันได้โดยอัตโนมัติ
