@@ -19,7 +19,7 @@ flowchart LR
     EVIDENCE --> LLM[LLM เรียบเรียงจากหลักฐาน]
     LLM --> API[Backend API]
     API --> UI[เว็บภาษาไทย]
-    BOOK --> EVAL[ชุดประเมินการค้นและ groundedness]
+    BOOK --> EVAL[ชุดประเมินการค้นและ context]
 ```
 
 คลัง Markdown ใน `dataset/` เป็นแหล่งข้อความสูตรหลัก ผู้ใช้ RAG อ่านเฉพาะไฟล์เหล่านั้น ส่วน source manifest, migration map และรายงานคุณภาพมีไว้ดูแล/ตรวจสอบข้อมูลและไม่ใช่เอกสารค้นคืน Qdrant เป็นดัชนีที่สร้างใหม่จาก Markdown ได้ ไม่ใช่แหล่งข้อมูลต้นฉบับ
@@ -32,14 +32,14 @@ Raw อยู่ใน `data/raw/` ตามสิทธิ์และถูก
 
 ## ชั้น RAG เป้าหมาย
 
-1. **Document reader:** อ่าน Markdown ใต้สามโฟลเดอร์หมวดอาหารที่อนุมัติ รวม 1,299 บทในสถานะปัจจุบัน; MenuFusion มี 30 เมนูและผ่านการตรวจ exact duplicate แล้ว แต่ยังไม่อยู่ใน allowlist จนกว่าจะเลือกหนึ่ง representation จาก transcript กับบทสูตรแยก
-2. **Boundary parser:** ตัดบทด้วย `##`; อ่าน `###` เป็นส่วนของบทเดียวกัน
+1. **Document reader:** อ่าน Markdown 14 ไฟล์ในสามหมวดหลักและ transcript MenuFusion หนึ่งไฟล์ รวม 1,329 เมนู; ไม่อ่านโฟลเดอร์บทสูตรฟิวชั่นซ้ำ
+2. **Boundary parser:** สูตรหลักเริ่มที่ `##`; MenuFusion ใช้ `##` เป็นหมวดและ `###` เป็นชื่อเมนู โดยคงตารางและลำดับตามหนังสือ
 3. **Chunking:** ใช้บทเต็มเป็น baseline; หากยาวให้แบ่งที่หัวข้อ/ย่อหน้าภายในสูตร โดยเก็บ `recipe_key` ของบทแม่และห้ามข้ามสูตร
 4. **Query NLP:** normalize Unicode/ช่องว่างและคำสะกดที่รู้จัก แยก intent, ชื่อเมนู, วัตถุดิบ, เวลา และข้อจำกัด
 5. **Retrieval:** ใช้ Qdrant เป็น vector-store baseline; dense vectors และ payload ที่สร้างจาก Markdown อยู่ใน `backend/retrieval/qdrant_storage/` ซึ่งเป็นข้อมูล local ที่ Git ละเว้น ส่วน BM25 ภาษาไทยต้องประเมิน tokenizer แยกก่อนรวมผลค้น ตรวจ exact duplicate จากเนื้อหาก่อนสร้างเวกเตอร์ และรวม chunk ที่มี `recipe_key` เดียวกันก่อนแสดงผล; ทดลอง `fetch_k=20`/`top_k=5` แล้วปรับด้วยผลประเมิน ไม่ลบ variant ด้วย vector similarity อย่างเดียว
 6. **Ingredient ranking:** เทียบวัตถุดิบจริงจากส่วนผสมในบท; อย่าถือคำคล้ายเป็นวัตถุดิบเดียวกันหากไม่มี mapping
 7. **Answer generation:** ส่งเฉพาะสูตรที่ค้นได้ให้ LLM สรุปโดยรักษาปริมาณ ลำดับ และเงื่อนไข พร้อมตำแหน่งบท
-8. **Evaluation:** วัดผลค้นคืนและความถูกต้องของคำตอบแยกจากคุณภาพตัวโมเดล
+8. **Evaluation:** ประเมิน retrieval/context ด้วย nDCG@5, Pooled Recall@20 และ MRR@10 จากคำถาม CSV และ qrels ที่ผ่านการตรวจ
 
 ### การจัดเก็บและสร้างดัชนีใหม่
 
@@ -63,4 +63,6 @@ API ในอนาคตจะรับคำถามและคืนสู�
 
 ## การประเมินและ operations
 
-เตรียมชุดคำถามไทยที่ครอบคลุมการค้นจากวัตถุดิบ ชื่อเมนู คำพ้อง ความต้องการรสชาติและหลายข้อจำกัด วัด Recall@k, MRR/nDCG, ingredient precision/recall, citation correctness และ groundedness ก่อนเลือกดัชนีหรือเผยแพร่โมเดล
+เตรียมคำถามไทยที่ครอบคลุมวัตถุดิบ ชื่อเมนู คำพ้อง ความต้องการรสชาติและหลายข้อจำกัด วัด retrieval/context ด้วย nDCG@5, Pooled Recall@20 และ MRR@10 ก่อนเลือกดัชนี พร้อมวิเคราะห์ข้อผิดพลาดด้านวัตถุดิบและตำแหน่งบท
+
+ชุดทดสอบแยกจากรายงาน: `evaluation/questions/` เป็น input สองคอลัมน์, `evaluation/annotations/` เป็นข้อมูลผู้ประเมิน และ `reports/evaluation/` เป็นผลหลังรัน ห้ามใส่ระดับ เฉลย หรือรายการสูตรอ้างอิงลงใน payload ของคำถาม

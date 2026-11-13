@@ -2,11 +2,11 @@
 
 ## คลังข้อมูลและการเตรียมสูตร
 
-คลังปัจจุบันเป็น Markdown ภาษาไทย 1,299 บท แบ่งเป็นสูตรทั่วไป ไทย และนานาชาติ มี 50 สูตร mockup ที่ยังไม่ได้ทบทวนรายสูตรหรือทดลองทำ โดยสถานะนี้บันทึกไว้นอกเนื้อหา RAG ชุดนี้เป็นเนื้อหาหลักสำหรับงาน RAG และไม่มีตาราง metadata คู่ขนาน
+คลัง Markdown ที่เลือกมี 1,329 เมนู: สามหมวดหลัก 1,299 บท และ transcript MenuFusion 30 เมนู มีสูตร mockup เดิม 50 บทที่ยังไม่ได้ทบทวนรายสูตรหรือทดลองทำ
 
 งานดูแลระยะต่อไป:
 
-- MenuFusion FreeBook มี 30 เมนูจากเลขหน้าพิมพ์ 9–81 (PDF หน้า 10–82); ผู้ใช้ยืนยันสิทธิ์ใช้แล้วและตรวจซ้ำกับคลังหลัก 1,299 บทพบ exact duplicate 0 เมนู `dataset/MenuFusion.md` คงรูปแบบหนังสือ ส่วน `dataset/สูตรอาหารฟิวชั่น/` เป็นบทสูตรอีก representation ของ 30 เมนูชุดเดียวกัน จึงต้องเลือกเพียงหนึ่งแบบก่อนนำเข้า RAG
+- MenuFusion ใช้ transcript รูปแบบหนังสือ 30 เมนูเป็น input; โฟลเดอร์บทสูตรอีก representation ไม่ถูกโหลดซ้ำ
 
 - ตรวจสูตรที่มีวิธีปรุงสั้นกว่า 200 ตัวอักษรหรือมีส่วนผสม/วิธีทำไม่สอดคล้อง
 - ยืนยันปริมาณที่ต้นทางอ่านไม่ชัดโดยใช้แหล่งที่นำกลับมาใช้ได้ตามเงื่อนไข; หากยืนยันไม่ได้ให้คงข้อจำกัด
@@ -16,7 +16,7 @@
 
 ## Phase 2 — RAG document preparation and retrieval
 
-- อ่าน Markdown ในสามหมวดเท่านั้น; หนึ่งหัวข้อ `##` เป็นสูตรหนึ่งรายการ
+- อ่าน Markdown สามหมวดหลักและ transcript MenuFusion; แยกบทตามระดับหัวข้อของแต่ละแหล่ง
 - สร้าง document/chunk ในหน่วยความจำโดยใช้หมวด/ประเภทจาก path
 - ใช้ Qdrant เป็น vector-store baseline แบบ Docker local; เก็บ persistent data ที่ `backend/retrieval/qdrant_storage/` โดยไม่ commit binary/index จริง
 - เปรียบเทียบ BM25 ที่ผ่านการตัดคำไทยกับ dense retrieval ใน Qdrant และทดสอบการรวมอันดับก่อนกำหนด hybrid retrieval
@@ -25,9 +25,9 @@
 - ระบุ payload/point ID ที่สร้างซ้ำได้จาก path, ชื่อเมนูและ chunk; เก็บ corpus hash และรุ่น embedding/chunking ไว้ใน manifest ที่ติดตามใน Git
 - deduplicate exact duplicate จาก normalized content ก่อนสร้างเวกเตอร์; อย่าลบ recipe variants จากระยะเวกเตอร์เพียงอย่างเดียว
 - รวม chunk ตาม recipe key ก่อนสร้างคำตอบ; ทดลอง `fetch_k=20` และ `top_k=5` เป็นค่าเริ่มต้น โดยจำกัดหนึ่งรายการต่อกลุ่มที่ยืนยันว่าซ้ำและอนุญาตหลาย variant เมื่อผู้ใช้ขอเปรียบเทียบ
-- ประเมิน Recall@k, MRR/nDCG, ingredient coverage, อัตราสูตรซ้ำในผลลัพธ์ และจำนวนกลุ่มสูตรที่หลากหลายก่อนล็อกค่าการค้น
+- ประเมิน retrieval ด้วย nDCG@5, Pooled Recall@20 และ MRR@10; วิเคราะห์ข้อผิดพลาดวัตถุดิบ เงื่อนไข และสูตรซ้ำประกอบ
 - วางขั้นสร้างดัชนีซ้ำ, snapshot/restore และ persistent volume สำหรับ deploy; Markdown ยังคงเป็นข้อมูลต้นฉบับ
-- จัดทำชุดคำค้นที่ติดป้ายสูตรเกี่ยวข้องจริงเพื่อวัด Recall@k, MRR/nDCG, ingredient matching และ citation
+- จัดทำชุดคำค้น CSV และ qrels ที่ตรวจโดยคนสำหรับวัดสาม metric ของ retrieval
 
 ## Phase 3 — NLP query understanding and grounded LLM
 
@@ -46,8 +46,8 @@
 
 ## Phase 5 — Evaluation and operations
 
-- สร้างชุดอ้างอิงผลค้นโดยผู้ตรวจ
-- วัด Recall@k, MRR/nDCG, ingredient matching, groundedness และ citation correctness
+- ตรวจคำถามภาษาผู้ใช้และ qrels ใน `evaluation/` โดยผู้ตรวจ; ป้อนเข้าโมเดลเฉพาะไฟล์คำถามสองคอลัมน์
+- วัด nDCG@5, Pooled Recall@20 และ MRR@10 สำหรับ retrieval/context
 - ประเมินคำถามแบบหลายเงื่อนไข ข้อความกำกวม และข้อจำกัดด้านแพ้อาหาร/สุขภาพ
 - ติดตาม latency/ค่าใช้จ่ายและเวอร์ชันข้อมูล/ดัชนี โดยลดการเก็บข้อมูลส่วนบุคคล
 - ทำคู่มือ rebuild index จาก Markdown และ deploy หลังผ่านการประเมิน
