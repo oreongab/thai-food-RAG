@@ -128,8 +128,8 @@
       "isbn": "978-616-443-087-7",
       "source_page_url": "https://inmu.mahidol.ac.th/th/freebook/",
       "source_pdf_url": "https://inmu.mahidol.ac.th/uploads_file/freebook/MenuFusion_FreeBook.pdf",
-      "declared_license": "No explicit open reuse license identified in the inspected PDF or listing page; review pending.",
-      "license_review": "No explicit open reuse license was identified in the inspected PDF or official listing page. The source PDF was previously committed/pushed at the owner’s explicit request; the transcript and candidate chapter files remain outside the approved 1,299-recipe RAG allowlist pending rights review and deduplication.",
+      "declared_license": "No explicit open reuse license identified in the inspected PDF or listing page; user separately confirmed permission for project use.",
+      "license_review": "The user confirmed that permission to use MenuFusion for this project has been obtained. No separate permission document or detailed terms are stored in this repository. On 2026-11-13, the 30 candidate recipes were checked against the 1,299-recipe canonical corpus: no exact duplicates were found. The transcript and candidate chapter directory remain outside the current RAG allowlist pending selection of one representation; do not index both.",
       "acquisition_method": "User-provided PDF tracked in Git at the owner's explicit request; digital text layer inspected with pdftotext, PyMuPDF, rendered page review, and a one-page Tesseract OCR trial.",
       "source_file": {
         "path": "dataset/MenuFusion_FreeBook.pdf",
@@ -158,7 +158,7 @@
         "selected_pages_without_selectable_text": 18,
         "no_text_page_visual_review": "All 18 pages without selectable text in PDF pages 10-82 were visually checked and contain food photographs or dividers, not recipe text; OCR is not needed for those pages."
       },
-      "ingestion_status": "pending_rights_review_text_validation_and_deduplication",
+      "ingestion_status": "permission_user_confirmed_duplicate_review_complete_not_in_current_allowlist",
       "canonical_recipe_count_includes_this_source": false,
       "requested_printed_pages_inclusive": [
         9,
@@ -1498,7 +1498,7 @@
       "50 project-authored mockups have no in-corpus status warning and have not been individually reviewed or cooking-tested.",
       "Wikibooks English-derived translations have not all received human review.",
       "One translated Wikibooks candidate remains outside the 1,304-record canonical input pending species/conservation review.",
-      "MenuFusion FreeBook has 30 candidate menus pending rights review, recipe-level content verification, and deduplication; they are not included in the 1,299 Markdown corpus."
+      "MenuFusion FreeBook has 30 menus; user-confirmed project permission and exact-duplicate review are recorded, with zero exact duplicates against the 1,299-recipe corpus. The transcript and candidate chapter files represent the same menus in different formats and remain outside the current allowlist until one representation is selected; full sentence-by-sentence transcript verification and cooking tests have not been completed."
     ],
     "candidate_pdf_menus_not_in_master": 30
   }

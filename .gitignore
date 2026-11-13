@@ -10,4 +10,5 @@ data/raw/*
 backend/retrieval/documents.jsonl
 backend/retrieval/vectors.npy
 backend/retrieval/lexical.json
-backend/retrieval/index_manifest.json
+backend/retrieval/qdrant_storage/**
+!backend/retrieval/qdrant_storage/.gitkeep

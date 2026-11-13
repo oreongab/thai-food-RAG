@@ -7,13 +7,14 @@ flowchart LR
     RAW[แหล่งข้อมูลและ raw ในเครื่อง] --> PREP[ตรวจแหล่ง / normalize / แปล / deduplicate]
     PREP --> BOOK[คลัง Markdown ใน dataset/]
     BOOK --> DOCS[หนึ่งบทต่อหนึ่ง document]
-    DOCS --> LEX[ค้นคำตรง เช่น BM25]
-    DOCS --> SEM[ค้นความหมายด้วย embedding ที่ประเมินแล้ว]
+    DOCS --> LEX[ค้นคำตรง: BM25 หลังตัดคำไทย]
+    DOCS --> SEM[สร้าง dense vectors]
+    SEM --> QDRANT[Qdrant: vector + payload index]
     QUERY[คำถามภาษาไทย] --> NLP[ปรับรูปคำ / ตัดคำ / แยก intent และข้อจำกัด]
     NLP --> LEX
-    NLP --> SEM
+    NLP --> QDRANT
     LEX --> RANK[รวมผลและจัดอันดับ]
-    SEM --> RANK
+    QDRANT --> RANK
     RANK --> EVIDENCE[สูตรที่พบ + ตำแหน่งบท]
     EVIDENCE --> LLM[LLM เรียบเรียงจากหลักฐาน]
     LLM --> API[Backend API]
@@ -21,7 +22,7 @@ flowchart LR
     BOOK --> EVAL[ชุดประเมินการค้นและ groundedness]
 ```
 
-คลัง Markdown ใน `dataset/` เป็นแหล่งข้อความสูตรหลัก ผู้ใช้ RAG อ่านเฉพาะไฟล์เหล่านั้น ส่วน source manifest, migration map และรายงานคุณภาพมีไว้ดูแล/ตรวจสอบข้อมูลและไม่ใช่เอกสารค้นคืน
+คลัง Markdown ใน `dataset/` เป็นแหล่งข้อความสูตรหลัก ผู้ใช้ RAG อ่านเฉพาะไฟล์เหล่านั้น ส่วน source manifest, migration map และรายงานคุณภาพมีไว้ดูแล/ตรวจสอบข้อมูลและไม่ใช่เอกสารค้นคืน Qdrant เป็นดัชนีที่สร้างใหม่จาก Markdown ได้ ไม่ใช่แหล่งข้อมูลต้นฉบับ
 
 ## ชั้นข้อมูล
 
@@ -31,14 +32,22 @@ Raw อยู่ใน `data/raw/` ตามสิทธิ์และถูก
 
 ## ชั้น RAG เป้าหมาย
 
-1. **Document reader:** อ่าน Markdown ใต้สามโฟลเดอร์หมวดอาหารเท่านั้น
+1. **Document reader:** อ่าน Markdown ใต้สามโฟลเดอร์หมวดอาหารที่อนุมัติ รวม 1,299 บทในสถานะปัจจุบัน; MenuFusion มี 30 เมนูและผ่านการตรวจ exact duplicate แล้ว แต่ยังไม่อยู่ใน allowlist จนกว่าจะเลือกหนึ่ง representation จาก transcript กับบทสูตรแยก
 2. **Boundary parser:** ตัดบทด้วย `##`; อ่าน `###` เป็นส่วนของบทเดียวกัน
-3. **Chunking:** ใช้บทเต็มเป็น baseline; หากยาวให้แบ่งที่หัวข้อ/ย่อหน้าภายในสูตร โดยเก็บชื่อสูตรและห้ามข้ามสูตร
+3. **Chunking:** ใช้บทเต็มเป็น baseline; หากยาวให้แบ่งที่หัวข้อ/ย่อหน้าภายในสูตร โดยเก็บ `recipe_key` ของบทแม่และห้ามข้ามสูตร
 4. **Query NLP:** normalize Unicode/ช่องว่างและคำสะกดที่รู้จัก แยก intent, ชื่อเมนู, วัตถุดิบ, เวลา และข้อจำกัด
-5. **Retrieval:** ทดลอง lexical, dense และ hybrid; embedding/vector store เลือกหลังวัดผลภาษาไทย
+5. **Retrieval:** ใช้ Qdrant เป็น vector-store baseline; dense vectors และ payload ที่สร้างจาก Markdown อยู่ใน `backend/retrieval/qdrant_storage/` ซึ่งเป็นข้อมูล local ที่ Git ละเว้น ส่วน BM25 ภาษาไทยต้องประเมิน tokenizer แยกก่อนรวมผลค้น ตรวจ exact duplicate จากเนื้อหาก่อนสร้างเวกเตอร์ และรวม chunk ที่มี `recipe_key` เดียวกันก่อนแสดงผล; ทดลอง `fetch_k=20`/`top_k=5` แล้วปรับด้วยผลประเมิน ไม่ลบ variant ด้วย vector similarity อย่างเดียว
 6. **Ingredient ranking:** เทียบวัตถุดิบจริงจากส่วนผสมในบท; อย่าถือคำคล้ายเป็นวัตถุดิบเดียวกันหากไม่มี mapping
 7. **Answer generation:** ส่งเฉพาะสูตรที่ค้นได้ให้ LLM สรุปโดยรักษาปริมาณ ลำดับ และเงื่อนไข พร้อมตำแหน่งบท
 8. **Evaluation:** วัดผลค้นคืนและความถูกต้องของคำตอบแยกจากคุณภาพตัวโมเดล
+
+### การจัดเก็บและสร้างดัชนีใหม่
+
+- Markdown ใน `dataset/` เป็น source of truth; Qdrant collection เป็น generated artifact ที่สร้างใหม่ได้
+- ระหว่างพัฒนาให้รัน Qdrant ใน Docker และ bind-mount `backend/retrieval/qdrant_storage/` ไปยัง `/qdrant/storage`; เก็บข้อมูลจริงบน persistent disk ไม่เก็บใน container ชั้นชั่วคราว
+- path ข้อมูล Qdrant ถูกละเว้นจาก Git ยกเว้น `.gitkeep` ที่ทำให้เห็นโครงสร้าง; ไม่ push vector data หรือ snapshot ลง repository
+- บันทึก corpus hash, รุ่น embedding, มิติ vector, กติกา chunk และรุ่น collection ใน manifest ของการสร้างดัชนี พร้อมตรวจจำนวนบทก่อนใช้งาน
+- สำหรับการ deploy ให้ใช้ persistent volume ของ backend หรือ Qdrant ที่จัดการให้ และกำหนด snapshot/restore; อย่าผูกชีวิตระบบไว้กับดัชนีที่สร้างใหม่ไม่ได้
 
 ## คำถามเรื่องความเผ็ด ความง่าย และข้อจำกัดอาหาร
 
