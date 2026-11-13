@@ -76,7 +76,7 @@
     "menufusion_pdf_menus_pending_ingestion": 30
   },
   "manifest_version": 1,
-  "policy": "Tracked Markdown chapters under dataset/ are the only canonical recipe corpus. Raw sources stay local under data/raw; source attribution, revisions, checksums, duplicate decisions and migration history stay outside dataset/ and are never loaded by the RAG reader. The preparation notebook validates and deterministically sorts whole existing chapters without rewriting prose. Project-authored mockup recipes have no in-corpus status warning by owner direction; their unreviewed and untested state is documented in the quality report outside RAG. Separate CSV/JSONL recipe corpora and dataset/metadata are not retained.",
+  "policy": "Markdown chapters under the three explicitly allowlisted categories are the canonical recipe corpus. MenuFusion transcript/candidate chapters, raw sources, source attribution, revisions, checksums, duplicate decisions and migration history stay outside RAG until approved. The preparation notebook validates and deterministically sorts whole existing chapters without rewriting prose. Project-authored mockup recipes have no in-corpus status warning by owner direction; their unreviewed and untested state is documented in the quality report outside RAG. Separate CSV/JSONL recipe corpora and dataset/metadata are not retained.",
   "sources": [
     {
       "dataset": "PyThaiNLP Thai Food Recipe v1.0",
@@ -129,13 +129,13 @@
       "source_page_url": "https://inmu.mahidol.ac.th/th/freebook/",
       "source_pdf_url": "https://inmu.mahidol.ac.th/uploads_file/freebook/MenuFusion_FreeBook.pdf",
       "declared_license": "No explicit open reuse license identified in the inspected PDF or listing page; review pending.",
-      "license_review": "No explicit open reuse license was identified in the inspected PDF or official listing page. The source PDF was committed/pushed at the owner's explicit request; extracted recipe content remains outside the Markdown RAG corpus pending rights review, text validation, and deduplication.",
+      "license_review": "No explicit open reuse license was identified in the inspected PDF or official listing page. The source PDF was previously committed/pushed at the owner’s explicit request; the transcript and candidate chapter files remain outside the approved 1,299-recipe RAG allowlist pending rights review and deduplication.",
       "acquisition_method": "User-provided PDF tracked in Git at the owner's explicit request; digital text layer inspected with pdftotext, PyMuPDF, rendered page review, and a one-page Tesseract OCR trial.",
       "source_file": {
         "path": "dataset/MenuFusion_FreeBook.pdf",
         "bytes": 7629753,
         "sha256": "0eac55597f252f3d3df261c5bae25f7bdd9d04eabb7859e5908cdefaac1e5d56",
-        "currently_present_in_workspace": true,
+        "currently_present_in_workspace": false,
         "currently_tracked": true
       },
       "pdf_pages": 94,
@@ -171,7 +171,31 @@
       "requested_pdf_page_slice_pymupdf_zero_based": [
         9,
         82
-      ]
+      ],
+      "derived_transcript": {
+        "path": "dataset/MenuFusion.md",
+        "sha256": "1b2efd511e9d7d9b08e06e0db6a5a1dfd865b5e6bbac5946dae725982d288364",
+        "requested_printed_pages_inclusive": [
+          9,
+          81
+        ],
+        "requested_pdf_pages_1_based_inclusive": [
+          10,
+          82
+        ],
+        "recipe_count": 30,
+        "nutrition_table_count": 30,
+        "cleaning_status": "Text-layer transcript keeps the book sequence and narrative layout: category/menu titles, source-style component and cooking-method labels, grouped ingredient prose, numbered steps, and horizontal Markdown nutrition tables. Visually confirmed spacing, glyph, fraction, and identified layout repairs; full sentence-by-sentence recipe audit remains incomplete.",
+        "canonical_rag_input": false,
+        "rights_review_complete": false,
+        "deduplication_complete": false
+      },
+      "candidate_recipe_directory": {
+        "path": "dataset/สูตรอาหารฟิวชั่น/",
+        "recipe_count": 30,
+        "canonical_rag_input": false,
+        "reason": "Pending source reuse review and deduplication against the canonical corpus."
+      }
     },
     {
       "category_member_count": 30,
@@ -1474,7 +1498,7 @@
       "50 project-authored mockups have no in-corpus status warning and have not been individually reviewed or cooking-tested.",
       "Wikibooks English-derived translations have not all received human review.",
       "One translated Wikibooks candidate remains outside the 1,304-record canonical input pending species/conservation review.",
-      "MenuFusion FreeBook has 30 candidate menus pending rights review, text normalization, recipe-level verification, and deduplication; they are not included in the 1,299 Markdown corpus."
+      "MenuFusion FreeBook has 30 candidate menus pending rights review, recipe-level content verification, and deduplication; they are not included in the 1,299 Markdown corpus."
     ],
     "candidate_pdf_menus_not_in_master": 30
   }
