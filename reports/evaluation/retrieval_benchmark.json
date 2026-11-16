@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-11-16 19:14:21",
+  "total_test_cases": 16,
+  "metrics": {
+    "BM25_Only": {
+      "Hit@1 (%)": 62.5,
+      "Hit@3 (%)": 87.5,
+      "Hit@5 (%)": 87.5,
+      "MRR": 0.7637,
+      "Avg Latency (ms)": 9.15
+    },
+    "Vector_Only": {
+      "Hit@1 (%)": 81.25,
+      "Hit@3 (%)": 87.5,
+      "Hit@5 (%)": 87.5,
+      "MRR": 0.8438,
+      "Avg Latency (ms)": 29.96
+    },
+    "Hybrid_RRF": {
+      "Hit@1 (%)": 81.25,
+      "Hit@3 (%)": 87.5,
+      "Hit@5 (%)": 87.5,
+      "MRR": 0.8477,
+      "Avg Latency (ms)": 21.45
+    }
+  }
+}
