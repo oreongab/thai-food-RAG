@@ -4,7 +4,7 @@
 
 สร้างผู้ช่วยภาษาไทยสำหรับค้นหาเมนูและอธิบายวิธีทำจากคลังสูตรที่ตรวจย้อนกลับได้ ผู้ใช้อาจค้นด้วยวัตถุดิบ ชื่อเมนู รสชาติที่อยากได้ ความง่าย เวลาที่มี หรือข้อจำกัดอาหาร ระบบต้องแยกข้อมูลที่สูตรระบุออกจากข้อความที่โมเดลเรียบเรียง และไม่เติมข้อเท็จจริงที่ไม่มีหลักฐาน
 
-งานเตรียมข้อมูลรอบนี้ส่งมอบคลัง Markdown ที่อ่านเป็นตำราอาหารและนำเข้า RAG ต่อได้ งานนี้ยังไม่พัฒนา embedding, vector search, LLM, API หรือหน้าเว็บที่ใช้งานจริง
+งานเตรียมข้อมูลรอบนี้ส่งมอบคลัง Markdown ที่อ่านเป็นตำราอาหารและนำเข้า RAG ต่อได้ ปัจจุบันสร้าง baseline embedding และ vector index ด้วย BGE-M3 แล้ว ส่วน LLM, API และหน้าเว็บยังเป็นงานพัฒนาต่อ
 
 ## หลักการผลิตข้อมูล
 
@@ -91,7 +91,7 @@
 
 ### Phase 2 — เตรียมเอกสารและการค้นคืน
 
-มีโค้ด baseline ใน notebook 01–04 แล้ว โดยแยก section สำหรับ configuration, tokenizer/model loading, embeddings, index, retrieval และ eval ตามหน้าที่ งานเขียนรอบนี้ตรวจแบบ static เท่านั้น ยังไม่รันหรือสร้างดัชนีจริง ขั้นต่อไปให้ผู้ใช้ติดตั้ง environment แล้วรันตาม `backend/retrieval/README.md`
+มีโค้ด baseline ใน notebook 01–04 แล้ว โดยแยก section สำหรับ configuration, tokenizer/model loading, embeddings, index, retrieval และ eval ตามหน้าที่ รัน 01–02 แล้วและสร้างดัชนีจริงด้วย BGE-M3 สำเร็จ: 1,329 recipes, 1,379 chunks และ 1,379 Qdrant points ตาม `backend/retrieval/index_manifest.json` ขั้นต่อไปคือทดสอบการค้นคืนและประเมินผลตาม `backend/retrieval/README.md`
 
 - อ่านเฉพาะสามโฟลเดอร์หลักและ `dataset/MenuFusion.md`; ไม่โหลด `reports/`, `docs/`, source manifest หรือไฟล์ raw เข้า index
 - แบ่งที่ `##` สำหรับคลังหลักและ `###` ใต้หมวด `##` สำหรับ MenuFusion; หนึ่งเมนูเป็น document หนึ่งรายการ
@@ -111,7 +111,7 @@
 - แยกการจับคู่ส่วนผสมแบบตรงออกจาก semantic search เพื่อไม่ให้ความคล้ายของคำถูกตีความว่าเป็นวัตถุดิบเดียวกัน
 - ประเมินด้วย nDCG@5, Pooled Recall@20 และ MRR@10 พร้อมบันทึกตัวอย่างข้อผิดพลาดเรื่องวัตถุดิบและตำแหน่งสูตร
 
-ค่าเริ่มต้นที่เขียนไว้คือ `multilingual-e5-small`, 384 input tokens ต่อ chunk, overlap 64 เฉพาะ long windows, BM25/newmm, cosine และ RRF ที่ระดับสูตร ส่วน `fetch_k=20`/`top_k=5` ต้องวัดก่อนปรับ ค่า embedding revision resolve เป็น SHA ตอนรัน 01 การกรองวัตถุดิบ/เวลา/การแพ้อาหารแบบมีโครงสร้างยังเป็นงานต่อจาก baseline; ปัจจุบันตัวกรองตรงมีเพียงหมวดและประเภทที่ทราบ
+ค่าที่ใช้ใน baseline ปัจจุบันคือ `BAAI/bge-m3` revision แบบ commit SHA, 512 input tokens ต่อ chunk, overlap 64 เฉพาะ long windows, BM25/newmm, cosine และ RRF ที่ระดับสูตร ส่วน `fetch_k=20`/`top_k=5` ต้องวัดก่อนปรับ การกรองวัตถุดิบ/เวลา/การแพ้อาหารแบบมีโครงสร้างยังเป็นงานต่อจาก baseline; ปัจจุบันตัวกรองตรงมีเพียงหมวดและประเภทที่ทราบ
 
 ### Phase 3 — วิเคราะห์คำถามและ LLM
 

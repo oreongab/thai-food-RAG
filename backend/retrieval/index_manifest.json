@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "stage": "not_built",
-  "build_id": null,
-  "prepared_at": null,
+  "stage": "indexed",
+  "build_id": "46af9f5d042e8fddc5bbae4f59a631021add7582d7f24f5b020279fbd127de03",
+  "prepared_at": "2026-11-17T09:02:10.114536+00:00",
   "corpus": {
     "sha256": "9689a38a4f8c16782400186992c3f2e977f3a66fd675d659be8f7ddde0acf40e",
     "recipe_count": 1329,
@@ -71,7 +71,7 @@
   },
   "embedding": {
     "model_id": "BAAI/bge-m3",
-    "revision": "main",
+    "revision": "5617a9f61b028005a4858fdac845db406aefb181",
     "dimension": 1024,
     "passage_prefix": "",
     "query_prefix": "",
@@ -81,31 +81,40 @@
     "version": "recipe-structure-v1",
     "max_input_tokens": 512,
     "long_window_overlap_tokens": 64,
-    "chunk_count": null
+    "chunk_count": 1379
   },
   "artifacts": {
     "documents": {
       "file": "documents.jsonl",
-      "sha256": null
+      "sha256": "0a4bc5a2cb26a0d4155219c0800e8d4a9d55bb704499b24f233315358e9837b8"
     },
     "chunks": {
       "file": "chunks.jsonl",
-      "sha256": null
+      "sha256": "0a3396d40943a99a918ded74e1313bd2115f2183d456d59f9a973c8f154685f0"
     },
     "lexical": {
       "file": "lexical.json",
-      "sha256": null
+      "sha256": "3a316a7a50e42ed079e776eae5f16f599b91262a627ecff017fb1143c04976ab"
     }
   },
   "packages": {
-    "transformers": null,
-    "huggingface-hub": null,
-    "sentence-transformers": null,
-    "torch": null,
-    "numpy": null,
-    "pythainlp": null,
-    "rank-bm25": null,
-    "qdrant-client": null
+    "transformers": "4.57.6",
+    "huggingface-hub": "0.36.2",
+    "sentence-transformers": "5.7.0",
+    "torch": "2.15.0",
+    "numpy": "1.26.4",
+    "pythainlp": "5.4.0",
+    "rank-bm25": "0.2.2",
+    "qdrant-client": "1.16.2"
   },
-  "index": null
+  "index": {
+    "collection_name": "food_recipes_46af9f5d042e8fdd",
+    "point_count": 1379,
+    "distance": "Cosine",
+    "indexed_at": "2026-11-17T11:02:39.635343+00:00",
+    "qdrant_server_version": "1.16.2",
+    "lexical_engine": "newmm",
+    "bm25_k1": 1.5,
+    "bm25_b": 0.75
+  }
 }
