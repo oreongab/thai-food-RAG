@@ -33,6 +33,8 @@ docker run --rm --name thai-food-qdrant \
 
 ใช้ server image 1.16.3 คู่กับ Python client 1.16.2 ที่กำหนดใน `pyproject.toml` ข้อมูลอยู่ใน host directory `qdrant_storage/` แม้ปิด container ส่วน notebook 02 เป็นผู้สร้าง collection และบันทึกเวกเตอร์
 
+ถ้ายังไม่เปิด Docker สามารถใช้ local persistence ได้โดยตั้งค่า `QDRANT_PATH=backend/retrieval/qdrant_storage_local` ใน environment ก่อนรัน notebook 02 และ 03 ระบบจะสร้างฐานข้อมูล Qdrant ใน path ดังกล่าวแทน server โดยไม่ใช้ in-memory mode
+
 ## ลำดับการใช้ notebook
 
 | ไฟล์ | หน้าที่ | จุดโหลดโมเดลหรือเรียกบริการ |

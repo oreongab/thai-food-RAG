@@ -23,6 +23,10 @@ rag = [
     "python-dotenv>=1,<2",
     "httpx>=0.27,<1",
 ]
+api = [
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.30,<1",
+]
 
 [tool.setuptools.packages.find]
 where = ["backend/src"]

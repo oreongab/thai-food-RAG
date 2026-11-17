@@ -1,15 +1,120 @@
 {
   "schema_version": 1,
-  "stage": "not_built",
-  "build_id": null,
-  "corpus": null,
+  "stage": "indexed",
+  "build_id": "6732bd353ace7500482070486bee9ec7c62c0102e00990b74dfabb5797a3319b",
+  "prepared_at": "2026-11-15T13:32:10.165594+00:00",
+  "corpus": {
+    "sha256": "9689a38a4f8c16782400186992c3f2e977f3a66fd675d659be8f7ddde0acf40e",
+    "recipe_count": 1329,
+    "files": [
+      {
+        "path": "dataset/MenuFusion.md",
+        "sha256": "1b2efd511e9d7d9b08e06e0db6a5a1dfd865b5e6bbac5946dae725982d288364"
+      },
+      {
+        "path": "dataset/สูตรอาหารทั่วไป/ของทานเล่น.md",
+        "sha256": "c4c28d05799f7753e8c546a9b5f21ca8d6fed97205400e1ef52707be225a4f06"
+      },
+      {
+        "path": "dataset/สูตรอาหารทั่วไป/ของหวาน.md",
+        "sha256": "48fd35e80c1ab0ef9f07faf2ff89c07ffc750f2eb446779f8f237e43abcc8bad"
+      },
+      {
+        "path": "dataset/สูตรอาหารทั่วไป/อาหารคาว.md",
+        "sha256": "366045769ac2fd85fedba5cb6168ac4f12d6eb194e19fc88f134973774900cb4"
+      },
+      {
+        "path": "dataset/สูตรอาหารทั่วไป/เครื่องดื่ม.md",
+        "sha256": "86b1c2363acbfc7f1f4179d1e6dd11a17054866ce86da522e410a876ab57558b"
+      },
+      {
+        "path": "dataset/สูตรอาหารนานาชาติ/ของทานเล่น.md",
+        "sha256": "ebeeb4c7d4f118ec6ed44412ac0cd60717147d21ccbe74f8c9c9842214a752ad"
+      },
+      {
+        "path": "dataset/สูตรอาหารนานาชาติ/ของหวาน.md",
+        "sha256": "3f6ccd2e14594ae72094e69977384ef0fef08ae97b3efcb33ce1a988a1abf140"
+      },
+      {
+        "path": "dataset/สูตรอาหารนานาชาติ/อาหารคาว.md",
+        "sha256": "3552e52482da5c6b3ffaab50bb2d72ca4ab0bb48c8ff5d262c52d4977b1156b6"
+      },
+      {
+        "path": "dataset/สูตรอาหารนานาชาติ/เครื่องดื่ม.md",
+        "sha256": "50afcb92e90050774fa6e85bf77b044ad892c7bbd31e5c82ea860eb7db121305"
+      },
+      {
+        "path": "dataset/สูตรอาหารนานาชาติ/เครื่องเคียง.md",
+        "sha256": "173a22127a29a4b5840b5784418fa77179b2b12d4dd7d1cfe98f0a6fb4d0b63b"
+      },
+      {
+        "path": "dataset/สูตรอาหารไทย/ของทานเล่น.md",
+        "sha256": "bdb4a393603e1007712ab1661ec69ee06ac8b57c701c9bf9b836e16a9998531c"
+      },
+      {
+        "path": "dataset/สูตรอาหารไทย/ของหวาน.md",
+        "sha256": "8d0e1e1345b66ede1bca313a315106ef612783f0548489540b72fba3ff90e21a"
+      },
+      {
+        "path": "dataset/สูตรอาหารไทย/อาหารคาว.md",
+        "sha256": "630da98092a40ef2a1c12b17cd225729bbe608e357bb3c9957f2e4451632a27d"
+      },
+      {
+        "path": "dataset/สูตรอาหารไทย/เครื่องดื่ม.md",
+        "sha256": "3953d49b203687c676005505920c481b630ec74d4eaa6df40225924dfc7a35ac"
+      },
+      {
+        "path": "dataset/สูตรอาหารไทย/เครื่องเคียง.md",
+        "sha256": "1312f914ce36ab1dcd92e240be855427d1c1a16f7994109a2cb447ce2d010273"
+      }
+    ]
+  },
   "embedding": {
     "model_id": "intfloat/multilingual-e5-small",
-    "revision": null,
-    "dimension": null
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "dimension": 384,
+    "passage_prefix": "passage: ",
+    "query_prefix": "query: ",
+    "normalize": true
   },
-  "chunking": null,
-  "artifacts": {},
-  "index": null,
-  "packages": {}
+  "chunking": {
+    "version": "recipe-structure-v1",
+    "max_input_tokens": 384,
+    "long_window_overlap_tokens": 64,
+    "chunk_count": 1438
+  },
+  "artifacts": {
+    "documents": {
+      "file": "documents.jsonl",
+      "sha256": "0a4bc5a2cb26a0d4155219c0800e8d4a9d55bb704499b24f233315358e9837b8"
+    },
+    "chunks": {
+      "file": "chunks.jsonl",
+      "sha256": "a7207b0cd945a4b723b88025cad8bfa4d8e10ffc7bf41b9396fb320f022717d6"
+    },
+    "lexical": {
+      "file": "lexical.json",
+      "sha256": "11a6532e3cd2a91bcce42f3a98aea8ff6f0ccae8fe10a5f1d29951b7c142e009"
+    }
+  },
+  "packages": {
+    "transformers": "4.57.6",
+    "huggingface-hub": "0.36.2",
+    "sentence-transformers": "5.7.0",
+    "torch": "2.15.0",
+    "numpy": "1.26.4",
+    "pythainlp": "5.4.0",
+    "rank-bm25": "0.2.2",
+    "qdrant-client": "1.16.2"
+  },
+  "index": {
+    "collection_name": "food_recipes_6732bd353ace7500",
+    "point_count": 1438,
+    "distance": "Cosine",
+    "indexed_at": "2026-11-16T05:41:58.296610+00:00",
+    "qdrant_server_version": "1.16.2",
+    "lexical_engine": "newmm",
+    "bm25_k1": 1.5,
+    "bm25_b": 0.75
+  }
 }
