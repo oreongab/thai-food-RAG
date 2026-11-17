@@ -149,8 +149,9 @@ class RetrievalService:
         return self._collapse(hits, limit)
 
     def _dense(self, query: str, pool: int, limit: int) -> list[dict[str, Any]]:
+        # BGE-M3 ไม่ใช้ query prefix
         vector = self.embedding_model.encode(
-            f"query: {query.strip()}",
+            query.strip(),
             normalize_embeddings=True,
             convert_to_numpy=True,
         ).tolist()

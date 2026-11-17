@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "stage": "indexed",
-  "build_id": "6732bd353ace7500482070486bee9ec7c62c0102e00990b74dfabb5797a3319b",
-  "prepared_at": "2026-11-15T13:32:10.165594+00:00",
+  "stage": "not_built",
+  "build_id": null,
+  "prepared_at": null,
   "corpus": {
     "sha256": "9689a38a4f8c16782400186992c3f2e977f3a66fd675d659be8f7ddde0acf40e",
     "recipe_count": 1329,
@@ -70,51 +70,42 @@
     ]
   },
   "embedding": {
-    "model_id": "intfloat/multilingual-e5-small",
-    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
-    "dimension": 384,
-    "passage_prefix": "passage: ",
-    "query_prefix": "query: ",
+    "model_id": "BAAI/bge-m3",
+    "revision": "main",
+    "dimension": 1024,
+    "passage_prefix": "",
+    "query_prefix": "",
     "normalize": true
   },
   "chunking": {
     "version": "recipe-structure-v1",
-    "max_input_tokens": 384,
+    "max_input_tokens": 512,
     "long_window_overlap_tokens": 64,
-    "chunk_count": 1438
+    "chunk_count": null
   },
   "artifacts": {
     "documents": {
       "file": "documents.jsonl",
-      "sha256": "0a4bc5a2cb26a0d4155219c0800e8d4a9d55bb704499b24f233315358e9837b8"
+      "sha256": null
     },
     "chunks": {
       "file": "chunks.jsonl",
-      "sha256": "a7207b0cd945a4b723b88025cad8bfa4d8e10ffc7bf41b9396fb320f022717d6"
+      "sha256": null
     },
     "lexical": {
       "file": "lexical.json",
-      "sha256": "11a6532e3cd2a91bcce42f3a98aea8ff6f0ccae8fe10a5f1d29951b7c142e009"
+      "sha256": null
     }
   },
   "packages": {
-    "transformers": "4.57.6",
-    "huggingface-hub": "0.36.2",
-    "sentence-transformers": "5.7.0",
-    "torch": "2.15.0",
-    "numpy": "1.26.4",
-    "pythainlp": "5.4.0",
-    "rank-bm25": "0.2.2",
-    "qdrant-client": "1.16.2"
+    "transformers": null,
+    "huggingface-hub": null,
+    "sentence-transformers": null,
+    "torch": null,
+    "numpy": null,
+    "pythainlp": null,
+    "rank-bm25": null,
+    "qdrant-client": null
   },
-  "index": {
-    "collection_name": "food_recipes_6732bd353ace7500",
-    "point_count": 1438,
-    "distance": "Cosine",
-    "indexed_at": "2026-11-16T05:41:58.296610+00:00",
-    "qdrant_server_version": "1.16.2",
-    "lexical_engine": "newmm",
-    "bm25_k1": 1.5,
-    "bm25_b": 0.75
-  }
+  "index": null
 }

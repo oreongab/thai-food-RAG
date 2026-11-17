@@ -51,7 +51,7 @@ docker run --rm --name thai-food-qdrant \
 
 ## วิธีค้นของ baseline
 
-- เลือก `intfloat/multilingual-e5-small` เป็นจุดเริ่มที่ขนาดเล็ก รองรับหลายภาษาและให้เวกเตอร์ 384 มิติ ใช้ `passage: ` กับเอกสารและ `query: ` กับคำถามตาม model card การเลือกนี้ยังไม่ได้ยืนยันด้วย benchmark ภาษาไทยของโปรเจกต์
+- ใช้ `BAAI/bge-m3` เป็น embedding model — รองรับหลายภาษา ให้เวกเตอร์ 1024 มิติ และรับ sequence ยาวสูงสุด 8192 tokens **ไม่ใช้ passage/query prefix** ต่างจาก E5 — ทั้งเอกสารและคำถาม encode โดยตรงไม่ต้องเติม prefix
 - ขนาดเริ่มต้น 384 tokens นับรวม prefix/ชื่อเมนู สูตรสั้นเก็บทั้งบท สูตรยาวแบ่งตามหัวข้อหรือย่อหน้าก่อน ใช้ overlap 64 tokens เฉพาะย่อหน้ายาวที่ต้องตัดเป็น windows และไม่ให้ chunk ข้ามสูตร
 - ตารางสั้นเก็บทั้งบล็อก ตารางยาวแบ่งตามแถวและทำซ้ำหัวตาราง หากหนึ่งแถวยังเกินงบหรือรูปแบบตารางผิดจะหยุดแจ้งก่อน embed ข้อความเต็มยังอยู่ใน documents และถูกส่งกลับมาใช้ตอนตอบ
 - BM25 ใช้ `PyThaiNLP newmm` และ `BM25Okapi(k1=1.5, b=0.75)`; dense ใช้ cosine กับเวกเตอร์ที่ normalize แล้ว; hybrid รวมอันดับแบบ RRF ที่ระดับสูตรด้วย `rrf_k=60`
@@ -87,7 +87,7 @@ LLM ส่งสูตรเต็มสูงสุด 3 บทภายใต�
 
 ## เอกสารทางการที่ใช้ประกอบโค้ด
 
-- [E5 model card: prefixes และขนาดเวกเตอร์](https://huggingface.co/intfloat/multilingual-e5-small)
+- [BGE-M3 model card: ขนาดเวกเตอร์และวิธีใช้](https://huggingface.co/BAAI/bge-m3)
 - [Sentence Transformers: model และ encode](https://www.sbert.net/docs/package_reference/sentence_transformer/model.html)
 - [Qdrant quickstart](https://qdrant.tech/documentation/quickstart/) และ [server 1.16.3](https://github.com/qdrant/qdrant/releases/tag/v1.16.3)
 - [PyThaiNLP tokenization](https://pythainlp.org/docs/5.1/api/tokenize.html) และ [rank_bm25](https://github.com/dorianbrown/rank_bm25)

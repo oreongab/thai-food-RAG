@@ -99,7 +99,7 @@ allowlist สำหรับ corpus ที่เลือกประกอบ�
 - **Python และ Jupyter Notebook** — ตรวจแหล่งข้อมูล จัดรูปแบบ และตรวจคลัง Markdown
 - **PyThaiNLP** — ใช้ `newmm` ตัดคำสำหรับ BM25 ในโค้ด baseline
 - **BM25/การค้นคำ** — baseline สำหรับจับชื่อและวัตถุดิบที่ตรงกัน
-- **Sentence Transformers / multilingual-e5-small** — embedding baseline ที่ใช้ `passage:`/`query:` แยกตามหน้าที่; เลือกโมเดลและขนาด chunk ขั้นสุดท้ายหลัง benchmark ภาษาไทย
+- **Sentence Transformers / bge-m3** — embedding model `BAAI/bge-m3` ให้เวกเตอร์ 1024 มิติ รองรับ sequence ยาวสูงสุด 8192 tokens **ไม่ใช้ passage/query prefix** ทั้งเอกสารและคำถาม encode โดยตรง
 - **Qdrant** — โค้ด baseline สร้างและค้น dense index ผ่าน Docker โดยเก็บข้อมูลใน `backend/retrieval/qdrant_storage/`; ไม่ commit vector data
 - **LLM provider interface** — มี Typhoon adapter สำหรับตอบจากสูตรที่ค้นได้ อ่าน API key จาก `.env` ฝั่ง backend
 - **Backend API และเว็บภาษาไทย** — เป็นงานถัดจาก notebook baseline
