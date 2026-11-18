@@ -1,15 +1,15 @@
-# ผลการประเมิน RAG
+﻿# ผลการประเมิน RAG
 
-โฟลเดอร์นี้เก็บผลหลังรันระบบจริง เช่นอันดับสูตร รายงาน nDCG@5, Pooled Recall@20 และ MRR@10 พร้อมเวอร์ชัน corpus และ configuration ที่ใช้
+โฟลเดอร์นี้ใช้เก็บผล retrieval rankings, metrics และ latency หลังมี ground truth ที่ผ่านการตรวจแล้ว
 
-ชุดคำถามและข้อมูลสำหรับผู้ตรวจอยู่ที่ [evaluation/](../../evaluation/README.md) แยกจากรายงานผล:
+ชุดคำถามและข้อมูลตั้งต้นอยู่ที่ [evaluation/](../../evaluation/README.md):
 
-- [คำถาม dev](../../evaluation/questions/dev.csv) และ [คำถาม test](../../evaluation/questions/test.csv) มีเพียง `ข้อ,คำถาม`
-- ระดับความยากและ qrels อยู่ใน `evaluation/annotations/` และไม่ป้อนเข้าโมเดล
-- ใช้ `backend/retrieval/04_evaluate_retrieval.ipynb` คำนวณจากผลค้นจริง โดยบันทึกผลแต่ละ run ที่นี่
+- [คำถาม dev](../../evaluation/questions/dev.csv) และ [คำถาม test](../../evaluation/questions/test.csv)
+- ระดับความยากและ qrels อยู่ใน `evaluation/annotations/`; qrels dev 2,197 คู่และ test 111 คู่ผ่าน AI review หนึ่งรอบ (`Codex (AI)`) แล้ว แต่ยังไม่ใช่ฉันทามติผู้ตรวจมนุษย์และยังเป็น seed pool ที่ไม่ครอบคลุมทั้ง corpus
+- ใช้ `backend/retrieval/04_evaluate_retrieval.ipynb` คำนวณจาก rankings ที่ได้จาก notebook 03
 
-03 จะสร้าง `runs/{dev,test}/{run_id}/` เมื่อเปิด `RUN_BATCH=True` ภายในมี `rankings_{bm25,dense,hybrid}.csv` และ `run_manifest.json` จากการค้นจริง 04 จะเพิ่ม `metrics.csv`, `per_query.csv` และ `evaluation.json` ใน run เดียวกัน ส่วนไฟล์สำหรับผู้ตรวจอยู่ที่ `evaluation/annotations/review_pool_{session}_{run_id}.csv` แยกจากรายงาน
+## สถานะปัจจุบัน
 
-review pool มีคำถามสำหรับให้คนอ่านประกอบการตรวจเท่านั้น ไม่ถูกป้อนกลับเข้า retriever หรือ LLM ผู้ตรวจกรอกคะแนน 0–3 และสถานะ approved; ค่าไม่ทราบคงว่าง/N/A ผลที่ใช้ร่างต้องมี label_mode=provisional_draft
+ยังไม่มีผล benchmark ที่ถือเป็น ground truth evaluation ได้ ผล dev, rankings, metrics, latency และกราฟจาก run ก่อนจัดทำ ground truth ถูกถอนและลบแล้ว จากนั้นสร้าง local dev review pool คืนจาก cached retrieval artifacts เพื่อทำ annotation: ครบ 2,195 คู่แล้ว แต่ `review_status=pending` และยังต้องตรวจ pool นี้ก่อนใช้เป็น benchmark ส่วน seed qrels dev 2,197 คู่และ test 111 คู่ผ่าน AI review หนึ่งรอบ (`Codex (AI)`) แล้ว แต่ไม่ใช่ฉันทามติจากผู้ตรวจมนุษย์ test split ยังไม่มี retrieval run และ qrels test ยังต้องขยายด้วย candidate ที่ได้จาก run ก่อนสรุป metric ไฟล์ review pool ถูกละเว้นจาก Git
 
-ปัจจุบันยังไม่มีผล benchmark ของระบบจริง โค้ด notebook รอบ baseline ยังไม่ถูกรัน
+หลัง human review ให้ตรวจว่ารายการ candidate ตรงกับ dev run ที่จะใช้ (pool ที่สร้างคืนอาจต่างจาก Qdrant approximate ranking) แล้วค่อยรัน retrieval batch บน dev และ evaluator 04 ใหม่
