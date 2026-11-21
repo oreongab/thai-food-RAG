@@ -1,0 +1,96 @@
+# รายงานทดลองการแบ่ง chunk สำหรับ RAG สูตรอาหาร
+
+## สรุปผล
+
+ผลที่ดีที่สุดในชุด dev ที่มี qrels 60 ข้อ คือ
+**full recipe + heading-context chunk และ hybrid RRF**
+
+- nDCG@5: 0.5171
+- Pooled Recall@20: 0.6356
+- MRR@10: 0.6855
+- P@5: 0.3400
+- Strict Hit@1: 0.5000
+
+ถ้ากำหนดให้วัดเฉพาะ dense embedding แทน hybrid,
+**full recipe + heading-context chunk** ได้:
+
+- nDCG@5: 0.5105
+- Pooled Recall@20: 0.5976
+- MRR@10: 0.6727
+- P@5: 0.3167
+- Strict Hit@1: 0.5667
+
+Dense อย่างเดียวที่ดีที่สุดรองลงคือ
+**full recipe + paragraph chunk**:
+
+- nDCG@5: 0.5113
+- Pooled Recall@20: 0.6065
+- MRR@10: 0.6577
+- P@5: 0.3167
+- Strict Hit@1: 0.5333
+
+ดังนั้นแนะนำให้เก็บทั้งสูตรเต็มและสร้าง chunk ย่อยตามบริบทหัวข้อหรือย่อหน้า
+และใช้ RRF รวม dense กับ BM25 สำหรับ ranking สุดท้าย
+
+## วิธีทดลอง
+
+- Corpus: สูตรใน 15 ไฟล์ จำนวน 1,329 สูตร
+- Evaluation: 60 ข้อใน dev session
+- Labels: ใช้เฉพาะ approved qrels ของ dev
+- Embedding: `intfloat/multilingual-e5-small`
+- BM25: `PyThaiNLP newmm`, k1=1.5, b=0.75
+- Hybrid: Reciprocal Rank Fusion, rrf_k=60
+- การรวมผล chunk กลับเป็นระดับสูตร: ใช้คะแนน chunk สูงสุดต่อสูตร
+
+ไม่ใช้ test session ในการปรับ strategy หรือเลือกผล
+
+## ผลเปรียบเทียบ strategy
+
+| Strategy | Retrieval | nDCG@5 | Recall@20 | MRR@10 | P@5 | Strict Hit@1 |
+|---|---|---:|---:|---:|---:|---:|
+| Full recipe | Dense | 0.4986 | 0.5973 | 0.6253 | 0.3167 | 0.5000 |
+| Full recipe | BM25 | 0.3729 | 0.5116 | 0.5126 | 0.2333 | 0.3333 |
+| Heading chunk | Dense | 0.4818 | 0.6056 | 0.6119 | 0.3067 | 0.4500 |
+| Paragraph chunk | Dense | 0.4896 | 0.6047 | 0.6256 | 0.3067 | 0.5000 |
+| Full + heading | Dense | 0.4894 | 0.6152 | 0.6256 | 0.3067 | 0.4833 |
+| Full + paragraph | Dense | 0.5113 | 0.6065 | 0.6577 | 0.3167 | 0.5333 |
+| Heading with title | Dense | 0.4900 | 0.5920 | 0.6207 | 0.3167 | 0.4667 |
+| Full + heading-context | Dense | 0.5105 | 0.5976 | 0.6727 | 0.3167 | 0.5667 |
+| Full + heading-context | RRF | 0.5171 | 0.6356 | 0.6855 | 0.3400 | 0.5000 |
+| Full | RRF | 0.5165 | 0.6263 | 0.6869 | 0.3400 | 0.5167 |
+| Full + paragraph | RRF | 0.5143 | 0.6503 | 0.6802 | 0.3233 | 0.4833 |
+| Full + heading | RRF | 0.5019 | 0.6512 | 0.6590 | 0.3267 | 0.4500 |
+
+## การตัดสินกลยุทธ์
+
+1. ไม่ใช้ heading-only หรือ paragraph-only เพราะลด nDCG@5 และ P@5
+2. Full recipe ควรเก็บเสมอเพื่อให้ LLM และ citation ได้ส่วนผสมกับวิธีปรุงครบ
+3. เพิ่ม chunk ย่อยเพื่อช่วย retrieval โดยมีชื่อสูตร หมวด ประเภท และหัวข้อ H3 ร่วมกับเนื้อหา
+4. สำหรับประโยชน์หลายประเด็น ให้ใช้ทั้ง full recipe และ paragraph/heading-context chunks
+5. ใช้ RRF สำหรับ ranking สุดท้ายถ้า run BM25 และ dense
+
+## รูปแบบ chunk ที่แนะนำ
+
+- `document`/`recipe`:
+  เก็บเนื้อสูตรเต็มพร้อม `recipe_key`, `title`, `category`, `meal_type`, `path`
+- `chunk_full`:
+  embedding จาก full recipe พร้อม passage prefix
+- `chunk_context`:
+  ข้อความย่อหน้าหรือตามบล็อกพร้อมชื่อสูตรและหัวข้อ H3 ข้างต้น
+- ห้าม chunk คร่อมสูตร
+- เมื่อ chunk ย่อยยาวเกินงบ ให้ตัดด้วยตัวตัดคำและ overlap แต่ไม่ตัดกลางจุดวัตถุดิบหรือวิธีปรุง
+- Tables ควรคง header และข้อมูลที่เกี่ยวข้องใน chunk เดียว
+
+## ข้อจำกัด
+
+- คะแนน dev เป็นปรับตั้งค่าเท่านั้น ไม่ควรใช้เป็น human gold standard
+- จำนวน qrels ไม่ครอบคลุมทั้ง corpus และมีคำตอบที่ AI review ยังอาจเปลี่ยนได้
+- Experiment นี้ยังไม่ได้ทำ paired significance test หรือรัน test session
+- Dense และ BM25 ยังไม่ได้ constraint reranking, ingredient parser หรือ reranker
+- ผลเปรียบเทียบใช้โมเดลเดียวคือ `intfloat/multilingual-e5-small`
+
+## ขั้นถัดไป
+
+ก่อนรันระบบจริง ให้ใช้กลยุทธ์ full + heading-context เป็น config หลัก
+จากนั้นเพิ่ม BM25 และ dense ด้วย RRF ใน notebook ที่สร้างดัชนี
+ห้ามเปลี่ยนหรือเพิ่มเนื้อหา Markdown ต้นฉบับ
