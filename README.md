@@ -99,8 +99,9 @@ allowlist สำหรับ corpus ที่เลือกประกอบ�
 - **Python และ Jupyter Notebook** — ตรวจแหล่งข้อมูล จัดรูปแบบ และตรวจคลัง Markdown
 - **PyThaiNLP** — ใช้ `newmm` ตัดคำสำหรับ BM25 ในโค้ด baseline
 - **BM25/การค้นคำ** — baseline สำหรับจับชื่อและวัตถุดิบที่ตรงกัน
-- **Sentence Transformers / multilingual-e5-small** — embedding baseline ที่ใช้ `passage:`/`query:` แยกตามหน้าที่; เลือกโมเดลและขนาด chunk ขั้นสุดท้ายหลัง benchmark ภาษาไทย
-- **Qdrant** — โค้ด baseline สร้างและค้น dense index ผ่าน Docker โดยเก็บข้อมูลใน `backend/retrieval/qdrant_storage/`; ไม่ commit vector data
+- **Sentence Transformers / bge-m3** — embedding model `BAAI/bge-m3` ให้เวกเตอร์ 1024 มิติ รองรับ sequence ยาวสูงสุด 8192 tokens **ไม่ใช้ passage/query prefix** ทั้งเอกสารและคำถาม encode โดยตรง
+- **Qdrant** — เก็บเวกเตอร์ dense index สำหรับค้นคืนความหมาย รองรับทั้ง persistent local directory (`backend/retrieval/qdrant_storage_local/`) และผ่าน Docker container (`backend/retrieval/qdrant_storage/`)
+- **FastAPI Backend Retrieval API** — มี API service ใน `backend/src/food_rag/api/app.py` ให้บริการ endpoint `/health` และ `/search` สำหรับค้นคืนสูตรอาหารแบบ hybrid (BM25 + BGE-M3 Dense RRF) พร้อม citation และเนื้อหาสูตรเต็ม
 - **LLM provider interface** — มี Typhoon adapter สำหรับตอบจากสูตรที่ค้นได้ อ่าน API key จาก `.env` ฝั่ง backend
 - **Backend API และเว็บภาษาไทย** — เป็นงานถัดจาก notebook baseline
 
@@ -118,10 +119,22 @@ Embedding สำหรับค้นความหมายและ LLM ส�
 
 ติดตั้งด้วย Python 3.10 ขึ้นไป: `python -m pip install -e ".[notebooks,rag]"` คัดลอก `.env.example` เป็น `.env` เมื่อยังไม่มีไฟล์นี้ เติม API key ด้วยตนเอง แล้วเริ่ม Qdrant ตาม [คู่มือ baseline](backend/retrieval/README.md)
 
+### การเรียกใช้งาน Backend API
+
+เมื่อรัน index เรียบร้อย สามารถเปิด Backend Retrieval API ได้ทันที:
+
+```sh
+QDRANT_PATH=backend/retrieval/qdrant_storage_local \
+  uvicorn food_rag.api.app:app --app-dir backend/src --reload
+```
+
+- `GET /health` ตรวจสอบสถานะความพร้อมและจำนวนสูตร/chunk ในระบบ
+- `GET /search?q=ไข่กับข้าว&mode=hybrid&limit=5` ค้นคืนสูตรอาหาร (รองรับ mode `hybrid`, `bm25`, `dense`)
+
 | ลำดับ | Notebook | หน้าที่ |
 |---|---|---|
-| 1 | [01_prepare_documents](backend/retrieval/01_prepare_documents.ipynb) | อ่าน Markdown ตรวจซ้ำ โหลด tokenizer และแบ่ง chunk |
-| 2 | [02_build_indexes](backend/retrieval/02_build_indexes.ipynb) | โหลด embedding model สร้างเวกเตอร์/BM25 และบันทึก Qdrant |
+| 1 | [01_prepare_documents](backend/retrieval/01_prepare_documents.ipynb) | อ่าน Markdown ตรวจซ้ำ โหลด BGE-M3 tokenizer และแบ่ง chunk (512 tokens) |
+| 2 | [02_build_indexes](backend/retrieval/02_build_indexes.ipynb) | โหลด BGE-M3 model สร้างเวกเตอร์ 1024 มิติ/BM25 และบันทึก Qdrant |
 | 3 | [03_search_recipes](backend/retrieval/03_search_recipes.ipynb) | ค้น BM25/dense/hybrid รวมผลเป็นสูตรและบันทึก context |
 | 4 | [grounded_answers](backend/llm/grounded_answers.ipynb) | จัด prompt เรียก Typhoon และแสดงคำตอบพร้อม citation |
 | แยกประเมิน | [04_evaluate_retrieval](backend/retrieval/04_evaluate_retrieval.ipynb) | อ่านผล batch จาก 03 สร้าง pool ให้ตรวจและคำนวณสาม metric |

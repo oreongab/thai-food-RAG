@@ -17,3 +17,4 @@ backend/retrieval/*.tmp
 .ipynb_checkpoints/
 backend/retrieval/qdrant_storage/**
 !backend/retrieval/qdrant_storage/.gitkeep
+backend/retrieval/qdrant_storage_local/**
