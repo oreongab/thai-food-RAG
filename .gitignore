@@ -8,6 +8,12 @@ __pycache__/
 data/raw/*
 !data/raw/.gitkeep
 backend/retrieval/documents.jsonl
+backend/retrieval/chunks.jsonl
 backend/retrieval/vectors.npy
 backend/retrieval/lexical.json
-backend/retrieval/index_manifest.json
+backend/retrieval/retrieved_context.json
+backend/retrieval/model_cache/
+backend/retrieval/*.tmp
+.ipynb_checkpoints/
+backend/retrieval/qdrant_storage/**
+!backend/retrieval/qdrant_storage/.gitkeep

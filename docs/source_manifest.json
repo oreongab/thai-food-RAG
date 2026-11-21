@@ -2,11 +2,12 @@
   "clean_outputs": {
     "database": "none",
     "format": "UTF-8 Markdown cookbook",
-    "canonical_source_of_truth": "Markdown chapters in dataset/{สูตรอาหารทั่วไป,สูตรอาหารไทย,สูตรอาหารนานาชาติ}/",
+    "canonical_source_of_truth": "Markdown chapters in the three core directories plus dataset/MenuFusion.md; do not index dataset/สูตรอาหารฟิวชั่น/ as a second representation.",
     "recipe_categories": [
       "สูตรอาหารทั่วไป",
       "สูตรอาหารไทย",
-      "สูตรอาหารนานาชาติ"
+      "สูตรอาหารนานาชาติ",
+      "MenuFusion"
     ],
     "meal_type_files": [
       "อาหารคาว.md",
@@ -31,13 +32,14 @@
       "dataset/สูตรอาหารไทย/ของหวาน.md",
       "dataset/สูตรอาหารไทย/อาหารคาว.md",
       "dataset/สูตรอาหารไทย/เครื่องดื่ม.md",
-      "dataset/สูตรอาหารไทย/เครื่องเคียง.md"
+      "dataset/สูตรอาหารไทย/เครื่องเคียง.md",
+      "dataset/MenuFusion.md"
     ],
     "markdown_sha256": {
       "dataset/สูตรอาหารทั่วไป/ของทานเล่น.md": "c4c28d05799f7753e8c546a9b5f21ca8d6fed97205400e1ef52707be225a4f06",
       "dataset/สูตรอาหารทั่วไป/ของหวาน.md": "48fd35e80c1ab0ef9f07faf2ff89c07ffc750f2eb446779f8f237e43abcc8bad",
       "dataset/สูตรอาหารทั่วไป/อาหารคาว.md": "366045769ac2fd85fedba5cb6168ac4f12d6eb194e19fc88f134973774900cb4",
-      "dataset/สูตรอาหารทั่วไป/เครื่องดื่ม.md": "1625cf6733d9c6abda3fbc42ba65c5b59f0aa2d3b6d02bea3f4de3de1b5f98e3",
+      "dataset/สูตรอาหารทั่วไป/เครื่องดื่ม.md": "86b1c2363acbfc7f1f4179d1e6dd11a17054866ce86da522e410a876ab57558b",
       "dataset/สูตรอาหารนานาชาติ/ของทานเล่น.md": "ebeeb4c7d4f118ec6ed44412ac0cd60717147d21ccbe74f8c9c9842214a752ad",
       "dataset/สูตรอาหารนานาชาติ/ของหวาน.md": "3f6ccd2e14594ae72094e69977384ef0fef08ae97b3efcb33ce1a988a1abf140",
       "dataset/สูตรอาหารนานาชาติ/อาหารคาว.md": "3552e52482da5c6b3ffaab50bb2d72ca4ab0bb48c8ff5d262c52d4977b1156b6",
@@ -47,12 +49,13 @@
       "dataset/สูตรอาหารไทย/ของหวาน.md": "8d0e1e1345b66ede1bca313a315106ef612783f0548489540b72fba3ff90e21a",
       "dataset/สูตรอาหารไทย/อาหารคาว.md": "630da98092a40ef2a1c12b17cd225729bbe608e357bb3c9957f2e4451632a27d",
       "dataset/สูตรอาหารไทย/เครื่องดื่ม.md": "3953d49b203687c676005505920c481b630ec74d4eaa6df40225924dfc7a35ac",
-      "dataset/สูตรอาหารไทย/เครื่องเคียง.md": "1312f914ce36ab1dcd92e240be855427d1c1a16f7994109a2cb447ce2d010273"
+      "dataset/สูตรอาหารไทย/เครื่องเคียง.md": "1312f914ce36ab1dcd92e240be855427d1c1a16f7994109a2cb447ce2d010273",
+      "dataset/MenuFusion.md": "1b2efd511e9d7d9b08e06e0db6a5a1dfd865b5e6bbac5946dae725982d288364"
     }
   },
   "counts": {
     "chokf_raw_rows": 1023,
-    "final_recipe_count": 1299,
+    "final_recipe_count": 1329,
     "parsed_before_deduplication": 1354,
     "project_authored_general_mockup_recipes": 50,
     "pythainlp_raw_rows": 159,
@@ -61,7 +64,7 @@
     "wikibooks_en_saved_translation_pairs": 100,
     "wikibooks_en_selected_recipe_pages": 112,
     "wikibooks_th_pinned_pages": 30,
-    "markdown_file_count": 14,
+    "markdown_file_count": 15,
     "recipes_before_final_same_dish_review": 1304,
     "additional_same_dish_records_merged": 5,
     "source_records_in_migration_map": 1355,
@@ -73,10 +76,11 @@
     "wikibooks_en_mapped_recipe_pages": 99,
     "wikibooks_en_excluded_candidate_pages": 1,
     "menufusion_pdf_pages": 94,
-    "menufusion_pdf_menus_pending_ingestion": 30
+    "menufusion_pdf_menus_pending_ingestion": 0,
+    "final_menufusion_recipe_count": 30
   },
   "manifest_version": 1,
-  "policy": "Markdown chapters under the three explicitly allowlisted categories are the canonical recipe corpus. MenuFusion transcript/candidate chapters, raw sources, source attribution, revisions, checksums, duplicate decisions and migration history stay outside RAG until approved. The preparation notebook validates and deterministically sorts whole existing chapters without rewriting prose. Project-authored mockup recipes have no in-corpus status warning by owner direction; their unreviewed and untested state is documented in the quality report outside RAG. Separate CSV/JSONL recipe corpora and dataset/metadata are not retained.",
+  "policy": "Selected corpus: the three core Markdown categories (1,299 chapters) plus dataset/MenuFusion.md (30 headings). The alternative fusion recipe directory, reports, raw sources and evaluation data are excluded from RAG inputs. The preparation notebook validates each source format separately and does not rewrite the book.",
   "sources": [
     {
       "dataset": "PyThaiNLP Thai Food Recipe v1.0",
@@ -128,8 +132,8 @@
       "isbn": "978-616-443-087-7",
       "source_page_url": "https://inmu.mahidol.ac.th/th/freebook/",
       "source_pdf_url": "https://inmu.mahidol.ac.th/uploads_file/freebook/MenuFusion_FreeBook.pdf",
-      "declared_license": "No explicit open reuse license identified in the inspected PDF or listing page; review pending.",
-      "license_review": "No explicit open reuse license was identified in the inspected PDF or official listing page. The source PDF was previously committed/pushed at the owner’s explicit request; the transcript and candidate chapter files remain outside the approved 1,299-recipe RAG allowlist pending rights review and deduplication.",
+      "declared_license": "No explicit open reuse license identified in the inspected PDF or listing page; user separately confirmed permission for project use.",
+      "license_review": "The user confirmed permission for project use. The book transcript is the selected representation. The previous duplicate review compared the alternate fusion chapter files with the 1,299 core chapters; normalized book titles were checked separately and have no exact title matches. Full sentence-by-sentence verification and cooking tests remain incomplete.",
       "acquisition_method": "User-provided PDF tracked in Git at the owner's explicit request; digital text layer inspected with pdftotext, PyMuPDF, rendered page review, and a one-page Tesseract OCR trial.",
       "source_file": {
         "path": "dataset/MenuFusion_FreeBook.pdf",
@@ -158,8 +162,8 @@
         "selected_pages_without_selectable_text": 18,
         "no_text_page_visual_review": "All 18 pages without selectable text in PDF pages 10-82 were visually checked and contain food photographs or dividers, not recipe text; OCR is not needed for those pages."
       },
-      "ingestion_status": "pending_rights_review_text_validation_and_deduplication",
-      "canonical_recipe_count_includes_this_source": false,
+      "ingestion_status": "transcript_selected_for_1329_recipe_corpus",
+      "canonical_recipe_count_includes_this_source": true,
       "requested_printed_pages_inclusive": [
         9,
         81
@@ -186,15 +190,18 @@
         "recipe_count": 30,
         "nutrition_table_count": 30,
         "cleaning_status": "Text-layer transcript keeps the book sequence and narrative layout: category/menu titles, source-style component and cooking-method labels, grouped ingredient prose, numbered steps, and horizontal Markdown nutrition tables. Visually confirmed spacing, glyph, fraction, and identified layout repairs; full sentence-by-sentence recipe audit remains incomplete.",
-        "canonical_rag_input": false,
-        "rights_review_complete": false,
-        "deduplication_complete": false
+        "canonical_rag_input": true,
+        "rights_review_complete": true,
+        "deduplication_complete": false,
+        "rights_review_method": "User confirmed permission for project use; detailed terms are not stored in the repository.",
+        "title_duplicate_check_complete": true,
+        "deduplication_note": "Normalized title comparison completed; full content-level comparison of the transcript with all core recipes is not complete."
       },
       "candidate_recipe_directory": {
         "path": "dataset/สูตรอาหารฟิวชั่น/",
         "recipe_count": 30,
         "canonical_rag_input": false,
-        "reason": "Pending source reuse review and deduplication against the canonical corpus."
+        "reason": "Alternate representation is excluded to avoid indexing the same menu names twice; some recipe content differs from the selected transcript."
       }
     },
     {
@@ -1487,7 +1494,7 @@
     "currently_present_in_workspace": true
   },
   "data_quality_summary": {
-    "unique_recipe_titles": 1299,
+    "unique_recipe_titles": 1329,
     "methods_under_200_characters": 649,
     "recipes_missing_ingredients_or_method": 0,
     "malformed_source_quantity_count": 1,
@@ -1498,8 +1505,9 @@
       "50 project-authored mockups have no in-corpus status warning and have not been individually reviewed or cooking-tested.",
       "Wikibooks English-derived translations have not all received human review.",
       "One translated Wikibooks candidate remains outside the 1,304-record canonical input pending species/conservation review.",
-      "MenuFusion FreeBook has 30 candidate menus pending rights review, recipe-level content verification, and deduplication; they are not included in the 1,299 Markdown corpus."
+      "MenuFusion transcript contains 30 selected menus; normalized titles have no exact core title match. The earlier content-level duplicate review covered the alternate recipe chapters; full transcript verification and cooking tests remain incomplete."
     ],
-    "candidate_pdf_menus_not_in_master": 30
+    "candidate_pdf_menus_not_in_master": 0,
+    "methods_under_200_scope": "1,299 chapters in three core categories; MenuFusion transcript not assessed by the same section-length rule."
   }
 }
