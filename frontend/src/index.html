@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คลังสูตรอาหาร RAG</title>
+  <!-- Google Fonts & Tailwind CSS CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-white text-slate-800 min-h-screen font-sans antialiased">
+
+  <!-- Header แบบมินิมอล -->
+  <header class="border-b border-slate-100 py-4 px-6 flex items-center justify-between max-w-5xl mx-auto">
+    <div class="flex items-center gap-2">
+      <span class="text-xl">🍲</span>
+      <span class="font-semibold text-slate-800 tracking-tight">คลังสูตรอาหาร RAG</span>
+    </div>
+    <span class="text-xs text-slate-400">1,329 เมนู</span>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-3xl mx-auto px-4 pt-12 pb-24">
+
+    <!-- Title & Subtitle -->
+    <div class="text-center mb-8">
+      <h1 class="text-2xl font-semibold text-slate-900 mb-1">ค้นหาสูตรอาหาร</h1>
+      <p class="text-xs text-slate-400">ค้นด้วยชื่อเมนู วัตถุดิบที่มี หรือรสชาติที่ต้องการ</p>
+    </div>
+
+    <!-- Search Input -->
+    <form id="search-form" class="relative mb-4">
+      <div class="flex items-center bg-slate-50 hover:bg-slate-100/80 focus-within:bg-white focus-within:ring-2 focus-within:ring-slate-900/10 rounded-2xl border border-slate-200 transition-all p-1.5">
+        <span class="pl-3.5 pr-2 text-slate-400 text-sm">🔍</span>
+        <input
+          type="text"
+          id="query-input"
+          placeholder="พิมพ์ เช่น หมู, แตงโมปลาแห้ง, หรือ ของหวานเย็น..."
+          class="w-full bg-transparent py-2.5 px-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
+          autocomplete="off"
+        />
+        <button
+          type="submit"
+          class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-5 py-2.5 rounded-xl transition-all">
+          ค้นหา
+        </button>
+      </div>
+    </form>
+
+    <!-- Category Pills -->
+    <div class="flex flex-wrap items-center justify-center gap-1.5 mb-8" id="category-filters">
+      <button type="button" data-category="" class="cat-pill px-3 py-1 rounded-lg text-xs font-medium transition-all bg-slate-900 text-white">
+        ทั้งหมด
+      </button>
+      <button type="button" data-category="สูตรอาหารไทย" class="cat-pill px-3 py-1 rounded-lg text-xs font-medium transition-all text-slate-500 hover:text-slate-800 hover:bg-slate-100">
+        อาหารไทย
+      </button>
+      <button type="button" data-category="สูตรอาหารนานาชาติ" class="cat-pill px-3 py-1 rounded-lg text-xs font-medium transition-all text-slate-500 hover:text-slate-800 hover:bg-slate-100">
+        นานาชาติ
+      </button>
+      <button type="button" data-category="สูตรอาหารฟิวชั่น" class="cat-pill px-3 py-1 rounded-lg text-xs font-medium transition-all text-slate-500 hover:text-slate-800 hover:bg-slate-100">
+        ฟิวชั่น
+      </button>
+      <button type="button" data-category="สูตรอาหารทั่วไป" class="cat-pill px-3 py-1 rounded-lg text-xs font-medium transition-all text-slate-500 hover:text-slate-800 hover:bg-slate-100">
+        ทั่วไป
+      </button>
+    </div>
+
+    <!-- แถบเมนูเตรียมพร้อม LLM (แสดงสถานะชัดเจนว่ายังไม่ได้ต่อ LLM และไม่ทำงานอัตโนมัติ) -->
+    <div class="mb-8 border border-slate-200/80 rounded-2xl p-4 bg-slate-50/50 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="text-base text-slate-400">🤖</span>
+        <div>
+          <div class="text-xs font-medium text-slate-700 flex items-center gap-2">
+            <span>ผู้ช่วยสรุปสูตรอาหาร (LLM)</span>
+            <span class="text-[10px] text-slate-400 bg-slate-200/60 px-2 py-0.5 rounded-full font-normal">ยังไม่ได้เชื่อมต่อ</span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-0.5">ส่วนนี้เตรียมไว้สำหรับต่อเข้ากับ LLM ใน Phase 3 (ปัจจุบันยังไม่เปิดใช้งาน)</div>
+        </div>
+      </div>
+      <button
+        type="button"
+        disabled
+        class="text-xs font-medium px-3.5 py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed whitespace-nowrap">
+        เร็วๆ นี้
+      </button>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading-spinner" class="text-center py-6 hidden">
+      <span class="inline-block animate-pulse text-xs text-slate-400">กำลังค้นหาในคลัง 1,329 สูตร...</span>
+    </div>
+
+    <!-- Results Count -->
+    <div id="results-count" class="text-xs text-slate-400 mb-4 px-1 hidden"></div>
+
+    <!-- Results List -->
+    <div id="results-list" class="space-y-4">
+      <!-- Recipe Items -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="text-center py-12 hidden">
+      <p class="text-xs text-slate-400">ไม่พบสูตรที่ตรงกับคำค้นหา ลองใช้คำค้นอื่นดูครับ</p>
+    </div>
+
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
