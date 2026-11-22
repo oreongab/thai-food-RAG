@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pythainlp.tokenize import word_tokenize
 import chromadb
 from chromadb.utils import embedding_functions
+from sentence_transformers import CrossEncoder
 
 # ตั้งค่า Path
 BASE_DIR = Path(__file__).resolve().parents[4]
@@ -22,7 +23,7 @@ BM25_PATH = INDEX_DIR / "bm25_index.pkl"
 CHROMA_PATH = INDEX_DIR / "chroma_db"
 FRONTEND_DIR = BASE_DIR / "frontend" / "src"
 
-app = FastAPI(title="Thai Food Recipe Search API")
+app = FastAPI(title="Thai Food Recipe Search API with BGE-M3 and Reranker")
 
 app.add_middleware(
     CORSMiddleware,
@@ -32,7 +33,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# โหลด Index รอไว้ในหน่วยความจำ
+# 1. โหลด BM25 Index
 print("Loading BM25 Index...")
 with open(BM25_PATH, "rb") as f:
     bundle = pickle.load(f)
@@ -40,13 +41,25 @@ bm25 = bundle["bm25"]
 documents = bundle["documents"]
 doc_map = {doc["id"]: doc for doc in documents}
 
-print("Loading ChromaDB Collection...")
+# 2. โหลด ChromaDB Collection (BAAI/bge-m3)
+print("Loading ChromaDB Collection (BAAI/bge-m3)...")
 chroma_client = chromadb.PersistentClient(path=str(CHROMA_PATH))
 embedding_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
-    model_name="intfloat/multilingual-e5-base"
+    model_name="BAAI/bge-m3"
 )
-collection = chroma_client.get_collection(name="thai_recipes", embedding_function=embedding_fn)
-print(f"Backend ready with {len(documents)} recipes!")
+# รองรับ fallback ถ้ายังไม่มี thai_recipes_bge ให้ใช้ thai_recipes
+try:
+    collection = chroma_client.get_collection(name="thai_recipes_bge", embedding_function=embedding_fn)
+    print("Using ChromaDB Collection: thai_recipes_bge")
+except Exception:
+    collection = chroma_client.get_collection(name="thai_recipes", embedding_function=embedding_fn)
+    print("Fallback to ChromaDB Collection: thai_recipes")
+
+# 3. โหลด Cross-Encoder Reranker
+print("Loading Cross-Encoder Reranker (BAAI/bge-reranker-v2-m3)...")
+reranker = CrossEncoder("BAAI/bge-reranker-v2-m3")
+
+print(f"Backend ready with {len(documents)} recipes, BGE-M3 and Reranker!")
 
 def search_bm25(query: str, top_k: int = 40):
     tokens = [t.strip().lower() for t in word_tokenize(query, engine="newmm") if t.strip()]
@@ -68,7 +81,7 @@ def search_bm25(query: str, top_k: int = 40):
 def search_vector(query: str, top_k: int = 40, category: Optional[str] = None):
     where_filter = {"category": category} if category else None
     chroma_res = collection.query(
-        query_texts=[f"query: {query}"],
+        query_texts=[query],
         n_results=top_k,
         where=where_filter
     )
@@ -91,10 +104,11 @@ def search_recipes(
     meal_type: Optional[str] = Query(None, description="กรองประเภท เช่น อาหารคาว, ของหวาน"),
     top_k: int = Query(9, ge=1, le=50)
 ):
-    bm25_res = search_bm25(q, top_k=50)
-    vector_res = search_vector(q, top_k=50, category=category)
+    bm25_res = search_bm25(q, top_k=40)
+    vector_res = search_vector(q, top_k=40, category=category)
     
-    rrf_k = 60
+    # 1. Candidate Selection ผ่าน RRF (k=20)
+    rrf_k = 20
     rrf_scores = {}
     details = {}
     
@@ -121,7 +135,8 @@ def search_recipes(
             
     sorted_ids = sorted(rrf_scores.keys(), key=lambda x: rrf_scores[x], reverse=True)
     
-    results = []
+    # กรองหมวดหมู่และประเภท
+    candidates = []
     for doc_id in sorted_ids:
         info = details[doc_id]
         doc = info["doc"]
@@ -131,6 +146,36 @@ def search_recipes(
         if meal_type and doc["meal_type"] != meal_type:
             continue
             
+        candidates.append((doc_id, info))
+        if len(candidates) >= 25:
+            break
+            
+    # 2. ขั้นตอน Re-ranking ด้วย BAAI/bge-reranker-v2-m3
+    if candidates:
+        pairs = []
+        for doc_id, info in candidates:
+            doc = info["doc"]
+            doc_context = (
+                f"เมนู: {doc['recipe_name']}\n"
+                f"หมวดหมู่: {doc.get('category', '')} - {doc.get('meal_type', '')}\n"
+                f"วัตถุดิบ: {doc.get('ingredients', '')}\n"
+                f"วิธีทำ: {doc.get('instructions', '')}"
+            )
+            pairs.append([q, doc_context])
+            
+        rerank_scores = reranker.predict(pairs)
+        
+        ranked_candidates = sorted(
+            zip(candidates, rerank_scores),
+            key=lambda x: x[1],
+            reverse=True
+        )
+    else:
+        ranked_candidates = []
+        
+    results = []
+    for (doc_id, info), r_score in ranked_candidates[:top_k]:
+        doc = info["doc"]
         results.append({
             "id": doc["id"],
             "recipe_name": doc["recipe_name"],
@@ -140,15 +185,13 @@ def search_recipes(
             "ingredients": doc.get("ingredients", ""),
             "prep": doc.get("prep", ""),
             "instructions": doc.get("instructions", ""),
+            "rerank_score": round(float(r_score), 4),
             "rrf_score": round(rrf_scores[doc_id], 5),
             "bm25_rank": info["bm25_rank"],
             "vector_rank": info["vector_rank"],
-            "source": doc["metadata"].get("source", "")
+            "source": doc.get("metadata", {}).get("source", "")
         })
         
-        if len(results) >= top_k:
-            break
-            
     return {
         "query": q,
         "count": len(results),
