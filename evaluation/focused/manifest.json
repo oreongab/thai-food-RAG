@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "scope": "focused_explicit_ingredients_and_method",
+  "corpus_sha256": "9689a38a4f8c16782400186992c3f2e977f3a66fd675d659be8f7ddde0acf40e",
+  "documents_sha256": "0a4bc5a2cb26a0d4155219c0800e8d4a9d55bb704499b24f233315358e9837b8",
+  "recipe_count": 1329,
+  "query_count": 24,
+  "reviewed_pairs": 61,
+  "relevant_pairs": 41,
+  "questions_sha256": "efc606db00f4d51b3219a62c6a57382efcfefe4d81061606510e309bec6e345e",
+  "qrels_sha256": "2a3cbe95c93c621202d5f8b771de78b176b55d2087d151e25910d99c977f8638",
+  "review_scope_sha256": "0167388cab19f6de6204a3686af5d3808e2d75214c4d35189cf4f2debdb02f01"
+}
