@@ -24,29 +24,29 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def load_benchmark(documents_path):
-    manifest = json.loads((HERE / "manifest.json").read_text())
-    for name, path in (("documents", documents_path), ("questions", HERE / "questions.csv"),
-                       ("qrels", HERE / "qrels.csv"), ("review_scope", HERE / "review_scope.json")):
+def load_benchmark(documents_path, benchmark_dir=HERE):
+    manifest = json.loads((benchmark_dir / "manifest.json").read_text())
+    for name, path in (("documents", documents_path), ("questions", benchmark_dir / "questions.csv"),
+                       ("qrels", benchmark_dir / "qrels.csv"), ("review_scope", benchmark_dir / "review_scope.json")):
         if sha256(path) != manifest[f"{name}_sha256"]:
             raise ValueError(f"{name} does not match the reviewed benchmark snapshot")
     with documents_path.open(encoding="utf-8") as stream:
         documents = [json.loads(line) for line in stream if line.strip()]
     docs = {item["recipe_key"]: f"{item['title']}\n{item['body']}" for item in documents}
-    questions = read_rows(HERE / "questions.csv")
+    questions = read_rows(benchmark_dir / "questions.csv")
     ids = {row["query_id"] for row in questions}
     if (len(docs) != len(documents) or len(docs) != manifest["recipe_count"] or len(ids) != len(questions)
             or len(ids) != manifest["query_count"] or any(not row["question"].strip() for row in questions)):
         raise ValueError("Invalid corpus or questions")
     grades = defaultdict(dict)
-    rows = read_rows(HERE / "qrels.csv")
+    rows = read_rows(benchmark_dir / "qrels.csv")
     for row in rows:
         qid, key, grade = row["query_id"], row["recipe_key"], int(row["relevance"])
         if (qid not in ids or key not in docs or grade not in range(4)
                 or key in grades[qid] or not row["source_review"].strip()):
             raise ValueError(f"Invalid or duplicate judgment: {qid} / {key}")
         grades[qid][key] = grade
-    scope = json.loads((HERE / "review_scope.json").read_text())
+    scope = json.loads((benchmark_dir / "review_scope.json").read_text())
     if scope.keys() != ids:
         raise ValueError("Review scope must cover every question")
     for qid, case in scope.items():
@@ -108,14 +108,17 @@ def evaluate(rankings_path, docs, grades, positive_counts):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--documents", type=Path, default=Path("backend/retrieval/documents.jsonl"))
+    parser.add_argument("--benchmark", type=Path, default=HERE,
+                        help="Directory containing the reviewed questions, qrels and manifest")
     parser.add_argument("rankings", nargs="*", type=Path,
                         help="CSV files with query_id, rank, recipe_key")
     args = parser.parse_args()
-    docs, grades, counts = load_benchmark(args.documents)
+    docs, grades, counts = load_benchmark(args.documents, args.benchmark)
     result = {
         "query_count": len(counts),
         "known_relevant_pairs": sum(counts.values()),
         "oracle_recall_at_5": mean(min(CUTOFF, count) / count for count in counts.values()),
+        "oracle_precision_at_5": mean(min(CUTOFF, count) / CUTOFF for count in counts.values()),
         "runs": {str(path): evaluate(path, docs, grades, counts) for path in args.rankings},
     }
     print(json.dumps(result, ensure_ascii=False, indent=2))
