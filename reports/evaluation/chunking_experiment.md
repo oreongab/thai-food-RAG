@@ -109,6 +109,49 @@ Dense อย่างเดียวที่ดีที่สุดรอง�
 - ไม่มีรอบใดชนะ baseline แบบครอบคลุมทุก metric จึงคง chunk strategy เดิม
 - ไม่เปลี่ยน test หรือ qrels เป็นตัวปรับคะแนน
 
+## รอบสุดท้าย: การรวมหลาย chunk และ BGE-M3
+
+รอบสุดท้ายทดสอบทั้ง:
+
+- การรวมคะแนน top-2 ต่อสูตรแทนค่า chunk สูงสุดอย่างเดียว
+- โมเดล `BAAI/bge-m3` เทียบกับ `intfloat/multilingual-e5-small`
+- full, full+heading-context และ full+paragraph บน dev 60 ข้อ
+
+ผล top-2 บน E5:
+
+| Strategy | Dense nDCG@5 | RRF nDCG@5 | Dense Recall@20 | RRF Recall@20 | MRR@10 |
+|---|---:|---:|---:|---:|---:|
+| Full | 0.4986 | 0.5165 | 0.5973 | 0.6263 | 0.6869 |
+| Full + heading-context | 0.5134 | 0.5235 | 0.6159 | 0.6650 | 0.6986 |
+| Full + paragraph | 0.5091 | 0.5174 | 0.6196 | 0.6543 | 0.6832 |
+
+เทียบ max-chunk baseline เดิม:
+
+- Heading-context RRF nDCG@5 เพิ่มจาก `0.5059` เป็น `0.5235`
+- Heading-context RRF Recall@20 เพิ่มจาก `0.6435` เป็น `0.6650`
+- Heading-context RRF MRR@10 เพิ่มจาก `0.6958` เป็น `0.6986`
+- Full + paragraph RRF nDCG@5 เพิ่มเล็กน้อยจาก `0.5143` เป็น `0.5174`
+
+ผลนี้แสดงว่าการรวม Top-2 ชนะ baseline บางส่วน แต่ยังต่ำกว่าเป้าหมาย `0.8`
+
+ผล BGE-M3 รอบที่รันครบ full recipe:
+
+- Dense nDCG@5: `0.5814`
+- Dense Pooled Recall@20: `0.7086`
+- Dense MRR@10: `0.7215`
+- Dense P@5: `0.3600`
+- Dense Strict Hit@1: `0.5333`
+
+รอบ BGE-M3 สำหรับ chunk ย่อยถูกหยุดเพราะ encode บน CPU ใช้เวลานานเกิน
+ไม่ใช้เวลา remainder/reranker/LLM และไม่ถือเป็นผลเต็มเพื่อเปลี่ยน default
+
+สรุปสุดท้าย:
+
+- วิธีที่ดีที่สุดในรอบนี้คือ **BGE-M3 full recipe** สำหรับ nDCG/recall แต่ไม่ได้ทดสอบครบกับ chunk ย่อย
+- Top-2 ชนะ baseline บน E5 แต่ไม่ถึง `0.8`
+- การเพิ่ม chunk ย่อยแบบเดิมหลายรูปแบบยังไม่ให้ gains ครอบคลุมทุก metric
+- ไม่เปลี่ยน test qrels, corpus หรือ API เพื่อไล่คะแนน
+
 ## รูปแบบ chunk ที่แนะนำ
 
 - `document`/`recipe`:
