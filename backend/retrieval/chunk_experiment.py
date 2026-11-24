@@ -198,6 +198,8 @@ def evaluate(ranked_keys: list[str], qrels: dict[str, int]) -> dict[str, float]:
 
 
 def main() -> None:
+    # Dev-only experiment: target 60 qrels and reuse the CPU cache.
+    # This run deliberately skips test questions and reranker work.
     documents = read_jsonl(DOCUMENTS_PATH)
     if len(documents) < 1299:
         raise RuntimeError(f"Expected corpus, got {len(documents)} documents")
@@ -363,10 +365,16 @@ def main() -> None:
         )
 
     output = WORK / "chunk_experiment_results.json"
+    existing = {}
+    if output.exists():
+        existing = json.loads(output.read_text(encoding="utf-8"))
     serializable = {
         f"{strategy}/{mode}": metrics
         for (strategy, mode), metrics in all_results.items()
     }
+    # Keep older strategy rows so a focused rerun does not erase the
+    # comparison report; rows selected for this run replace old values.
+    serializable = {**existing, **serializable}
     output.write_text(
         json.dumps(serializable, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

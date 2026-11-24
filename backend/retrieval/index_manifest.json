@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "stage": "indexed",
-  "build_id": "46af9f5d042e8fddc5bbae4f59a631021add7582d7f24f5b020279fbd127de03",
-  "prepared_at": "2026-11-17T09:02:10.114536+00:00",
+  "stage": "prepared",
+  "build_id": "5bc2c62b571ed750f68654712a29beda878d5764bd8e7503d915121a935935a6",
+  "prepared_at": "2026-11-24T12:13:02.537503+00:00",
   "corpus": {
     "sha256": "9689a38a4f8c16782400186992c3f2e977f3a66fd675d659be8f7ddde0acf40e",
     "recipe_count": 1329,
@@ -72,16 +72,16 @@
   "embedding": {
     "model_id": "BAAI/bge-m3",
     "revision": "5617a9f61b028005a4858fdac845db406aefb181",
-    "dimension": 1024,
+    "dimension": null,
     "passage_prefix": "",
     "query_prefix": "",
     "normalize": true
   },
   "chunking": {
-    "version": "recipe-structure-v1",
-    "max_input_tokens": 512,
-    "long_window_overlap_tokens": 64,
-    "chunk_count": 1379
+    "version": "full-heading-context-v2",
+    "max_input_tokens": 384,
+    "long_window_overlap_tokens": 48,
+    "chunk_count": 1995
   },
   "artifacts": {
     "documents": {
@@ -90,31 +90,12 @@
     },
     "chunks": {
       "file": "chunks.jsonl",
-      "sha256": "0a3396d40943a99a918ded74e1313bd2115f2183d456d59f9a973c8f154685f0"
-    },
-    "lexical": {
-      "file": "lexical.json",
-      "sha256": "3a316a7a50e42ed079e776eae5f16f599b91262a627ecff017fb1143c04976ab"
+      "sha256": "59e78f5af5ee9248cd9e3b92156fd36f28df9e7e339ce949f8ba45843c7965f9"
     }
   },
   "packages": {
     "transformers": "4.57.6",
-    "huggingface-hub": "0.36.2",
-    "sentence-transformers": "5.7.0",
-    "torch": "2.15.0",
-    "numpy": "1.26.4",
-    "pythainlp": "5.4.0",
-    "rank-bm25": "0.2.2",
-    "qdrant-client": "1.16.2"
+    "huggingface-hub": "0.36.2"
   },
-  "index": {
-    "collection_name": "food_recipes_46af9f5d042e8fdd",
-    "point_count": 1379,
-    "distance": "Cosine",
-    "indexed_at": "2026-11-17T11:02:39.635343+00:00",
-    "qdrant_server_version": "1.16.2",
-    "lexical_engine": "newmm",
-    "bm25_k1": 1.5,
-    "bm25_b": 0.75
-  }
+  "index": null
 }

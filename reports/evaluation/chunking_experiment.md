@@ -1,15 +1,24 @@
 # รายงานทดลองการแบ่ง chunk สำหรับ RAG สูตรอาหาร
 
-## สรุปผล
+## สรุปผล (รันซ้ำในงานนี้)
 
-ผลที่ดีที่สุดในชุด dev ที่มี qrels 60 ข้อ คือ
-**full recipe + heading-context chunk และ hybrid RRF**
+รัน 60 ข้อ dev แบบ CPU-only บนโมเดลเปรียบเทียบเดิมโดยใช้เฉพาะ 3 กลยุทธ์ที่เกี่ยวข้อง:
+`full`, `full+paragraph` และ `full+heading-context-paragraph`
 
-- nDCG@5: 0.5171
-- Pooled Recall@20: 0.6356
-- MRR@10: 0.6855
-- P@5: 0.3400
-- Strict Hit@1: 0.5000
+เลือก **full recipe + heading-context chunk และ hybrid RRF** เป็น default
+เพราะวัดได้ recall และ MRR ที่ดีที่สุดในกลุ่ม hybrid ที่เพิ่มบริบทย่อย
+
+- nDCG@5: 0.5059
+- Pooled Recall@20: 0.6435
+- MRR@10: 0.6958
+- P@5: 0.3233
+- Strict Hit@1: 0.4833
+
+ต้องอ่าน trade-off คู่กับ `full` แบบ RRF:
+
+- Full RRF ได้ nDCG@5 0.5165 และ P@5 0.3400 ดีกว่า
+- Full + heading-context RRF ได้ Pooled Recall@20 0.6435 และ MRR@10 0.6958 ดีกว่า
+- Full + paragraph RRF ได้ Recall@20 0.6503 สูงสุด แต่ nDCG@5 0.5143 ต่ำกว่าฟูล
 
 ถ้ากำหนดให้วัดเฉพาะ dense embedding แทน hybrid,
 **full recipe + heading-context chunk** ได้:
@@ -55,8 +64,8 @@ Dense อย่างเดียวที่ดีที่สุดรอง�
 | Full + heading | Dense | 0.4894 | 0.6152 | 0.6256 | 0.3067 | 0.4833 |
 | Full + paragraph | Dense | 0.5113 | 0.6065 | 0.6577 | 0.3167 | 0.5333 |
 | Heading with title | Dense | 0.4900 | 0.5920 | 0.6207 | 0.3167 | 0.4667 |
-| Full + heading-context | Dense | 0.5105 | 0.5976 | 0.6727 | 0.3167 | 0.5667 |
-| Full + heading-context | RRF | 0.5171 | 0.6356 | 0.6855 | 0.3400 | 0.5000 |
+| Full + heading-context | Dense | 0.5161 | 0.6002 | 0.6677 | 0.3267 | 0.5500 |
+| Full + heading-context | RRF | 0.5059 | 0.6435 | 0.6958 | 0.3233 | 0.4833 |
 | Full | RRF | 0.5165 | 0.6263 | 0.6869 | 0.3400 | 0.5167 |
 | Full + paragraph | RRF | 0.5143 | 0.6503 | 0.6802 | 0.3233 | 0.4833 |
 | Full + heading | RRF | 0.5019 | 0.6512 | 0.6590 | 0.3267 | 0.4500 |
