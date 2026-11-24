@@ -78,6 +78,37 @@ Dense อย่างเดียวที่ดีที่สุดรอง�
 4. สำหรับประโยชน์หลายประเด็น ให้ใช้ทั้ง full recipe และ paragraph/heading-context chunks
 5. ใช้ RRF สำหรับ ranking สุดท้ายถ้า run BM25 และ dense
 
+## ผลจากรอบทดลองขยาย
+
+รอบต่อไปเพิ่มวิธี chunk แบบต่างกันและเปรียบเทียบกับ baseline
+`full+heading-context-paragraph` บน dev 60 ข้อ ชุดโมเดลและ qrels เดียวกัน
+
+| รอบ | กลยุทธ์ที่ทดลอง | Dense nDCG@5 | RRF nDCG@5 | Dense Recall@20 | RRF Recall@20 | ผล |
+|---|---|---:|---:|---:|---:|---|
+| Baseline | Full + heading-context paragraph | 0.5161 | 0.5059 | 0.6002 | 0.6435 | เป้าหมายเทียบ |
+| 1 | Sentence overlap | 0.4705 | 0.4963 | 0.5984 | 0.6089 | ไม่ชนะ |
+| 1 | Heading overlap | 0.4732 | 0.5037 | 0.5894 | 0.6301 | ไม่ชนะ |
+| 1 | Full + sentence | 0.4684 | 0.4910 | 0.6071 | 0.5998 | ไม่ชนะ |
+| 1 | Full + heading overlap | 0.4844 | 0.4915 | 0.5951 | 0.6378 | ไม่ชนะ |
+| 2 | Recursive 600 chars | 0.4746 | — | 0.6078 | — | ไม่ชนะ |
+| 2 | Recursive 1200 chars | 0.4917 | — | 0.5994 | — | ไม่ชนะ |
+| 3 | Role-aware | 0.4815 | 0.4948 | 0.6195 | 0.6291 | ไม่ชนะ |
+| 3 | Full + role | 0.4903 | 0.4935 | 0.6221 | 0.6267 | ไม่ชนะ |
+| 3 | Role dense-only | 0.4442 | 0.4788 | 0.6189 | 0.6092 | ไม่ชนะ |
+| 4 | Full + paragraph context | 0.5118 | 0.4807 | 0.6101 | 0.6306 | ไม่ชนะ |
+| 4 | Full + line context | 0.5133 | 0.4992 | 0.6049 | 0.6197 | ไม่ชนะ |
+| 5 | Full + heading window 300 chars | 0.5002 | 0.4942 | 0.5981 | 0.6493 | ไม่ชนะ nDCG/P/strict |
+| 5 | Full + heading window 600 chars | 0.4905 | 0.4939 | 0.5970 | 0.6388 | ไม่ชนะ |
+
+ผลสรุป:
+
+- หน่วย chunk ที่ใหญ่พอและตรง heading/paragraph เดิมยังดีกว่า chunk ที่ตัดเล็ก/ห่อ context ซ้ำ
+- Sentence/recursive/role/window ทำให้นDCG@5 หรือ P@5 ลดลง
+- Window 300 chars ทำให้ RRF Recall@20 สูงขึ้น 0.0058
+  แต่ dense nDCG@5 ลดจาก 0.5161 เป็น 0.5002 และ P@5 ลด
+- ไม่มีรอบใดชนะ baseline แบบครอบคลุมทุก metric จึงคง chunk strategy เดิม
+- ไม่เปลี่ยน test หรือ qrels เป็นตัวปรับคะแนน
+
 ## รูปแบบ chunk ที่แนะนำ
 
 - `document`/`recipe`:
