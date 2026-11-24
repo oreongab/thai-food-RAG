@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "scope": "five_alternatives_explicit_ingredients_and_method",
+  "recipe_count": 1329,
+  "query_count": 8,
+  "reviewed_pairs": 62,
+  "relevant_pairs": 42,
+  "documents_sha256": "0a4bc5a2cb26a0d4155219c0800e8d4a9d55bb704499b24f233315358e9837b8",
+  "questions_sha256": "ebab9562655310113a9b00c1874cbee22210df7924efa853b2086d6d9cf3c292",
+  "qrels_sha256": "ec2af2f84b7b659204ab57ced339086972b2be7a8d33b276c2515d59f05a0ee3",
+  "review_scope_sha256": "9e132b933e3bb2758d37cf4029c02d3c9cfa1adfaad6ada4c5320a52508dcfe4"
+}
