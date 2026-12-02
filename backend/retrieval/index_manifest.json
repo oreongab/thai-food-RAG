@@ -1,15 +1,134 @@
 {
   "schema_version": 1,
-  "stage": "not_built",
-  "build_id": null,
-  "corpus": null,
-  "embedding": {
-    "model_id": "intfloat/multilingual-e5-small",
-    "revision": null,
-    "dimension": null
+  "stage": "indexed",
+  "build_id": "446527089ef0b364675ed137095c9c6c4ac704703142d381c9a789b610f6e128",
+  "prepared_at": "2026-11-22T04:34:03.457767+00:00",
+  "corpus": {
+    "sha256": "9689a38a4f8c16782400186992c3f2e977f3a66fd675d659be8f7ddde0acf40e",
+    "recipe_count": 1329,
+    "files": [
+      {
+        "path": "dataset/MenuFusion.md",
+        "sha256": "1b2efd511e9d7d9b08e06e0db6a5a1dfd865b5e6bbac5946dae725982d288364"
+      },
+      {
+        "path": "dataset/สูตรอาหารทั่วไป/ของทานเล่น.md",
+        "sha256": "c4c28d05799f7753e8c546a9b5f21ca8d6fed97205400e1ef52707be225a4f06"
+      },
+      {
+        "path": "dataset/สูตรอาหารทั่วไป/ของหวาน.md",
+        "sha256": "48fd35e80c1ab0ef9f07faf2ff89c07ffc750f2eb446779f8f237e43abcc8bad"
+      },
+      {
+        "path": "dataset/สูตรอาหารทั่วไป/อาหารคาว.md",
+        "sha256": "366045769ac2fd85fedba5cb6168ac4f12d6eb194e19fc88f134973774900cb4"
+      },
+      {
+        "path": "dataset/สูตรอาหารทั่วไป/เครื่องดื่ม.md",
+        "sha256": "86b1c2363acbfc7f1f4179d1e6dd11a17054866ce86da522e410a876ab57558b"
+      },
+      {
+        "path": "dataset/สูตรอาหารนานาชาติ/ของทานเล่น.md",
+        "sha256": "ebeeb4c7d4f118ec6ed44412ac0cd60717147d21ccbe74f8c9c9842214a752ad"
+      },
+      {
+        "path": "dataset/สูตรอาหารนานาชาติ/ของหวาน.md",
+        "sha256": "3f6ccd2e14594ae72094e69977384ef0fef08ae97b3efcb33ce1a988a1abf140"
+      },
+      {
+        "path": "dataset/สูตรอาหารนานาชาติ/อาหารคาว.md",
+        "sha256": "3552e52482da5c6b3ffaab50bb2d72ca4ab0bb48c8ff5d262c52d4977b1156b6"
+      },
+      {
+        "path": "dataset/สูตรอาหารนานาชาติ/เครื่องดื่ม.md",
+        "sha256": "50afcb92e90050774fa6e85bf77b044ad892c7bbd31e5c82ea860eb7db121305"
+      },
+      {
+        "path": "dataset/สูตรอาหารนานาชาติ/เครื่องเคียง.md",
+        "sha256": "173a22127a29a4b5840b5784418fa77179b2b12d4dd7d1cfe98f0a6fb4d0b63b"
+      },
+      {
+        "path": "dataset/สูตรอาหารไทย/ของทานเล่น.md",
+        "sha256": "bdb4a393603e1007712ab1661ec69ee06ac8b57c701c9bf9b836e16a9998531c"
+      },
+      {
+        "path": "dataset/สูตรอาหารไทย/ของหวาน.md",
+        "sha256": "8d0e1e1345b66ede1bca313a315106ef612783f0548489540b72fba3ff90e21a"
+      },
+      {
+        "path": "dataset/สูตรอาหารไทย/อาหารคาว.md",
+        "sha256": "630da98092a40ef2a1c12b17cd225729bbe608e357bb3c9957f2e4451632a27d"
+      },
+      {
+        "path": "dataset/สูตรอาหารไทย/เครื่องดื่ม.md",
+        "sha256": "3953d49b203687c676005505920c481b630ec74d4eaa6df40225924dfc7a35ac"
+      },
+      {
+        "path": "dataset/สูตรอาหารไทย/เครื่องเคียง.md",
+        "sha256": "1312f914ce36ab1dcd92e240be855427d1c1a16f7994109a2cb447ce2d010273"
+      }
+    ]
   },
-  "chunking": null,
-  "artifacts": {},
-  "index": null,
-  "packages": {}
+  "embedding": {
+    "provider": "local",
+    "model_id": "BAAI/bge-m3",
+    "weights_repository": "Xenova/bge-m3",
+    "weights_file": "onnx/model_quantized.onnx",
+    "revision": "46ce10a0ac77ca4bab460d6676ba8260b33e68dc",
+    "dimension": 1024,
+    "max_input_tokens": 8192,
+    "pooling": "cls",
+    "normalized": true,
+    "runtime": "onnxruntime",
+    "quantization": "8-bit"
+  },
+  "chunking": {
+    "version": "recipe-structure-v1",
+    "max_input_tokens": 384,
+    "tokenizer_model_id": "intfloat/multilingual-e5-small",
+    "tokenizer_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "long_window_overlap_tokens": 64,
+    "chunk_count": 1437
+  },
+  "artifacts": {
+    "documents": {
+      "file": "documents.jsonl",
+      "sha256": "0a4bc5a2cb26a0d4155219c0800e8d4a9d55bb704499b24f233315358e9837b8"
+    },
+    "chunks": {
+      "file": "chunks.jsonl",
+      "sha256": "dedc7aabe315d88e500220e21f3f9b6d8491214df6efa2099c87132a59664688"
+    },
+    "lexical": {
+      "file": "lexical_bge_m3_446527089ef0b364.json",
+      "sha256": "9cc1d31b5026e7840fbe9c6f4c287fd125b32883b43ea552fb06016ccf9e3ceb"
+    },
+    "vectors": {
+      "file": "vectors_bge_m3_446527089ef0b364.npy",
+      "sha256": "4bd6029963c5b26b7ff9d14e8e0fdff68baa087d4103dd0cb5bc8a54a1ce1eae"
+    }
+  },
+  "packages": {
+    "torch": "2.15.0",
+    "onnxruntime": "1.32.0",
+    "transformers": "4.57.6",
+    "huggingface-hub": "0.36.2",
+    "numpy": "2.4.6",
+    "pythainlp": "5.4.0",
+    "rank-bm25": "0.2.2",
+    "qdrant-client": "1.20.0"
+  },
+  "index": {
+    "collection_name": "food_recipes_bge_m3_446527089ef0b364",
+    "point_count": 1437,
+    "distance": "Cosine",
+    "indexed_at": "2026-11-19T08:47:37.743015+00:00",
+    "qdrant_server_version": "1.20.1",
+    "payload_mode": "vector_and_chunk_id_only",
+    "qdrant_scope": "free-tier-cloud-confirmed",
+    "qdrant_url": "https://e44de20c-0cd2-44e5-a893-f7a0f89383ec.australia-southeast1-0.gcp.cloud.qdrant.io",
+    "lexical_engine": "newmm",
+    "bm25_k1": 1.5,
+    "bm25_b": 0.75
+  }
 }

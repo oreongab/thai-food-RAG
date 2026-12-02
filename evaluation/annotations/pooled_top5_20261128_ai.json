@@ -1,0 +1,23 @@
+{
+  "status": "ai_single_review_not_independent",
+  "method": "rank-and-method-hidden queue, reviewer had prior experiment context; source recipe body and rubric read manually",
+  "build": "446527089ef0b364675ed137095c9c6c4ac704703142d381c9a789b610f6e128",
+  "counts": {
+    "dev": 11,
+    "test": 78
+  },
+  "queue_sha256": {
+    "dev": "adde3ec6647e7dae1504779ff73715ac286244f0135b3cd30a32e622c4d9b3b0",
+    "test": "caacd635c288e3deb6dabae07413affd7e1a826f10d8e0643914382b868d7680"
+  },
+  "sha256": {
+    "evaluation/annotations/pooled_top5_20261128_ai.csv": "715a0235b8d6bbaa4495c084689d7a5c4ad3d05604e258f53696085cdb1f3e84",
+    "evaluation/annotations/qrels.csv": "9ea794194a37947f6c8f7695a06b829fa5f8232d5749ebeffb6499a74f0e4677",
+    "evaluation/annotations/cases.csv": "d32c88a1975cb1a1bbb5ab123b4ef010caf7312732871a5c17fd9619f2ea7e17",
+    "evaluation/annotations/pooled_top5_20261127.csv": "d8b24a9e1db423875a40ba59033bc697194fe77531c675627c498aeaeb53d5f6",
+    "evaluation/annotations/pooled_top5_20261127.json": "65967a19a8e17770cac93303b53ba3e45941768e27354ed2c3243bc501d99554",
+    "evaluation/questions/dev.csv": "5f78cb57d69a4c3c5c142a60d5cdccd589fa23597585197ba08e5189f7bba350",
+    "evaluation/questions/test.csv": "3d08309433aa8a3756bab20c3969c3205002d7e981bb7726998e465cf28c3720",
+    "backend/retrieval/documents.jsonl": "0a4bc5a2cb26a0d4155219c0800e8d4a9d55bb704499b24f233315358e9837b8"
+  }
+}

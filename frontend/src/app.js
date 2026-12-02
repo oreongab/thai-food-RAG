@@ -1,125 +1,273 @@
-let selectedCategory = '';
+const chatForm = document.getElementById('chat-form');
+const chatInput = document.getElementById('chat-input');
+const chatSubmit = document.getElementById('chat-submit');
+const messages = document.getElementById('chat-messages');
+const status = document.getElementById('chat-status');
+const welcome = document.getElementById('welcome');
+const scope = document.getElementById('chat-context');
+const scopeName = document.getElementById('chat-context-name');
+const category = document.getElementById('category');
+let previousRecipes = [];
+let activeRecipe = null;
+let pending = null;
+let turnContext = {};
+let request = null;
+const storageKey = 'thai-food-chat-v1';
+let turns = [];
+const mealPreferences = document.getElementById('meal-preferences');
 
-const searchForm = document.getElementById('search-form');
-const queryInput = document.getElementById('query-input');
-const resultsList = document.getElementById('results-list');
-const resultsCount = document.getElementById('results-count');
-const loadingSpinner = document.getElementById('loading-spinner');
-const emptyState = document.getElementById('empty-state');
-const categoryPills = document.querySelectorAll('.cat-pill');
-const defaultEmptyState = emptyState.textContent;
-
-function createElement(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text !== undefined && text !== null) element.textContent = String(text);
-  return element;
-}
-
-function appendRecipeField(container, label, value) {
-  if (!value) return;
-
-  const section = document.createElement('div');
-  section.appendChild(createElement('span', 'font-medium text-slate-700', label + ':'));
-  section.appendChild(createElement('p', 'mt-0.5 whitespace-pre-line leading-relaxed', value));
-  container.appendChild(section);
-}
-
-// สลับหมวดหมู่
-categoryPills.forEach((pill) => {
-  pill.addEventListener('click', () => {
-    categoryPills.forEach((categoryPill) => {
-      categoryPill.className = 'cat-pill px-3 py-1 rounded-lg text-xs font-medium transition-all text-slate-500 hover:text-slate-800 hover:bg-slate-100';
-    });
-    pill.className = 'cat-pill px-3 py-1 rounded-lg text-xs font-medium transition-all bg-slate-900 text-white';
-
-    selectedCategory = pill.dataset.category || '';
-    if (queryInput.value.trim()) {
-      performSearch(queryInput.value.trim());
-    }
-  });
-});
-
-// ดักจับการส่งฟอร์มค้นหา
-searchForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const query = queryInput.value.trim();
-  if (query) performSearch(query);
-});
-
-// ฟังก์ชันค้นหา
-async function performSearch(query) {
-  resultsList.replaceChildren();
-  emptyState.classList.add('hidden');
-  emptyState.textContent = defaultEmptyState;
-  resultsCount.classList.add('hidden');
-  loadingSpinner.classList.remove('hidden');
-
+function saveChat() {
   try {
-    let url = '/api/search?q=' + encodeURIComponent(query) + '&top_k=8';
-    if (selectedCategory) {
-      url += '&category=' + encodeURIComponent(selectedCategory);
-    }
-
-    const response = await fetch(url);
-    if (!response.ok) throw new Error('Search request failed: ' + response.status);
-    const data = await response.json();
-
-    loadingSpinner.classList.add('hidden');
-
-    if (!data.results || data.results.length === 0) {
-      emptyState.classList.remove('hidden');
-      return;
-    }
-
-    resultsCount.textContent = 'พบ ' + data.results.length + ' สูตรที่เกี่ยวข้อง';
-    resultsCount.classList.remove('hidden');
-    renderRecipes(data.results);
-  } catch (error) {
-    console.error('Search error:', error);
-    loadingSpinner.classList.add('hidden');
-    emptyState.textContent = 'ค้นหาไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
-    emptyState.classList.remove('hidden');
+    sessionStorage.setItem(storageKey, JSON.stringify({
+      turns, activeRecipe, category: category.value,
+    }));
+  } catch {
+    // The current tab can still converse when browser storage is unavailable.
+    try { sessionStorage.removeItem(storageKey); } catch {}
   }
 }
 
-// เรนเดอร์การ์ดสูตรโดยแสดงข้อมูลจาก API เป็นข้อความ
-function renderRecipes(recipes) {
-  recipes.forEach((item) => {
-    const card = createElement('article', 'border border-slate-200 rounded-xl p-4 transition-all hover:border-slate-300 bg-white');
-    const header = createElement('div', 'flex items-baseline justify-between gap-2 mb-1');
-    const name = createElement('h3', 'text-sm font-semibold text-slate-800 tracking-tight', item.recipe_name || 'ไม่ทราบชื่อเมนู');
-    const category = [item.category, item.meal_type].filter(Boolean).join(' • ');
-    header.append(name, createElement('span', 'text-[11px] text-slate-400', category));
-    card.appendChild(header);
-
-    if (item.intro) {
-      card.appendChild(createElement('p', 'text-xs text-slate-500 mb-3 leading-relaxed', item.intro));
-    }
-
-    const ingredients = createElement('div', 'text-xs text-slate-600 bg-slate-50/80 rounded-lg p-2.5 mb-2 leading-relaxed whitespace-pre-line border border-slate-100');
-    ingredients.appendChild(createElement('span', 'font-medium text-slate-700 block mb-1', 'ส่วนผสม:'));
-    ingredients.appendChild(createElement('div', '', item.ingredients || 'ดูขั้นตอนฉบับเต็ม'));
-    card.appendChild(ingredients);
-
-    const actions = createElement('div', 'flex items-center justify-between pt-1');
-    const toggleButton = createElement('button', 'text-xs text-slate-500 hover:text-slate-800 font-medium transition-colors flex items-center gap-1', 'ดูวิธีทำ ↓');
-    toggleButton.type = 'button';
-    const recipeId = createElement('span', 'text-[10px] text-slate-400', item.id || '');
-    actions.append(toggleButton, recipeId);
-    card.appendChild(actions);
-
-    const details = createElement('div', 'hidden mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600 space-y-2');
-    appendRecipeField(details, 'การเตรียม', item.prep);
-    appendRecipeField(details, 'วิธีปรุง', item.instructions);
-    appendRecipeField(details, 'แหล่งข้อมูล', item.source);
-    card.appendChild(details);
-
-    toggleButton.addEventListener('click', () => {
-      const isHidden = details.classList.toggle('hidden');
-      toggleButton.textContent = isHidden ? 'ดูวิธีทำ ↓' : 'ย่อวิธีทำ ↑';
-    });
-
-    resultsList.appendChild(card);
-  });
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
+
+function scrollToLatest() {
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function message(text, user = false) {
+  const bubble = element('article', user ? 'message user' : 'message');
+  bubble.append(element('p', 'speaker', user ? 'คุณ' : 'ผู้ช่วย'));
+  if (text) bubble.append(element('p', 'answer', text));
+  messages.append(bubble);
+  return bubble;
+}
+
+function thinkingMessage() {
+  const bubble = message();
+  const dots = element('div', 'thinking');
+  dots.setAttribute('role', 'status');
+  dots.setAttribute('aria-label', 'กำลังคิด');
+  for (let i = 0; i < 3; i += 1) dots.append(element('span'));
+  bubble.append(dots);
+  return bubble;
+}
+
+function selectRecipe(recipe) {
+  activeRecipe = recipe;
+  scope.hidden = !recipe;
+  scopeName.textContent = recipe ? 'ถามต่อจาก ' + recipe.recipe_name : '';
+  if (recipe && !chatInput.value) {
+    chatInput.placeholder = 'ถามวิธีทำ ส่วนผสม หรือการปรับสูตรนี้';
+  } else {
+    chatInput.placeholder = 'เช่น มีฟักทอง อยากทำอะไรได้บ้าง';
+  }
+}
+
+function appendField(card, label, value) {
+  if (!value) return;
+  const section = element('section');
+  section.append(element('h3', '', label), element('p', '', value));
+  card.append(section);
+}
+
+function recipeCard(recipe) {
+  const card = element('details', 'recipe');
+  card.append(element('summary', '', recipe.recipe_name));
+  appendField(card, 'เงื่อนไขที่เปลี่ยน', recipe.note);
+  appendField(card, 'ส่วนผสม', recipe.ingredients);
+  appendField(card, 'วิธีทำ', recipe.instructions);
+  const actions = element('div', 'recipe-actions');
+  const source = element('a', '', 'อ่านสูตรต้นฉบับ');
+  source.href = '/api/recipes/' + encodeURIComponent(recipe.id) + '/source';
+  source.target = '_blank';
+  source.rel = 'noopener';
+  const followUp = element('button', '', 'ถามต่อเกี่ยวกับสูตรนี้');
+  followUp.type = 'button';
+  followUp.addEventListener('click', () => {
+    selectRecipe(recipe);
+    saveChat();
+    chatInput.focus();
+  });
+  actions.append(source, followUp);
+  card.append(actions);
+  return card;
+}
+
+function showReply(data) {
+  const reply = message(data.answer);
+  if (data.citations.length) {
+    const recipes = element('div', 'recipe-list');
+    data.citations.forEach(recipe => recipes.append(recipeCard(recipe)));
+    reply.append(recipes);
+  }
+  if (data.alternatives?.length) {
+    const alternatives = element('div', 'recipe-list');
+    alternatives.append(element('p', 'recipe-label', 'ทางเลือกเมื่อยอมเปลี่ยนเงื่อนไข'));
+    data.alternatives.forEach(recipe => alternatives.append(recipeCard(recipe)));
+    reply.append(alternatives);
+  }
+  if (data.adaptations?.length) {
+    const adaptations = element('div', 'recipe-list');
+    adaptations.append(element('p', 'recipe-label', 'ข้อเสนอปรับสูตร'));
+    for (const recipe of data.adaptations) {
+      const card = element('div', 'recipe');
+      appendField(card, recipe.recipe_name, recipe.description);
+      const source = element('a', 'recipe-actions', 'ดูสูตรต้นฉบับก่อนปรับ');
+      source.href = '/api/recipes/' + encodeURIComponent(recipe.id) + '/source';
+      source.target = '_blank';
+      source.rel = 'noopener';
+      card.append(source);
+      adaptations.append(card);
+    }
+    reply.append(adaptations);
+  }
+  if (data.choices.length) {
+    const choices = element('div', 'choices');
+    data.choices.forEach(question => {
+      const button = element('button', '', question);
+      button.type = 'button';
+      button.addEventListener('click', () => send(question), { once: true });
+      choices.append(button);
+    });
+    reply.append(choices);
+  }
+  scrollToLatest();
+}
+
+function showPreferences() {
+  const parts = [];
+  if (turnContext.meal === 'soft') parts.push('อาหารเนื้อนุ่ม');
+  if (turnContext.avoid?.length) parts.push('เลี่ยง ' + turnContext.avoid.join(', '));
+  if (turnContext.allergens?.length) parts.push('แพ้ ' + turnContext.allergens.join(', '));
+  mealPreferences.textContent = parts.join(' · ');
+}
+
+async function send(value) {
+  const question = value.trim();
+  if (!question || request) return;
+  const controller = new AbortController();
+  request = controller;
+  const body = {
+    question,
+    recipe_id: activeRecipe?.id ?? null,
+    previous_recipe_ids: previousRecipes,
+    pending,
+    category: category.value || null,
+    context: turnContext,
+    history: turns.slice(-6).map(turn => ({
+      question: turn.question,
+      answer: turn.reply.answer || '',
+    })),
+  };
+  welcome.hidden = true;
+  chatInput.value = '';
+  chatSubmit.disabled = true;
+  status.textContent = '';
+  message(question, true);
+  const thinking = thinkingMessage();
+  scrollToLatest();
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(typeof data.detail === 'string' ? data.detail : 'ส่งข้อความไม่สำเร็จ');
+    }
+    if (request !== controller) return;
+    pending = data.pending;
+    turnContext = data.context || {};
+    showPreferences();
+    previousRecipes = turnContext.last_recipe_ids || data.citations.map(recipe => recipe.id);
+    selectRecipe(null);
+    turns.push({question, reply: data});
+    turns = turns.slice(-12);
+    saveChat();
+    thinking.remove();
+    showReply(data);
+  } catch (error) {
+    if (request !== controller) return;
+    status.textContent = error.message || 'ส่งข้อความไม่สำเร็จ ลองใหม่อีกครั้ง';
+    if (!chatInput.value) chatInput.value = question;
+  } finally {
+    if (request === controller) {
+      request = null;
+      thinking.remove();
+      chatSubmit.disabled = false;
+      chatInput.focus();
+    }
+  }
+}
+
+chatForm.addEventListener('submit', event => {
+  event.preventDefault();
+  send(chatInput.value);
+});
+chatInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    chatForm.requestSubmit();
+  }
+});
+welcome.querySelectorAll('[data-question]').forEach(button => {
+  button.addEventListener('click', () => send(button.dataset.question));
+});
+document.getElementById('clear-chat-context').addEventListener('click', () => {
+  selectRecipe(null);
+  saveChat();
+  chatInput.focus();
+});
+document.getElementById('new-chat').addEventListener('click', () => {
+  request?.abort();
+  request = null;
+  pending = null;
+  previousRecipes = [];
+  turnContext = {};
+  turns = [];
+  try { sessionStorage.removeItem(storageKey); } catch {}
+  showPreferences();
+  selectRecipe(null);
+  category.value = '';
+  chatInput.value = '';
+  status.textContent = '';
+  chatSubmit.disabled = false;
+  messages.replaceChildren(welcome);
+  welcome.hidden = false;
+  chatInput.focus();
+});
+
+category.addEventListener('change', saveChat);
+try {
+  const saved = JSON.parse(sessionStorage.getItem(storageKey));
+  if (saved?.turns?.length) {
+    turns = saved.turns.slice(-12);
+    const last = turns[turns.length - 1].reply;
+    turnContext = last.context || {};
+    previousRecipes = turnContext.last_recipe_ids || [];
+    pending = last.pending;
+    category.value = saved.category || '';
+    welcome.hidden = true;
+    for (const turn of turns) {
+      message(turn.question, true);
+      showReply(turn.reply);
+    }
+    selectRecipe(saved.activeRecipe || null);
+    showPreferences();
+  }
+} catch {
+  // A browser may disable storage or discard an old session.
+}
+
+fetch('/api/health').then(async response => {
+  if (!response.ok) return;
+  const { recipe_count: count } = await response.json();
+  document.getElementById('catalog-count').textContent = count.toLocaleString('th-TH') + ' สูตร';
+}).catch(() => {});

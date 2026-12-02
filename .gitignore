@@ -2,6 +2,7 @@ AGENTS.md
 .env
 .DS_Store
 .venv/
+*.egg-info/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -10,10 +11,27 @@ data/raw/*
 backend/retrieval/documents.jsonl
 backend/retrieval/chunks.jsonl
 backend/retrieval/vectors.npy
+backend/retrieval/vectors_*.npy
+backend/retrieval/vectors_*.json
+backend/retrieval/vectors_*.lock
+backend/retrieval/query_vectors_*.npz
+backend/retrieval/query_vectors_*.json
+backend/retrieval/query_vectors_*.lock
 backend/retrieval/lexical.json
+backend/retrieval/lexical_bge_m3_*.json
+backend/retrieval/local_bm25_postings.sqlite3
+backend/retrieval/local_bm25_postings.sqlite3-*
+data/indexes/
 backend/retrieval/retrieved_context.json
 backend/retrieval/model_cache/
+backend/retrieval/qdrant_storage/*
+!backend/retrieval/qdrant_storage/.gitkeep
 backend/retrieval/*.tmp
 .ipynb_checkpoints/
-backend/retrieval/qdrant_storage/**
-!backend/retrieval/qdrant_storage/.gitkeep
+backend/retrieval/query_vectors_*.npy
+reports/evaluation/runs/
+evaluation/annotations/review_pool_*.csv
+
+# ผล evaluation เก็บไว้ในเครื่อง
+/reports/evaluation/*
+!/reports/evaluation/README.md

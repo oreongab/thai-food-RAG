@@ -1,0 +1,26 @@
+{
+  "documents_sha256": "0a4bc5a2cb26a0d4155219c0800e8d4a9d55bb704499b24f233315358e9837b8",
+  "original_qrels_sha256": "9ea794194a37947f6c8f7695a06b829fa5f8232d5749ebeffb6499a74f0e4677",
+  "supplement_sha256": "d8b24a9e1db423875a40ba59033bc697194fe77531c675627c498aeaeb53d5f6",
+  "cases_sha256": "d32c88a1975cb1a1bbb5ab123b4ef010caf7312732871a5c17fd9619f2ea7e17",
+  "question_sha256": {
+    "dev": "5f78cb57d69a4c3c5c142a60d5cdccd589fa23597585197ba08e5189f7bba350",
+    "test": "3d08309433aa8a3756bab20c3969c3205002d7e981bb7726998e465cf28c3720"
+  },
+  "rankings_sha256": {
+    "dev": {
+      "api": "d6eabba4e311071f409aedd5e47f6715cbe7e2f037a0e9fbadb79290dbd59437",
+      "chunk_bm25": "f0e426ec6b46de2338b4c570f3f1928a4ebb3eaa466d82c044aa2c9491d2b06d"
+    },
+    "test": {
+      "api": "9cfafc5632f80efaf0077b2784acf9292ec3450921ae49a4e61b027cd6f72964",
+      "chunk_bm25": "e647bdc0364fbd58c3506fdee19562a562b152e0815f71dad66fab96dc986737"
+    }
+  },
+  "reviewed_pairs": {
+    "dev": 19,
+    "test": 287
+  },
+  "reviewer": "Codex (AI), single review",
+  "pool": "Previously unjudged union of top five from both methods, shuffled within query without method/rank columns."
+}
