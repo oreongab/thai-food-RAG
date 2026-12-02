@@ -20,10 +20,10 @@
 
 - อ่าน Markdown สามหมวดหลักและ transcript MenuFusion; แยกบทตามระดับหัวข้อของแต่ละแหล่ง
 - สร้าง document/chunk ในหน่วยความจำโดยใช้หมวด/ประเภทจาก path
-- ใช้ Qdrant เป็น vector-store baseline แบบ Docker local; เก็บ persistent data ที่ `backend/retrieval/qdrant_storage/` โดยไม่ commit binary/index จริง
+- การค้น semantic ใช้ Qdrant Cloud หรือ NumPy cache สำหรับ dense vectors แยกจาก lexical index ของหน้าเว็บ
 - เปรียบเทียบ BM25 ที่ผ่านการตัดคำไทยกับ dense retrieval ใน Qdrant และทดสอบการรวมอันดับก่อนกำหนด hybrid retrieval
 - สร้าง test queries ภาษาไทยสำหรับชื่อเมนู วัตถุดิบ คำเรียกหลายแบบ และคำถามเชิงความหมาย
-- เลือก chunking และ embedding จาก benchmark; Qdrant เป็นตัวเลือกฐานข้อมูลที่วางไว้ แต่จะรับเข้าการใช้งานหลังทดสอบคุณภาพค้นคืนและการกรอง
+- ปัจจุบันเว็บใช้ BGE-M3 กับ Qdrant Cloud ร่วมกับ lexical และยังต้องประเมินคุณภาพ retrieval และการกรองต่อ
 - ระบุ payload/point ID ที่สร้างซ้ำได้จาก path, ชื่อเมนูและ chunk; เก็บ corpus hash และรุ่น embedding/chunking ไว้ใน manifest ที่ติดตามใน Git
 - deduplicate exact duplicate จาก normalized content ก่อนสร้างเวกเตอร์; อย่าลบ recipe variants จากระยะเวกเตอร์เพียงอย่างเดียว
 - รวม chunk ตาม recipe key ก่อนสร้างคำตอบ; ทดลอง `fetch_k=20` และ `top_k=5` เป็นค่าเริ่มต้น โดยจำกัดหนึ่งรายการต่อกลุ่มที่ยืนยันว่าซ้ำและอนุญาตหลาย variant เมื่อผู้ใช้ขอเปรียบเทียบ

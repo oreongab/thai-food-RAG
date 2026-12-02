@@ -67,8 +67,7 @@
 │   │   ├── 03_search_recipes.ipynb
 │   │   ├── 04_evaluate_retrieval.ipynb
 │   │   ├── index_manifest.json
-│   │   └── qdrant_storage/.gitkeep
-│   ├── llm/grounded_answers.ipynb
+│   │   └── archive/neural_batch.ipynb
 │   └── src/food_rag/api/
 └── frontend/src/
 ```
@@ -98,7 +97,7 @@
 - เก็บหมวดจากชื่อโฟลเดอร์และประเภทจากชื่อไฟล์เป็น metadata ที่สร้างในหน่วยความจำ
 - ใช้ชื่อเมนูเป็นหัวข้อ และเก็บเนื้อหาบทเต็ม; ถ้ายาวให้แบ่งภายในบทด้วยหัวข้อการเตรียมหรือวิธีปรุง ห้าม chunk คาบข้ามบท
 - สร้างตำแหน่งอ้างอิงจาก `path + recipe heading`; ไม่มี ID ฝังในสูตร
-- ใช้ Qdrant เป็น vector-store baseline ผ่าน Docker ในเครื่อง; bind-mount `backend/retrieval/qdrant_storage/` ไปยัง `/qdrant/storage` และเก็บข้อมูลจริงใน persistent volume ไม่ใส่ฐานข้อมูลที่สร้างแล้วใน Git
+- เว็บ FastAPI ใช้ hybrid retrieval รวม lexical ใน memory/BM25F กับ BGE-M3 และ Qdrant Cloud ใน [คู่มือ Storage](backend/src/food_rag/storage/README.md)
 - จัดทำ payload สำหรับตำแหน่งค้นคืนเท่าที่จำเป็น: หมวด, path, ชื่อเมนู, เลข chunk และข้อความ chunk; point ID สร้างซ้ำได้จาก path/ชื่อเมนู/เลข chunk แต่ไม่ฝัง ID ในสูตรหรือแสดงต่อผู้ใช้
 - ทดลองคำค้นภาษาไทยแบบตรงและคำใกล้เคียง; เปรียบเทียบ BM25 ที่ผ่านการตัดคำไทยกับ dense search ใน Qdrant และทดสอบการรวมอันดับ เช่น RRF ก่อนเลือกวิธีค้นจริง
 - ใช้คำถามภาษาผู้ใช้ 120 ข้อใน `evaluation/questions/{dev,test}.csv` ซึ่งมีเพียง `ข้อ,คำถาม`; ระดับและ qrels อยู่ใน `evaluation/annotations/` ประเมินด้วย nDCG@5, Pooled Recall@20 และ MRR@10 หลังผู้ตรวจยืนยัน
@@ -115,7 +114,7 @@
 
 ### Phase 3 — วิเคราะห์คำถามและ LLM
 
-มีโค้ด provider interface และ Typhoon Chat Completions adapter ใน `backend/llm/grounded_answers.ipynb` แล้ว รับ context ที่ 03 ค้นได้ ตรวจเวอร์ชันและส่งสูตรเต็มภายใต้งบตัวอักษร เรียก API เฉพาะ section ที่ระบุเมื่อผู้ใช้รันเอง ยังไม่เรียกบริการหรือยืนยันคุณภาพคำตอบในงานเขียนรอบนี้
+มีโค้ด provider interface และ Typhoon Chat Completions adapter ใน `backend/src/food_rag/llm/grounded_answers.ipynb` แล้ว รับ context ที่ 03 ค้นได้ ตรวจเวอร์ชันและส่งสูตรเต็มภายใต้งบตัวอักษร เรียก API เฉพาะ section ที่ระบุเมื่อผู้ใช้รันเอง ยังไม่เรียกบริการหรือยืนยันคุณภาพคำตอบในงานเขียนรอบนี้
 
 - สร้าง intent/query parser สำหรับชื่อเมนู วัตถุดิบที่มี/ไม่ต้องการ ความเผ็ด ความง่าย เวลา และประเภทอาหาร
 - ใช้ PyThaiNLP เป็นตัวเลือกเริ่มต้นสำหรับการตัดคำ; ตรวจการแยกชื่อวัตถุดิบ คำติดกัน คำทับศัพท์ คำสะกดผิด และภาษาพูดบนชุดตัวอย่างจริง

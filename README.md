@@ -71,12 +71,12 @@ allowlist สำหรับ corpus ที่เลือกประกอบ�
 1. **ทำความเข้าใจคำถามภาษาไทย** — แยกเจตนาว่าต้องการค้นเมนูจากวัตถุดิบ ค้นชื่อสูตร หรือถามวิธีทำ พร้อมดึงเงื่อนไขอย่างประเภทอาหาร ความเผ็ด ความง่าย และเวลาที่ผู้ใช้ระบุ
 2. **ปรับรูปคำและตัดคำ** — ทำ Unicode/ช่องว่างให้สม่ำเสมอ จัดการคำสะกดหรือชื่อเรียกที่มีหลักฐาน และทดลองตัวตัดคำภาษาไทย เช่น PyThaiNLP เพื่อช่วยค้นคำวัตถุดิบและชื่อเมนู การตัดคำเป็นส่วนเตรียมดัชนี ไม่เปลี่ยนถ้อยคำในตำรา
 3. **สร้างเอกสารค้นคืนจาก Markdown** — อ่านสามโฟลเดอร์หลักและ transcript MenuFusion; สูตรหลักเริ่มที่ `##` ส่วนหนังสือเริ่มเมนูที่ `###` ใต้หมวด `##` หนึ่งเมนูเป็นหนึ่งเอกสาร หากยาวให้แบ่งภายในสูตรและรักษาตาราง/บริบท ไม่ให้ chunk คร่อมเมนู
-4. **ค้นทั้งคำตรงและความหมาย** — ใช้ Qdrant เป็น vector-store baseline ในเครื่องผ่าน Docker; เปรียบเทียบ dense retrieval กับ BM25 ที่ผ่านการตัดคำไทย และวัดผลการรวมผลค้นก่อนใช้งานจริง ไม่สมมติว่า tokenizer ทั่วไปตัดคำไทยได้เหมาะสมโดยไม่ประเมิน
+4. **ค้นทั้งคำตรงและความหมาย** — ใช้ lexical ร่วมกับ dense retrieval จาก Qdrant Cloud และประเมินผลก่อนเลือกวิธีใช้จริง
 5. **จัดอันดับตามวัตถุดิบและข้อจำกัด** — ใช้รายการวัตถุดิบในบทสูตรตรวจของที่มีและของที่ขาด ส่วนเวลาใช้กรองได้เฉพาะสูตรที่ระบุเวลาไว้จริง ค่าไม่ทราบต้องไม่ถูกตีความว่าเป็นศูนย์
 6. **เรียบเรียงคำตอบแบบยึดหลักฐาน** — ส่งสูตรที่ค้นได้ให้ LLM อธิบาย แยกวัตถุดิบที่มี/ขาด และระบุเมื่อข้อมูลไม่มี คำตอบต้องไม่สร้างปริมาณ เวลา หรือขั้นตอนใหม่แทนต้นฉบับ
-7. **ประเมิน retrieval** — ใช้คำถามภาษาไทยจำลอง วัด nDCG@5, Recall@5, Precision@5, Pooled Recall@20, MRR@10 และ latency p50/p95; ชุดนี้วัด retrieval ไม่ได้ให้คะแนนคำตอบ LLM
+7. **ประเมิน retrieval** — วัด Recall, nDCG และ MRR หลายค่า K บน dev และ test พร้อมดู Precision และจำนวนรายการที่ยังไม่มีป้าย
 
-ก่อนค้นจริงให้ตรวจสูตรซ้ำจากเนื้อหาและรวม chunk ตามสูตรแม่ ค่าเริ่มทดลองคือ `fetch_k=20` และ `top_k=5` แล้วเปรียบเทียบด้วย retrieval metrics จากชุดคำถามและ qrels ที่ผ่านการตรวจ การทดลองด้วยเฉลยร่างต้องระบุว่า provisional
+ระบบค้นผู้สมัครเพื่อส่งให้แชตตรวจเงื่อนไขก่อนเลือกแสดงสูตร Notebook 03 เก็บอันดับถึง 100 เพื่อใช้ประเมินคุณภาพต้นอันดับและความครอบคลุม
 
 ตำแหน่งอ้างอิงภายในระบบใช้เส้นทางไฟล์กับชื่อเมนู เช่น `สูตรอาหารไทย/อาหารคาว.md — ผัดซีอิ๊วหมูชิ้น` ไม่ต้องฝังรหัสเทคนิคในเนื้อหา สูตรจากเว็บไซต์เดิมตรวจย้อนกลับได้จากทะเบียนแหล่งข้อมูลแยกต่างหาก
 
@@ -86,7 +86,7 @@ allowlist สำหรับ corpus ที่เลือกประกอบ�
 
 ระดับง่ายเป็นคำขอทั่วไปทั้งค้นชื่อเมนูและบอกวัตถุดิบที่มี เช่น “มีไข่กับหมูสับ ทำอะไรกินดี” ระดับกลางเพิ่มการเข้าใจความหมายหรือความต้องการเฉพาะ เช่น “อยากกินเมนูไข่แบบไม่ต้องทอด” ระดับยากต้องรวมหลายเงื่อนไขหรือเชื่อมหลายส่วนของสูตร เช่น ต้องใช้ไข่กับหมูสับ ให้เนื้อนุ่ม ไม่ทอด และไม่ใส่นม แต่ละชุดมีระดับละ 20 ข้อ รายละเอียดและเหตุผลรายข้ออยู่ใน [คู่มือชุดทดสอบ](evaluation/README.md)
 
-ใช้ `relevance >= 2` เป็น relevant: **nDCG@5** วัดลำดับคะแนนความเกี่ยวข้อง (โจทย์แนะนำเมนู), **Recall@5** วัดสัดส่วนสูตร relevant ที่พบใน 5 อันดับแรก, **Precision@5** วัดสัดส่วน relevant ใน 5 อันดับแรก, **Pooled Recall@20** วัด relevant ใน 20 อันดับเทียบกับ judgment pool และ **MRR@10** วัดอันดับกลับของสูตร relevant ตัวแรก (โจทย์ค้นชื่อ); latency **p50/p95** แยก BM25/dense/hybrid คือเปอร์เซ็นไทล์เวลาค้น/fusion ต่อคำถามหลังมี query vector พร้อม ไม่รวม embedding API หรือ LLM generation qrels dev 2,197 คู่ผ่านการทบทวนหนึ่งรอบโดย Codex (AI); test 111 คู่ยังรอตรวจ การทบทวนนี้ไม่ใช่ฉันทามติจากผู้ตรวจมนุษย์สองคน และ judgment pool ยังไม่ครอบคลุมทั้ง corpus จึงควรขยาย pool/สุ่มตรวจโดยคนก่อนสรุป benchmark ขั้นสุดท้าย; นิยามและเงื่อนไข N/A อยู่ใน [คู่มือชุดทดสอบ](evaluation/README.md)
+การประเมินใช้ Recall เพื่อดูสัดส่วนสูตรตรงที่ค้นพบ nDCG เพื่อดูความเกี่ยวข้องตามอันดับ และ MRR เพื่อดูอันดับแรกที่พบสูตรตรง ส่วน Precision ช่วยดูสัดส่วนผลค้นที่ตรงเมื่อเลือก K ต่างกัน ป้ายที่ยังไม่ตรวจอาจทำให้คะแนนคลาดเคลื่อน และชุด test เคยถูกใช้ระหว่างพัฒนา ผลรันและรายงานรวมเก็บไว้ในเครื่อง
 
 ## คำถามที่ระบบตั้งใจรองรับ
 
@@ -97,12 +97,12 @@ allowlist สำหรับ corpus ที่เลือกประกอบ�
 ## เครื่องมือและส่วนประกอบ
 
 - **Python และ Jupyter Notebook** — ตรวจแหล่งข้อมูล จัดรูปแบบ และตรวจคลัง Markdown
-- **PyThaiNLP** — ใช้ `newmm` ตัดคำสำหรับ BM25 ในโค้ด baseline
-- **BM25/การค้นคำ** — baseline สำหรับจับชื่อและวัตถุดิบที่ตรงกัน
-- **Sentence Transformers / multilingual-e5-small** — embedding baseline ที่ใช้ `passage:`/`query:` แยกตามหน้าที่; เลือกโมเดลและขนาด chunk ขั้นสุดท้ายหลัง benchmark ภาษาไทย
-- **Qdrant** — โค้ด baseline สร้างและค้น dense index ผ่าน Docker โดยเก็บข้อมูลใน `backend/retrieval/qdrant_storage/`; ไม่ commit vector data
+- **PyThaiNLP** — ใช้ `newmm` ตัดคำภาษาไทยก่อนทำ lexical retrieval
+- **BM25/การค้นคำ** — จับชื่อ วัตถุดิบ และเนื้อหาสูตรที่ตรงกัน; Notebook 02 สร้าง BM25F index ในเครื่อง ส่วน BM25 ของเว็บใช้ memory
+- **BGE-M3** ใช้ค้นความหมายเมื่อมีโมเดลในเครื่อง ส่วน tokenizer ของ multilingual-e5-small ใช้แบ่งข้อความใน Notebook 01
+- **Qdrant** — dense index สำหรับ hybrid retrieval ในเว็บและการประเมินปัจจุบัน โดยไม่ commit vector data
 - **LLM provider interface** — มี Typhoon adapter สำหรับตอบจากสูตรที่ค้นได้ อ่าน API key จาก `.env` ฝั่ง backend
-- **Backend API และเว็บภาษาไทย** — เป็นงานถัดจาก notebook baseline
+- **FastAPI และเว็บภาษาไทย** ใช้ retrieval เดียวกับ Notebook 03 และส่งบริบทคำถามต่อเนื่องจากแท็บที่เปิดอยู่
 
 Embedding สำหรับค้นความหมายและ LLM สำหรับเรียบเรียงคำตอบเป็นคนละส่วน ต้องเลือกและประเมินแยกกัน
 
@@ -114,19 +114,68 @@ Embedding สำหรับค้นความหมายและ LLM ส�
 
 โน้ตบุ๊ก `backend/data/prepare_recipes.ipynb` ใช้ตรวจความครบและเรียงบทเดิมอย่างคงที่ ไม่สร้างร้อยแก้วใหม่หรือเขียนทับบทที่แก้ไว้
 
-## การใช้ RAG baseline
+## ติดตั้ง รันเว็บ และรัน Lab
 
-ติดตั้งด้วย Python 3.10 ขึ้นไป: `python -m pip install -e ".[notebooks,rag]"` คัดลอก `.env.example` เป็น `.env` เมื่อยังไม่มีไฟล์นี้ เติม API key ด้วยตนเอง แล้วเริ่ม Qdrant ตาม [คู่มือ baseline](backend/retrieval/README.md)
+คำสั่งทั้งหมดเริ่มจากราก repository ใช้ Python 3.10 ขึ้นไป เว็บเสิร์ฟจาก FastAPI โดยตรง
 
-| ลำดับ | Notebook | หน้าที่ |
+### 1. ติดตั้งครั้งแรก
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[notebooks,rag,web,evaluation]"
+test -f .env || cp .env.example .env
+```
+
+ชุด `rag` ติดตั้ง dependency สำหรับ BGE-M3 และ Qdrant รวม torch ตามการตรวจ version ของ manifest ปัจจุบัน ส่วน `evaluation` เพิ่มเครื่องมือทดลอง Backend อ่าน `.env` เอง; เว็บโหมดเริ่มต้นต้องมี Qdrant URL/key ตาม collection ส่วนโหมด `RETRIEVAL_WEB_MODE=lexical` ค้นในเครื่องโดยไม่ใช้ Qdrant
+
+### 2. เตรียมคลังและเปิดเว็บ
+
+```sh
+source .venv/bin/activate
+python -m nbconvert --execute --to notebook --inplace --ExecutePreprocessor.timeout=1800 backend/retrieval/01_prepare_documents.ipynb
+python -m nbconvert --execute --to notebook --inplace --ExecutePreprocessor.timeout=1800 backend/retrieval/02_build_indexes.ipynb
+python -m uvicorn food_rag.api.app:app --host 127.0.0.1 --port 8000
+```
+
+Notebook 01 อาจโหลด tokenizer E5 ในรอบแรกเพื่อแบ่ง chunk ในเครื่องนี้ไฟล์ fast tokenizer ที่แคชมีขนาดประมาณ 16 MiB รอบเตรียมคลังโหลดเฉพาะ tokenizer เมื่อมี cache แล้วใช้ `HF_HUB_OFFLINE=1` ได้
+
+เปิด [หน้าเว็บ](http://127.0.0.1:8000) และดูโหมดค้นที่ [API health](http://127.0.0.1:8000/api/health) ตัวอย่างการใช้คือพิมพ์ “มีไข่ ทำอะไรกินดี” แล้วถามต่อ “ใช้ไข่กี่ฟอง” ปุ่ม **เริ่มแชทใหม่** ใช้ล้างบริบทของแท็บ
+
+เว็บใช้ `guarded_hybrid`: ค้น lexical ด้วย BM25/BM25F แล้วผสานผล Qdrant Cloud ที่สร้างเวกเตอร์คำถามด้วย BGE-M3 ในเครื่อง โดยรักษา 10 อันดับต้นจาก lexical ตามการทดลอง ตรวจ `GET /api/health` เพื่อดูการตั้งค่า (endpoint นี้ไม่ได้ตรวจการเชื่อม Qdrant จริง) หาก Qdrant ไม่พร้อม API จะแจ้ง 503; ตั้ง `RETRIEVAL_WEB_MODE=lexical` เพื่อใช้งาน lexical อย่างเดียว SQLite BM25 postings มีไว้สำหรับการทดลอง แต่เส้นทางเว็บปัจจุบันบังคับใช้ memory แม้ตั้ง `RETRIEVAL_LOCAL_INDEX=sqlite` ส่วน BM25F ใช้ไฟล์ index ในเครื่อง `/api/chat` ตรวจเงื่อนไขเพิ่มเติมจากผลค้น คำถามทั่วไปจะ route ไป Typhoon โดยตรงและส่งประวัติล่าสุดไม่เกิน 6 turn; คำถามสูตรใช้ RAG และยังต้องอ้างสูตร
+
+### 3. เปิด Notebook และวัด dev กับ test
+
+```sh
+source .venv/bin/activate
+python -m jupyter lab
+```
+
+| ลำดับ | Notebook | ดูอะไรได้ |
 |---|---|---|
-| 1 | [01_prepare_documents](backend/retrieval/01_prepare_documents.ipynb) | อ่าน Markdown ตรวจซ้ำ โหลด tokenizer และแบ่ง chunk |
-| 2 | [02_build_indexes](backend/retrieval/02_build_indexes.ipynb) | โหลด embedding model สร้างเวกเตอร์/BM25 และบันทึก Qdrant |
-| 3 | [03_search_recipes](backend/retrieval/03_search_recipes.ipynb) | ค้น BM25/dense/hybrid รวมผลเป็นสูตรและบันทึก context |
-| 4 | [grounded_answers](backend/llm/grounded_answers.ipynb) | จัด prompt เรียก Typhoon และแสดงคำตอบพร้อม citation |
-| แยกประเมิน | [04_evaluate_retrieval](backend/retrieval/04_evaluate_retrieval.ipynb) | อ่านผล batch จาก 03 สร้าง pool ให้ตรวจและคำนวณสาม metric |
+| 01 | [Prepare](backend/retrieval/01_prepare_documents.ipynb) | งบ 384 tokens และ overlap 64 เฉพาะหน้าต่างย่อหน้ายาว |
+| 02 | [Index](backend/retrieval/02_build_indexes.ipynb) | สร้าง BM25F พร้อมตรวจ embedding และ Qdrant collection |
+| 03 | [Search](backend/retrieval/03_search_recipes.ipynb) | เรียก method เดียวกับ Backend API และบันทึกอันดับ dev/test ก่อนอ่านป้าย |
+| 04 | [Run Eval](backend/retrieval/04_evaluate_retrieval.ipynb) | อ่านผลค้นจาก 03 แล้วแสดงตาราง Precision, Recall, nDCG, MRR ที่ @1/@3/@5/@10/@20/@100 |
+| 05 | [Compare](backend/retrieval/05_compare_retrieval.ipynb) | แสดงกราฟ dev และ test ใน Notebook พร้อมคะแนนทศนิยม |
+| LLM | [Grounded Answers](backend/llm/grounded_answers.ipynb) | ใช้ `retrieved_context.json` ที่เตรียมไว้ ตั้ง `LLM_RUN_TYPHOON=1` เฉพาะตอนที่ต้องการเรียก Typhoon โดย Notebook 03 ปัจจุบันยังไม่สร้างไฟล์นี้อัตโนมัติ |
 
-แต่ละไฟล์แบ่ง section และ cell ตามขั้นตอน โหลดโมเดลเฉพาะที่ใช้ และไม่เรียก notebook ก่อนหน้าซ้ำโดยอัตโนมัติ การเขียน baseline รอบนี้ยังไม่รัน notebook ไม่ดาวน์โหลดโมเดลหรือสร้างดัชนี และไม่เรียก API จึงยังไม่มีผลยืนยันการทำงานหรือคะแนน benchmark จริง
+รันประเมินจาก terminal หลังเตรียมคลังได้เช่นกัน
+
+```sh
+HF_HUB_OFFLINE=1 python -m nbconvert --execute --to notebook --inplace --ExecutePreprocessor.timeout=1800 \
+  backend/retrieval/02_build_indexes.ipynb backend/retrieval/03_search_recipes.ipynb \
+  backend/retrieval/04_evaluate_retrieval.ipynb backend/retrieval/05_compare_retrieval.ipynb
+```
+
+Notebook 03 เก็บอันดับก่อนอ่าน qrels ใน `reports/evaluation/search_runs/` และ Notebook 04 วัดผลใน `reports/evaluation/notebook_runs/` Notebook 05 แสดงผลล่าสุดและเทียบผลเก่าเมื่อมีไฟล์เปรียบเทียบอยู่ในเครื่อง รายงานรวมไม่อยู่ใน repository ดูขั้นตอนใน [Retrieval Lab](backend/retrieval/README.md)
+
+### 4. สร้างใหม่และล้างผลชั่วคราว
+
+- **อัปเดตแพ็กเกจ** เปิด `.venv` แล้วใช้คำสั่งติดตั้งในข้อ 1 ซ้ำ หากต้องการ environment ใหม่ ให้ปิดเว็บและ Jupyter แล้วเปลี่ยนชื่อ `.venv` เป็น `.venv-backup` ก่อนสร้างใหม่
+- **สร้างเอกสารหรือ BM25F ใหม่** รัน 01 แล้ว 02 ตามลำดับ Notebook 02 สร้างดัชนี BM25F และตรวจ Qdrant collection เดิมแบบอ่านอย่างเดียว หาก corpus เปลี่ยน ต้องสร้าง dense collection รุ่นใหม่ก่อนใช้งาน
+- **เตรียม corpus รุ่นใหม่แยกจาก Qdrant ที่ใช้อยู่** ตั้ง `RETRIEVAL_PREPARE_DIR=data/indexes/staging` ตอนรัน 01 แล้วตรวจ corpus และดัชนีใหม่ก่อนสลับ manifest
+- **ล้างผลทดลองเก่า** ย้ายเฉพาะโฟลเดอร์ run ที่เลือกจาก `reports/evaluation/notebook_runs/` หรือ `comparisons/` ไปเก็บสำรอง ป้ายและคำถามอยู่ใน `evaluation/` คนละตำแหน่ง
 
 ## โครงสร้างโครงการ
 
@@ -146,18 +195,29 @@ backend/
 │   ├── 02_build_indexes.ipynb
 │   ├── 03_search_recipes.ipynb
 │   ├── 04_evaluate_retrieval.ipynb
-│   ├── index_manifest.json    # template ก่อน build; เก็บรุ่นและ hashes เมื่อรัน
-│   └── qdrant_storage/.gitkeep  # ที่เก็บข้อมูล persistent ในเครื่อง; ไฟล์ฐานข้อมูลถูกละเว้นจาก Git
-├── llm/grounded_answers.ipynb
-└── src/food_rag/api/
+│   ├── 05_compare_retrieval.ipynb
+│   ├── archive/
+│   └── index_manifest.json    # ข้อมูลรุ่นคลังและ collection
+└── src/food_rag/
+    ├── search/      # runtime สำหรับ tokenizer, BM25 และตรวจหลักฐาน
+    ├── chat/        # context และ preference ของบทสนทนา
+    ├── llm/         # prompt และ Typhoon runtime (notebook อยู่ที่ backend/llm/)
+    ├── storage/     # Qdrant และ SQLite adapters
+    ├── providers/   # adapters สำหรับบริการภายนอก
+    └── api/         # FastAPI
 
-data/raw/                   # raw/local ตามสิทธิ์และ .gitignore
+data/                       # raw/ และ indexes/ ในเครื่อง
 dataset/                    # คลัง Markdown หลักสำหรับ RAG
-docs/                       # ภาพรวม แบบข้อมูล แหล่งข้อมูล และแผนงาน
-reports/data_quality/       # ผลตรวจและประวัติย้ายสูตร
-evaluation/                # คำถามสองคอลัมน์ และ annotations แยกสำหรับผู้ตรวจ
-reports/evaluation/         # ผลวัดหลังรันระบบจริง
-frontend/src/               # ขอบเขตเว็บสำหรับงานระยะถัดไป
+docs/                    # ภาพรวม แบบข้อมูล แหล่งข้อมูล และแผนงาน
+evaluation/
+    ├── questions/           # คำถาม dev/test
+    ├── annotations/         # qrels และ audit
+    ├── experiments/         # CLI runners สำหรับสร้างซ้ำผลเดิม
+    └── review/              # เครื่องมือทบทวนป้าย แยกจาก retrieval
+reports/
+    ├── data_quality/        # ผลตรวจและประวัติย้ายสูตร
+    └── evaluation/          # ผลวัดหลังรันระบบจริง
+frontend/src/                # เว็บค้นสูตรและแชท
 ```
 
 ## เอกสารประกอบ
@@ -170,3 +230,10 @@ frontend/src/               # ขอบเขตเว็บสำหรับ�
 - [รายงานคุณภาพข้อมูล](reports/data_quality/data_quality_report.md)
 - [ชุดคำถามและวิธีประเมิน retrieval](evaluation/README.md)
 - [Source manifest](docs/source_manifest.json)
+
+
+### โมเดลและ collection สำหรับเครื่องใหม่
+
+BGE-M3 ONNX quantized ใช้ไฟล์ weights ประมาณ 570 MB และต้องเตรียมไว้ใน `backend/retrieval/model_cache/` ก่อนรัน Notebook 02 หรือค้น Qdrant โดยดาวน์โหลดโมเดลและ tokenizer ที่ตรึง revision ได้ด้วยคำสั่ง `python -c 'from food_rag.search.embeddings import BGEEncoder; BGEEncoder("backend/retrieval/model_cache")'` เว็บใช้ collection ที่ระบุใน `backend/retrieval/index_manifest.json` และ endpoint ใน `.env` ต้องตรงกับ manifest ส่วน Notebook 02 ตรวจ collection เดิมและสร้าง BM25F ในเครื่อง ปัจจุบันยังไม่มีขั้นสร้างและอัปโหลด Qdrant collection ใหม่ หากไม่มี collection ตาม manifest โหมด `RETRIEVAL_WEB_MODE=lexical` ใช้ค้นในเครื่องได้หลังเตรียมเอกสารและ BM25F
+
+ตัว manifest บันทึก revision และรุ่นแพ็กเกจที่ใช้สร้าง index โดย runtime ตรวจให้ตรงกัน หากใช้เครื่องอื่นต้องติดตั้งรุ่นที่ตรงกับ manifest ก่อนค้น dense
