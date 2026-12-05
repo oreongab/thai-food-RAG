@@ -41,7 +41,16 @@ function scrollToLatest() {
 function message(text, user = false) {
   const bubble = element('article', user ? 'message user' : 'message');
   bubble.append(element('p', 'speaker', user ? 'คุณ' : 'ผู้ช่วย'));
-  if (text) bubble.append(element('p', 'answer', text));
+  if (text) {
+    const answer = element('p', 'answer');
+    const cleanText = user ? text : text.replace(/\[S\d+\]/g, '').trim();
+    const parts = user ? [cleanText] : cleanText.split(/(\*\*[^*\n]+\*\*)/g);
+    for (const part of parts) {
+      const bold = !user && part.startsWith('**') && part.endsWith('**') && part.length > 4;
+      answer.append(bold ? element('strong', '', part.slice(2, -2)) : document.createTextNode(part));
+    }
+    bubble.append(answer);
+  }
   messages.append(bubble);
   return bubble;
 }
@@ -70,44 +79,30 @@ function selectRecipe(recipe) {
 function appendField(card, label, value) {
   if (!value) return;
   const section = element('section');
-  section.append(element('h3', '', label), element('p', '', value));
+  section.append(element('h3', '', label), element('p', '', value.replace(/\[S\d+\]/g, '').trim()));
   card.append(section);
 }
 
-function recipeCard(recipe) {
-  const card = element('details', 'recipe');
-  card.append(element('summary', '', recipe.recipe_name));
-  appendField(card, 'เงื่อนไขที่เปลี่ยน', recipe.note);
-  appendField(card, 'ส่วนผสม', recipe.ingredients);
-  appendField(card, 'วิธีทำ', recipe.instructions);
-  const actions = element('div', 'recipe-actions');
+function recipeSource(recipe) {
   const source = element('a', '', 'อ่านสูตรต้นฉบับ');
   source.href = '/api/recipes/' + encodeURIComponent(recipe.id) + '/source';
   source.target = '_blank';
   source.rel = 'noopener';
-  const followUp = element('button', '', 'ถามต่อเกี่ยวกับสูตรนี้');
-  followUp.type = 'button';
-  followUp.addEventListener('click', () => {
-    selectRecipe(recipe);
-    saveChat();
-    chatInput.focus();
-  });
-  actions.append(source, followUp);
-  card.append(actions);
-  return card;
+  source.textContent += ': ' + recipe.recipe_name;
+  return source;
 }
 
 function showReply(data) {
   const reply = message(data.answer);
   if (data.citations.length) {
-    const recipes = element('div', 'recipe-list');
-    data.citations.forEach(recipe => recipes.append(recipeCard(recipe)));
-    reply.append(recipes);
+    const sources = element('div', 'recipe-actions');
+    data.citations.forEach(recipe => sources.append(recipeSource(recipe)));
+    reply.append(sources);
   }
   if (data.alternatives?.length) {
     const alternatives = element('div', 'recipe-list');
     alternatives.append(element('p', 'recipe-label', 'ทางเลือกเมื่อยอมเปลี่ยนเงื่อนไข'));
-    data.alternatives.forEach(recipe => alternatives.append(recipeCard(recipe)));
+    data.alternatives.forEach(recipe => alternatives.append(recipeSource(recipe)));
     reply.append(alternatives);
   }
   if (data.adaptations?.length) {
@@ -116,11 +111,7 @@ function showReply(data) {
     for (const recipe of data.adaptations) {
       const card = element('div', 'recipe');
       appendField(card, recipe.recipe_name, recipe.description);
-      const source = element('a', 'recipe-actions', 'ดูสูตรต้นฉบับก่อนปรับ');
-      source.href = '/api/recipes/' + encodeURIComponent(recipe.id) + '/source';
-      source.target = '_blank';
-      source.rel = 'noopener';
-      card.append(source);
+      card.append(recipeSource(recipe));
       adaptations.append(card);
     }
     reply.append(adaptations);
@@ -167,7 +158,7 @@ async function send(value) {
   chatInput.value = '';
   chatSubmit.disabled = true;
   status.textContent = '';
-  message(question, true);
+  const userMessage = message(question, true);
   const thinking = thinkingMessage();
   scrollToLatest();
 
@@ -195,6 +186,7 @@ async function send(value) {
     showReply(data);
   } catch (error) {
     if (request !== controller) return;
+    userMessage.remove();
     status.textContent = error.message || 'ส่งข้อความไม่สำเร็จ ลองใหม่อีกครั้ง';
     if (!chatInput.value) chatInput.value = question;
   } finally {

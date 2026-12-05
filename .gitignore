@@ -6,6 +6,9 @@ AGENTS.md
 __pycache__/
 *.py[cod]
 .pytest_cache/
+node_modules/
+frontend/test-results/
+frontend/playwright-report/
 data/raw/*
 !data/raw/.gitkeep
 backend/retrieval/documents.jsonl

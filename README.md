@@ -152,7 +152,9 @@ Notebook 01 อาจโหลด tokenizer E5 ในรอบแรกเพื
 
 เปิด [หน้าเว็บ](http://127.0.0.1:8000) และดูโหมดค้นที่ [API health](http://127.0.0.1:8000/api/health) ตัวอย่างการใช้คือพิมพ์ “มีไข่ ทำอะไรกินดี” แล้วถามต่อ “ใช้ไข่กี่ฟอง” ปุ่ม **เริ่มแชทใหม่** ใช้ล้างบริบทของแท็บ
 
-เว็บใช้ `guarded_hybrid`: ค้น lexical ด้วย BM25/BM25F แล้วผสานผล Qdrant Cloud ที่สร้างเวกเตอร์คำถามด้วย BGE-M3 ในเครื่อง โดยรักษา 10 อันดับต้นจาก lexical ตามการทดลอง ตรวจ `GET /api/health` เพื่อดูการตั้งค่า (endpoint นี้ไม่ได้ตรวจการเชื่อม Qdrant จริง) หาก Qdrant ไม่พร้อม API จะแจ้ง 503; ตั้ง `RETRIEVAL_WEB_MODE=lexical` เพื่อใช้งาน lexical อย่างเดียว SQLite BM25 postings มีไว้สำหรับการทดลอง แต่เส้นทางเว็บปัจจุบันบังคับใช้ memory แม้ตั้ง `RETRIEVAL_LOCAL_INDEX=sqlite` ส่วน BM25F ใช้ไฟล์ index ในเครื่อง `/api/chat` ตรวจเงื่อนไขเพิ่มเติมจากผลค้น คำถามทั่วไปจะ route ไป Typhoon โดยตรงและส่งประวัติล่าสุดไม่เกิน 6 turn; คำถามสูตรใช้ RAG และยังต้องอ้างสูตร
+เว็บใช้ `guarded_hybrid`: ค้น lexical ด้วย BM25/BM25F แล้วผสานผล Qdrant Cloud ที่สร้างเวกเตอร์คำถามด้วย BGE-M3 ในเครื่อง โดยรักษา 10 อันดับต้นจาก lexical ตามการทดลอง ตรวจ `GET /api/health` เพื่อดูการตั้งค่า (endpoint นี้ไม่ได้ตรวจการเชื่อม Qdrant จริง) หาก Qdrant ไม่พร้อม API จะแจ้ง 503; ตั้ง `RETRIEVAL_WEB_MODE=lexical` เพื่อใช้งาน lexical อย่างเดียว SQLite BM25 postings มีไว้สำหรับการทดลอง แต่เส้นทางเว็บปัจจุบันบังคับใช้ memory แม้ตั้ง `RETRIEVAL_LOCAL_INDEX=sqlite` ส่วน BM25F ใช้ไฟล์ index ในเครื่อง Qdrant collection ปัจจุบันเก็บ dense vectors การใช้ BM25 ใน Qdrant ต้องสร้าง sparse index และประเมิน tokenizer ภาษาไทยกับอันดับใหม่ก่อนนำมาแทน
+
+เมื่อมี Typhoon API ระบบใช้ประวัติล่าสุดสูงสุด 6 turn แยกคำถามทั่วไปและคำถามสูตร คำถามเชิงแนวคิดด้านอาหารและน้ำหนักใช้ความรู้ทั่วไปของ LLM โดยไม่ค้นสูตร ส่วนคำถามที่ระบุวัตถุดิบหรือสูตรใช้ retrieval; หากถามผลต่อน้ำหนักของสูตรใดโดยเฉพาะ LLM วิเคราะห์เชิงคุณภาพจากส่วนผสม/วิธีปรุงและความรู้ทั่วไป โดยแยกจากข้อเท็จจริงในสูตรและไม่แต่งตัวเลขโภชนาการ คำตอบที่อ้างสูตรมีลิงก์ต้นฉบับ การตรวจด้วยโมเดลยังอาจผิดพลาด [รายละเอียด API](backend/src/food_rag/api/README.md)
 
 ### 3. เปิด Notebook และวัด dev กับ test
 
@@ -168,7 +170,7 @@ python -m jupyter lab
 | 03 | [Search](backend/retrieval/03_search_recipes.ipynb) | เรียก method เดียวกับ Backend API และบันทึกอันดับ dev/test ก่อนอ่านป้าย |
 | 04 | [Run Eval](backend/retrieval/04_evaluate_retrieval.ipynb) | อ่านผลค้นจาก 03 แล้วแสดงตาราง Precision, Recall, nDCG, MRR ที่ @1/@3/@5/@10/@20/@100 |
 | 05 | [Compare](backend/retrieval/05_compare_retrieval.ipynb) | แสดงกราฟ dev และ test ใน Notebook พร้อมคะแนนทศนิยม |
-| LLM | [Grounded Answers](backend/llm/grounded_answers.ipynb) | ใช้ `retrieved_context.json` ที่เตรียมไว้ ตั้ง `LLM_RUN_TYPHOON=1` เฉพาะตอนที่ต้องการเรียก Typhoon โดย Notebook 03 ปัจจุบันยังไม่สร้างไฟล์นี้อัตโนมัติ |
+| LLM | [Grounded Answers](backend/llm/grounded_answers.ipynb) | ดูตัวอย่างผลค้นและ prompt ที่เว็บใช้ ตั้ง `LLM_RUN_TYPHOON=1` เพื่อเรียกแชทจริง และตั้ง `LLM_RUN_FOLLOWUP=1` เพิ่มเมื่อต้องการถามต่อ |
 
 รันประเมินจาก terminal หลังเตรียมคลังได้เช่นกัน
 
@@ -186,6 +188,26 @@ Notebook 03 เก็บอันดับก่อนอ่าน qrels ใน 
 - **สร้างเอกสารหรือ BM25F ใหม่** รัน 01 แล้ว 02 ตามลำดับ Notebook 02 สร้างดัชนี BM25F และตรวจ Qdrant collection เดิมแบบอ่านอย่างเดียว หาก corpus เปลี่ยน ต้องสร้าง dense collection รุ่นใหม่ก่อนใช้งาน
 - **เตรียม corpus รุ่นใหม่แยกจาก Qdrant ที่ใช้อยู่** ตั้ง `RETRIEVAL_PREPARE_DIR=data/indexes/staging` ตอนรัน 01 แล้วตรวจ corpus และดัชนีใหม่ก่อนสลับ manifest
 - **ล้างผลทดลองเก่า** ย้ายเฉพาะโฟลเดอร์ run ที่เลือกจาก `reports/evaluation/notebook_runs/` หรือ `comparisons/` ไปเก็บสำรอง ป้ายและคำถามอยู่ใน `evaluation/` คนละตำแหน่ง
+
+### 5. ทดสอบระบบและหน้าเว็บ
+
+```sh
+source .venv/bin/activate
+python -m unittest discover -s tests
+
+# เปิดเว็บที่ port 8000 ใน terminal อีกหน้าหนึ่งก่อน
+cd frontend
+PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci
+QA_BASE_URL=http://127.0.0.1:8000 npm run test:browser
+```
+
+ชุด Playwright ต้องใช้ Node.js 20 ขึ้นไปและ Google Chrome ที่ติดตั้งอยู่แล้ว โดยจำลอง API เพื่อทดสอบการแสดงผลและการส่งบริบทโดยไม่เสียค่าเรียก LLM หากต้องการทดสอบผ่าน Qdrant และ LLM จริง ให้ตั้ง `QA_LIVE=1` เพิ่มและเลือกเฉพาะกรณีเว็บจริง:
+
+```sh
+QA_BASE_URL=http://127.0.0.1:8000 QA_LIVE=1 npm run test:browser -- --grep 'เว็บจริง' --workers=1
+```
+
+กรณีจริงใช้ค่าและบริการจาก `.env` อาจใช้เวลาและมีค่าเรียก API ตามผู้ให้บริการ การผ่านชุดนี้ตรวจพฤติกรรมและการเชื่อมต่อบางกรณี ไม่รับประกันว่าคำตอบทางโภชนาการถูกต้องหรือวัดคุณภาพ retrieval ได้ครบ หากเปลี่ยนวิธีค้นหรือจัดอันดับให้รัน Notebook 03–04 วัด dev/test ใหม่ด้วย
 
 ## โครงสร้างโครงการ
 
