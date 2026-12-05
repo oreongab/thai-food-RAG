@@ -68,7 +68,8 @@ def guarded_hybrid(engine, question, *, category=None, query_vector=None):
         excluded = engine.verifier.effective_exclusions(intent, request)
         budget = engine.conversation.TIME_LIMIT.search(question)
         dense = [row for row in dense
-                 if not engine.evidence_by_key[row["recipe_key"]].violations(excluded)
+                 if (not category or engine.documents_by_key[row["recipe_key"]]["category"] == category)
+                 and not engine.evidence_by_key[row["recipe_key"]].violations(excluded)
                  and (not budget or engine.conversation.fits_time(
                      engine.documents_by_key[row["recipe_key"]]["body"], budget))]
     finally:

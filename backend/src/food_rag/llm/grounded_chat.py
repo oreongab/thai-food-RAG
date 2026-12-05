@@ -214,7 +214,7 @@ def answer_from_recipes(question, documents, provider, *, swap=None, recommendat
     if recommendation:
         lines = [line.strip() for line in result["text"].splitlines() if line.strip()]
         if (len(lines) > len(sources) or any(len(line) > 250 or not CITATION.search(line) for line in lines)
-                or re.search(r"(?:แทน(?:ได้|ด้วย|กัน)|ใช้.+แทน|ไม่ต้องมี.+(?:เพิ่ม|อื่น)|ไม่ต้องใช้.+เพิ่ม|มี.+(?:พอ|ครบ)|แค่มี)", result["text"])):
+                or re.search(r"(?:แทน(?:ได้|ด้วย|กัน)|ใช้.+แทน|ไม่ต้องมี.+(?:เพิ่ม|อื่น)|ไม่ต้องใช้.+เพิ่ม|มี.*(?:พอ|ครบ)|แค่มี)", result["text"])):
             raise MissingRecipeCitation("คำแนะนำมีรายละเอียดที่ยังตรวจสอบไม่ได้")
     cited = list(dict.fromkeys(CITATION.findall(result["text"])))
     if not cited or any(label not in sources for label in cited):

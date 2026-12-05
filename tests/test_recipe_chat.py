@@ -94,6 +94,17 @@ class RecipeChatTests(unittest.TestCase):
         self.assertNotIn("แทนเนย", reply["answer"])
         self.assertTrue(reply["citations"])
 
+    def test_recommendation_rejects_unverified_ingredient_sufficiency(self):
+        class Provider:
+            def generate(self, messages):
+                return {"text": "ใช้วัตถุดิบหลักที่มีครบคือไข่และหมูสับ [S1]", "model": "mock-model"}
+
+        with patch.object(api.TyphoonChat, "from_env", return_value=Provider()):
+            reply = self.say("มีไข่กับหมูสับ ทำอะไรกินดี")
+        self.assertIsNone(reply["model"])
+        self.assertNotIn("มีครบ", reply["answer"])
+        self.assertTrue(reply["citations"])
+
     def test_form_restrictions_do_not_ban_the_ingredient(self):
         examples = (
             ("อยากได้ไข่ตุ๋นแบบมีผัก ไม่ใช่ไข่ล้วน ๆ", "ไข่"),
@@ -233,6 +244,23 @@ class RecipeChatTests(unittest.TestCase):
         for r in results:
             self.assertIn(r["recipe_name"], self.client.get(r["source_url"]).text)
         self.assertEqual(self.client.get("/api/recipes/not-present/source").status_code, 404)
+
+    def test_hybrid_excludes_dense_results_from_another_category(self):
+        category = "สูตรอาหารไทย"
+        question = "มีไข่ ทำอะไรกินดี"
+        lexical = self.engine.retrieve_latest_recipes(question, category=category)
+        lexical_keys = {row["recipe_key"] for row in lexical}
+        other = next(document for document in self.engine.documents
+                     if document["category"] != category and document["recipe_key"] not in lexical_keys)
+        dense = [{"recipe_key": other["recipe_key"], "score": 0.99}]
+        with patch.dict(os.environ, RETRIEVAL_WEB_MODE="guarded_hybrid"):
+            with patch.object(self.engine, "search_dense", return_value=dense):
+                with patch.object(self.engine, "encode_query", return_value=[0]):
+                    api.retrieve_cached.cache_clear()
+                    results = self.search(question, top_k=20, category=category)
+        self.assertTrue(results)
+        self.assertTrue(all(row["category"] == category for row in results))
+        self.assertNotIn(other["recipe_key"], [row["recipe_key"] for row in results])
 
     def test_focused_paraphrases_and_count_consistency(self):
         phrases = ("ขอเมนูผัดที่ใช้กุยช่ายกับถั่วงอก", "มีถั่วงอกกับกุยช่าย เอาไปผัดอะไรได้บ้าง",
