@@ -1,0 +1,28 @@
+{
+  "description": "AI single-review pooled top10 plus two evidence-based corrections; not human-validated",
+  "corpus_build_id": "446527089ef0b364675ed137095c9c6c4ac704703142d381c9a789b610f6e128",
+  "review_sha256": "862fdfd23e80bce645eea8cb80187914dc09a21c6eb405b8cb2f9804b7062c55",
+  "counts": {
+    "dev": 72,
+    "test": 181
+  },
+  "sources_sha256": {
+    "evaluation/questions/dev.csv": "5f78cb57d69a4c3c5c142a60d5cdccd589fa23597585197ba08e5189f7bba350",
+    "evaluation/questions/test.csv": "3d08309433aa8a3756bab20c3969c3205002d7e981bb7726998e465cf28c3720",
+    "evaluation/annotations/qrels.csv": "9ea794194a37947f6c8f7695a06b829fa5f8232d5749ebeffb6499a74f0e4677",
+    "evaluation/annotations/cases.csv": "d32c88a1975cb1a1bbb5ab123b4ef010caf7312732871a5c17fd9619f2ea7e17",
+    "evaluation/annotations/pooled_top5_20261127.csv": "d8b24a9e1db423875a40ba59033bc697194fe77531c675627c498aeaeb53d5f6",
+    "evaluation/annotations/pooled_top5_20261128_ai.csv": "715a0235b8d6bbaa4495c084689d7a5c4ad3d05604e258f53696085cdb1f3e84",
+    "backend/retrieval/documents.jsonl": "0a4bc5a2cb26a0d4155219c0800e8d4a9d55bb704499b24f233315358e9837b8",
+    "evaluation/annotations/pooled_top5_20261204_ai_proposed.csv": "eb98e325ba4fad5e83034e9387c05607b75c8f07af6dc00f828cc4f8726bfb18",
+    "evaluation/annotations/strict_evidence_audit_20261204_ai_proposed.csv": "aabafa93023d81e5cebfb8cfb187c40fb0a0e38be37b5abf8d8819d7be58cf1f"
+  },
+  "pool_scope": "union top 10 of current, fusion head10, cosine top5 and combined using 20261204 rankings; plus earlier AI pool",
+  "test_warning": "test was used during previous debugging and is not independent",
+  "human_review": "not performed",
+  "correction_file": "evaluation/annotations/strict_evidence_audit_20261204_ai_review.csv",
+  "correction_sha256": "e4f1509c12f48948546eba3ef45e373b35621502f95240b0ffb76a59d7d5fa55",
+  "correction_count": 2,
+  "pool_queue_sha256": "5ada282ef6b7d8ab75877f0d51789a1fae10e89429fd32ece9798dab15e7fc1d",
+  "pool_queue_note": "Historical queue is local; the review CSV retains question, recipe ID, evidence, and recipe hash."
+}

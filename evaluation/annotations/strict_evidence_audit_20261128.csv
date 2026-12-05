@@ -1,0 +1,8 @@
+split,query_id,recipe_key,original_grade,proposed_grade,evidence,reviewer,status
+dev,65,dataset/สูตรอาหารทั่วไป/ของทานเล่น.md::ขนมปังอบชีส,2,1,สูตรใช้มอสซาเรลลา ไม่ระบุพาเนียร์; ชื่อวัตถุดิบหลักไม่ตรง,Codex AI,proposed_not_human_reviewed
+dev,65,dataset/สูตรอาหารนานาชาติ/อาหารคาว.md::ชิลีทำง่าย,2,1,สูตรมีชีสขูดเป็นทางเลือก ไม่ระบุพาเนียร์,Codex AI,proposed_not_human_reviewed
+test,41,dataset/สูตรอาหารนานาชาติ/อาหารคาว.md::ซุปไก่,2,1,ไม่มีเส้นในส่วนผสมหรือขั้นตอน แม้มีไก่,Codex AI,proposed_not_human_reviewed
+test,41,dataset/สูตรอาหารไทย/อาหารคาว.md::ฟักตุ๋น,2,1,ไม่มีเส้นในส่วนผสมหรือขั้นตอน แม้มีไก่,Codex AI,proposed_not_human_reviewed
+test,64,dataset/สูตรอาหารนานาชาติ/เครื่องเคียง.md::ซอสเห็ด,3,2,มีเห็ดแต่สูตรไม่มีสปาเก็ตตี้; ใช้เป็นซอสประกอบได้แต่ไม่ใช่จานที่ครบสูตร,Codex AI,proposed_not_human_reviewed
+test,64,dataset/สูตรอาหารนานาชาติ/อาหารคาว.md::สปาเก็ตตี้ผัดขี้เมา,2,1,มีสปาเก็ตตี้แต่ไม่ระบุเห็ดในส่วนผสมหรือวิธีทำ,Codex AI,proposed_not_human_reviewed
+test,64,dataset/สูตรอาหารนานาชาติ/อาหารคาว.md::สปาเก็ตตี้ขี้เมาทะเล,2,1,มีสปาเก็ตตี้แต่ไม่ระบุเห็ดในส่วนผสมหรือวิธีทำ,Codex AI,proposed_not_human_reviewed

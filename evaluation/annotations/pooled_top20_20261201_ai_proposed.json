@@ -1,0 +1,15 @@
+{
+  "reviewer": "Codex AI single review",
+  "status": "proposed_needs_human_review",
+  "source_run": "20261201T003659019474Z_dense_guarded",
+  "pool_sha256": "7e1ec7f06cf95a1392bbcde80491c867f31f77e26f89069499190f1f29a5966d",
+  "rankings_sha256": "c5dff25aafa5a02e3d3088f3e80dbe99c18fd63869db8639c0e95655f0f96d6b",
+  "file_sha256": "0ec22e23484c07d9dedb7c589a9dd43d1842bd79b1a6b7e6b797ec6c42aa2281",
+  "counts": {
+    "dev": 9,
+    "test": 17
+  },
+  "rubric": "3 exact, 2 usable with small adjustment, 1 partially related, 0 irrelevant or contradicts explicit constraints",
+  "note": "AI reviewer saw priority cutoff but not method or rank; proposals separate from main qrels; independent human review required",
+  "priority_pool_sha256": "75dc8582b76c29dd761830e56f66a06025d62a141c2fc66c06aaa3cf89266cb4"
+}

@@ -1,0 +1,2 @@
+split,query_id,question,recipe_key,recipe_body_sha256,original_grade,proposed_grade,source_evidence,reviewer,review_status
+test,45,อยากทำอกไก่ย่างแบบมีผักซ่อนอยู่ข้างใน เสิร์ฟกับผักย่างและซอสเปรี้ยว ๆ ไม่เอาเนื้อวัว,dataset/MenuFusion.md::เคบับปวยเล้งซอสฮังเล,8dbe35f4e5acd468c2fb75822137a728077c67a41bce6dd48ac104cd8aee2dee,3,1,สูตรย่างอกไก่แล้วห่อด้วยแป้งปวยเล้ง ใส่ผักสดและซอส ไม่ระบุยัดผักในอกไก่หรือเสิร์ฟผักย่าง,Codex AI single review,proposed_needs_human_review

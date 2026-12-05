@@ -1,28 +1,46 @@
 # สถาปัตยกรรมโครงการ
 
-## ภาพรวม
+## ภาพรวมการทำงานจริง
+
+ระบบมีขั้นเตรียมข้อมูลที่ทำเมื่อสร้างดัชนี และขั้นค้นที่ทำเมื่อมีคำถามเข้ามา
 
 ```mermaid
 flowchart LR
-    RAW[แหล่งข้อมูลและ raw ในเครื่อง] --> PREP[ตรวจแหล่ง / normalize / แปล / deduplicate]
-    PREP --> BOOK[คลัง Markdown ใน dataset/]
-    BOOK --> DOCS[หนึ่งบทต่อหนึ่ง document]
-    DOCS --> LEX[ค้นคำตรง: BM25 หลังตัดคำไทย]
-    DOCS --> SEM[สร้าง dense vectors]
-    SEM --> QDRANT[Qdrant: vector + payload index]
-    QUERY[คำถามภาษาไทย] --> NLP[ปรับรูปคำ / ตัดคำ / แยก intent และข้อจำกัด]
-    NLP --> LEX
-    NLP --> QDRANT
-    LEX --> RANK[รวมผลและจัดอันดับ]
-    QDRANT --> RANK
-    RANK --> EVIDENCE[สูตรที่พบ + ตำแหน่งบท]
-    EVIDENCE --> LLM[LLM เรียบเรียงจากหลักฐาน]
-    LLM --> API[Backend API]
-    API --> UI[เว็บภาษาไทย]
-    BOOK --> EVAL[ชุดประเมินการค้นและ context]
+    A[ไฟล์สูตร Markdown] --> B[อ่านหนึ่งสูตรเป็น document]
+    B --> C[E5 tokenizer นับความยาว]
+    C --> D[แบ่ง chunk ภายในสูตร]
+    D --> E[BGE-M3 tokenizer และ embedding]
+    E --> F[Qdrant Cloud เก็บ vector และ chunk ID]
+    B --> G[ตัดคำไทยด้วย newmm]
+    G --> H[BM25 ใน memory และ BM25F index]
 ```
 
-คลัง Markdown ใน `dataset/` เป็นแหล่งข้อความสูตรหลัก ผู้ใช้ RAG อ่านเฉพาะไฟล์เหล่านั้น ส่วน source manifest, migration map และรายงานคุณภาพมีไว้ดูแล/ตรวจสอบข้อมูลและไม่ใช่เอกสารค้นคืน Qdrant เป็นดัชนีที่สร้างใหม่จาก Markdown ได้ ไม่ใช่แหล่งข้อมูลต้นฉบับ
+- Notebook 01 อ่านสูตรจาก Markdown และใช้ tokenizer ของ `intfloat/multilingual-e5-small` เพื่อนับ token และหาจุดแบ่ง เพดาน **384 tokens รวม prefix** ถ้าย่อหน้ายาวจะแบ่งด้วย overlap **64 tokens** ส่วนย่อหน้าปกติไม่บังคับ overlap
+- ดัชนี Qdrant ที่ใช้อยู่สร้างจาก **BGE-M3** ผ่าน tokenizer ของ BGE-M3 และโมเดล ONNX quantized เพื่อแปลงข้อความของ chunk เป็นเวกเตอร์ **1,024 มิติ** Qdrant เก็บเวกเตอร์กับ chunk ID ส่วนข้อความและสูตรเต็มอ่านจากไฟล์ที่ Notebook 01 เตรียมไว้
+- Notebook 02 สร้างดัชนี BM25F และตรวจ collection Qdrant ที่มีอยู่ ปัจจุบันยังไม่มีขั้นสร้างและอัปโหลด collection ใหม่ใน Notebook 02 เมื่อ corpus เปลี่ยนต้องเตรียม dense index รุ่นใหม่ก่อน
+
+```mermaid
+flowchart LR
+    Q[คำถาม] --> I[ตรวจเจตนาและเงื่อนไข]
+    I --> L[newmm และ BM25 BM25F]
+    I --> T[BGE-M3 tokenizer]
+    T --> V[BGE-M3 query embedding]
+    V --> D[Qdrant cosine search]
+    D --> C[ยุบ chunk เป็นสูตรและตรวจเงื่อนไข]
+    L --> K[จัดอันดับ lexical และตรวจหลักฐาน]
+    K --> F[เก็บ Top 10 lexical และผสานผลที่เหลือด้วย RRF]
+    C --> F
+    F --> R[อันดับสูตร]
+    R --> E[Notebook 04 วัดกับป้าย]
+    R --> P[แชตกรองและเลือกสูตร]
+    P --> S[สูตรเต็มและแหล่งที่มา]
+    S --> M[Typhoon ตอบจากหลักฐานเมื่อเข้าทาง LLM]
+    S --> X[คำตอบตรงจากสูตรสำหรับบางคำถาม]
+```
+
+สำหรับคำถามค้นสูตรทั่วไป backend สร้าง query embedding ทีละคำถามด้วย BGE-M3 แล้วค้น Qdrant และรวมกับ lexical หลังตรวจข้อจำกัด วิธีปัจจุบันคง 10 อันดับแรกของ lexical และผสาน Qdrant 20 อันดับด้วย RRF สำหรับส่วนที่เหลือ คำถามที่ไม่มี lexical candidates หรือเป็นชื่อสูตรตรงและ pair-with บางกรณีอาจจบก่อนสร้าง query embedding
+
+Notebook 03 เรียกฟังก์ชัน hybrid เดียวกับ `/api/search` และเก็บอันดับสูงสุด 100 ก่อนอ่านป้าย Notebook 04 ใช้อันดับนี้วัด retrieval ส่วน `/api/chat` อาจใช้ context เดิม เลือกเส้นทางคำถาม หรือกรองสูตรเพิ่มเติมก่อนส่งคำตอบ จึงไม่ใช่คะแนนเดียวกับการวัด retrieval หากเป็นคำถามทั่วไปที่ไม่ต้องค้นสูตร ระบบอาจส่งให้ Typhoon ตอบโดยตรง
 
 ## ชั้นข้อมูล
 
@@ -30,21 +48,21 @@ Raw อยู่ใน `data/raw/` ตามสิทธิ์และถูก
 
 การจัดรูปแบบไม่อ้างว่าข้อมูลทุกแหล่งมี provenance ต้นฉบับครบถ้วน ค่า license ใน manifest เป็นค่าที่แหล่งประกาศ พร้อมหมายเหตุเมื่อไม่ยืนยันสิทธิ์รายสูตร
 
-## ชั้น RAG เป้าหมาย
+## รายละเอียดแต่ละชั้น
 
 1. **Document reader:** อ่าน Markdown 14 ไฟล์ในสามหมวดหลักและ transcript MenuFusion หนึ่งไฟล์ รวม 1,329 เมนู; ไม่อ่านโฟลเดอร์บทสูตรฟิวชั่นซ้ำ
 2. **Boundary parser:** สูตรหลักเริ่มที่ `##`; MenuFusion ใช้ `##` เป็นหมวดและ `###` เป็นชื่อเมนู โดยคงตารางและลำดับตามหนังสือ
-3. **Chunking:** โค้ด baseline ใช้บทเต็มเมื่ออยู่ในงบ 384 input tokens; หากยาวให้แบ่งที่หัวข้อ/ย่อหน้าภายในสูตรและใช้ overlap 64 เฉพาะ long windows โดยเก็บ `recipe_key` ของบทแม่และห้ามข้ามสูตร
+3. **Chunking:** ขั้นเตรียมใช้บทเต็มเมื่ออยู่ในงบ 384 input tokens; หากยาวให้แบ่งที่หัวข้อ/ย่อหน้าภายในสูตรและใช้ overlap 64 เฉพาะ long windows โดยเก็บ `recipe_key` ของบทแม่และห้ามข้ามสูตร
 4. **Query NLP:** normalize Unicode/ช่องว่างและคำสะกดที่รู้จัก แยก intent, ชื่อเมนู, วัตถุดิบ, เวลา และข้อจำกัด
-5. **Retrieval:** lexical ตัดคำไทยแล้วให้คะแนน BM25 แยกชื่อ วัตถุดิบ และเนื้อสูตร ส่วน dense ค้นเวกเตอร์จาก Qdrant Cloud หรือ NumPy cache ตาม config ผลจาก chunk ถูกยุบเป็นสูตรก่อนจัดอันดับ
+5. **Retrieval:** lexical ตัดคำไทยแล้วให้คะแนน BM25 แยกชื่อ วัตถุดิบ และเนื้อสูตร ส่วน dense ของเว็บค้นเวกเตอร์จาก Qdrant Cloud ผลจาก chunk ถูกยุบเป็นสูตรก่อนจัดอันดับ
 6. **Ingredient ranking:** เทียบวัตถุดิบจริงจากส่วนผสมในบท; อย่าถือคำคล้ายเป็นวัตถุดิบเดียวกันหากไม่มี mapping
 7. **Answer generation:** ส่งเฉพาะสูตรที่ค้นได้ให้ LLM สรุปโดยรักษาปริมาณ ลำดับ และเงื่อนไข พร้อมตำแหน่งบท
-8. **Evaluation:** ประเมิน retrieval/context ด้วย nDCG@5, Pooled Recall@20 และ MRR@10 จากคำถาม CSV และ qrels ที่ผ่านการตรวจ
+8. **Evaluation:** วัด Precision, known-positive Recall, nDCG และ MRR ที่ @1, @3, @5, @10, @20 และ @100 แยก dev/test และประเภทคำถาม โดยรายงานข้อจำกัดของป้ายที่ยังไม่ครบ
 
 ### การจัดเก็บและสร้างดัชนีใหม่
 
 - Markdown ใน `dataset/` เป็น source of truth; Qdrant collection เป็น generated artifact ที่สร้างใหม่ได้
-- Qdrant Cloud เก็บ dense vectors และ chunk IDs ของ collection ใน manifest โหมด offline ใช้ BM25 ในหน่วยความจำหรือ SQLite index ที่ `data/indexes/`
+- Qdrant Cloud เก็บ dense vectors และ chunk IDs ของ collection ใน manifest โหมด lexical ของเว็บใช้ BM25 ในหน่วยความจำและ BM25F จากไฟล์ในเครื่อง
 - ไฟล์ดัชนีและเวกเตอร์ในเครื่องสร้างใหม่ได้และถูกละเว้นจาก Git ดู [คู่มือ storage](../backend/src/food_rag/storage/README.md) สำหรับเส้นทางที่ใช้งาน
 - บันทึก corpus hash, รุ่น embedding, มิติ vector, กติกา chunk และรุ่น collection ใน manifest ของการสร้างดัชนี พร้อมตรวจจำนวนบทก่อนใช้งาน
 - สำหรับการ deploy ให้ใช้ persistent volume ของ backend หรือ Qdrant ที่จัดการให้ และกำหนด snapshot/restore; อย่าผูกชีวิตระบบไว้กับดัชนีที่สร้างใหม่ไม่ได้
@@ -57,13 +75,13 @@ Raw อยู่ใน `data/raw/` ตามสิทธิ์และถูก
 
 ## LLM และ API
 
-LLM อยู่หลัง provider interface เพื่อเปลี่ยนผู้ให้บริการได้ Typhoon เป็นตัวเลือกที่สนใจ แต่ก่อนเริ่มใช้ต้องตรวจ endpoint, rate limit, privacy และ terms ปัจจุบันใหม่ Embedding เป็นอีกบริการ/โมเดลหนึ่งและไม่สันนิษฐานว่าผู้ให้บริการ LLM มี embedding ให้
+LLM อยู่หลัง provider interface เพื่อเปลี่ยนผู้ให้บริการได้ แชทเชื่อม Typhoon สำหรับบางเส้นทาง โดยต้องตรวจ endpoint, rate limit, privacy และ terms ก่อนใช้งานจริง Embedding เป็นอีกบริการ/โมเดลหนึ่งและไม่สันนิษฐานว่าผู้ให้บริการ LLM มี embedding ให้
 
-API ในอนาคตจะรับคำถามและคืนสูตรพร้อม path/title citation โดยเก็บ key ฝั่ง backend เท่านั้น Frontend แสดงข้อความจากสูตร แยกจากคำแนะนำที่โมเดลเรียบเรียง
+FastAPI ที่ใช้อยู่รับคำถามผ่าน endpoint ค้นสูตรและแชท คืนสูตรพร้อมชื่อและ path ของแหล่งข้อมูล โดยเก็บ key ฝั่ง backend เท่านั้น Frontend แสดงผลค้นและคำตอบจากแชท
 
 ## การประเมินและ operations
 
-เตรียมคำถามไทยที่ครอบคลุมวัตถุดิบ ชื่อเมนู คำพ้อง ความต้องการรสชาติและหลายข้อจำกัด วัด retrieval/context ด้วย nDCG@5, Pooled Recall@20 และ MRR@10 ก่อนเลือกดัชนี พร้อมวิเคราะห์ข้อผิดพลาดด้านวัตถุดิบและตำแหน่งบท
+เตรียมคำถามไทยที่ครอบคลุมวัตถุดิบ ชื่อเมนู คำพ้อง ความต้องการรสชาติและหลายข้อจำกัด วัด Precision, known-positive Recall, nDCG และ MRR หลายค่า K พร้อมวิเคราะห์ข้อผิดพลาดและจำนวนผลที่ยังไม่มีป้าย; ค่าจากชุดป้ายยังไม่ใช่ recall ของทั้งคลัง
 
 ชุดทดสอบแยกจากรายงาน: `evaluation/questions/` เป็น input สองคอลัมน์, `evaluation/annotations/` เป็นข้อมูลผู้ประเมิน และ `reports/evaluation/` เป็นผลหลังรัน ห้ามใส่ระดับ เฉลย หรือรายการสูตรอ้างอิงลงใน payload ของคำถาม
 
@@ -73,4 +91,4 @@ API ในอนาคตจะรับคำถามและคืนสู�
 
 Notebook 01 เขียน documents/chunks และตรวจ manifest; Notebook 02 สร้าง BM25F และตรวจ Qdrant collection เดิม; Notebook 03 เรียก hybrid retrieval เดียวกับ backend และบันทึกอันดับ dev/test ส่วน Notebook 04 วัดผลจากอันดับเหล่านั้น
 
-Notebook 04 รันการประเมินโดยแยกการค้นออกจากการอ่านป้าย Notebook 05 ตรวจว่าทุกวิธีในกราฟใช้ชุดคำถามเดียวกัน แล้ววาดจุดและแสดงทศนิยมจากผลรัน
+Notebook 04 รันการประเมินโดยแยกการค้นออกจากการอ่านป้าย Notebook 05 เปรียบเทียบวิธีที่มีผลและ fingerprint เข้ากัน พร้อมแสดงสถานะของผลที่ไม่ครบ; การทดลองยังไม่ได้เชื่อมเข้าเว็บ และผลแต่ละรอบอาจใช้ snapshot ป้ายต่างกัน

@@ -1,0 +1,24 @@
+{
+  "status": "proposed_needs_human_review",
+  "review_independence": "single AI reviewer with prior experiment context; not blind or human gold",
+  "selection": "all previously unjudged pairs in union Top 5 old Lab, new Lab, and local API; no score/position in review file",
+  "selection_seed": 7302,
+  "counts": {
+    "dev": 2,
+    "test": 17
+  },
+  "source_rankings": {
+    "reports/evaluation/notebook_runs/20261128T174516680818Z_notebook_retrieval/rankings.csv": "fdd7b9c37a0b0281d0dee5158127027da4e9a334d22ee9760d138b95bcd5b257",
+    "reports/evaluation/notebook_runs/20261130T121138473998Z_notebook_retrieval/rankings.csv": "5f2735af24f7a0ea3c75e9a057edc0dcc1d548cc073da307d2ec238bd2ac0645",
+    "reports/evaluation/comparisons/20261130T121139164251Z_compare/web_rankings.csv": "058eebbade3e8c219d16e5e1186b724a93ce116463d50cd417c912e7605c6f17"
+  },
+  "files": {
+    "evaluation/annotations/pooled_top5_20261130_ai_proposed.csv": "fd2c55906de953fe3d536ecc2ccb2d95cce936c12f2639a4147957e1b92db166",
+    "evaluation/annotations/qrels.csv": "9ea794194a37947f6c8f7695a06b829fa5f8232d5749ebeffb6499a74f0e4677",
+    "evaluation/annotations/pooled_top5_20261127.csv": "d8b24a9e1db423875a40ba59033bc697194fe77531c675627c498aeaeb53d5f6",
+    "evaluation/annotations/pooled_top5_20261128_ai.csv": "715a0235b8d6bbaa4495c084689d7a5c4ad3d05604e258f53696085cdb1f3e84",
+    "backend/retrieval/documents.jsonl": "0a4bc5a2cb26a0d4155219c0800e8d4a9d55bb704499b24f233315358e9837b8",
+    "evaluation/questions/dev.csv": "5f78cb57d69a4c3c5c142a60d5cdccd589fa23597585197ba08e5189f7bba350",
+    "evaluation/questions/test.csv": "3d08309433aa8a3756bab20c3969c3205002d7e981bb7726998e465cf28c3720"
+  }
+}
