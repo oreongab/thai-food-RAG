@@ -180,6 +180,7 @@ CANDIDATE_PRIOR_WEIGHT = float(os.getenv("RETRIEVAL_CANDIDATE_PRIOR", "0.25"))
 RERANKER_PASSAGE_MODE = os.getenv("RETRIEVAL_PASSAGE_MODE", "full")
 TITLE_ALIAS_SEARCH = os.getenv("RETRIEVAL_TITLE_ALIASES", "1").strip() == "1"
 _category = ContextVar("recipe_category", default=None)
+_meal_type = ContextVar("recipe_meal_type", default=None)
 _time_budget = ContextVar("recipe_time_budget", default=None)
 _candidate_limits = ContextVar("recipe_candidate_limits", default=None)
 _search_mode_override = ContextVar("recipe_search_mode_override", default=None)
@@ -230,7 +231,9 @@ def current_retrieval_config():
     }
 
 def accepts(document):
+    meal_type = document.get("meal_type") or constraints.BOOK_MEAL_TYPES.get(document.get("source_section"))
     return ((_category.get() is None or document["category"] == _category.get())
+            and (_meal_type.get() is None or meal_type == _meal_type.get())
             and (MEAL_TYPE_FILTER is None or document["meal_type"] == MEAL_TYPE_FILTER)
             and (_time_budget.get() is None or conversation.fits_time(document["body"], _time_budget.get())))
 
@@ -1213,7 +1216,7 @@ def _retrieve_standard(question, query_vector=None, *, local=True, category=None
             origin, keys = quick
             return [{"recipe_key": key, "score": 1 / rank, "origin": origin} for rank, key in enumerate(keys, 1)]
         if USES_VERIFIER and not bypass_shortcuts:
-            catalog = documents_by_key if category is None and not budget and not MEAL_TYPE_FILTER else {
+            catalog = documents_by_key if category is None and not budget and not MEAL_TYPE_FILTER and _meal_type.get() is None else {
                 key: doc for key, doc in documents_by_key.items() if accepts(doc)
             }
             matches = focused.find_focused_recipe_matches(question, catalog, sections_by_key, evidence_by_key,
@@ -1455,7 +1458,7 @@ def _apply_latest_constraints(question, rows):
     for rank, row in enumerate(rows, 1):
         key = row["recipe_key"] if isinstance(row, dict) else row
         document = documents_by_key[key]
-        if preferences.conflicts(sys.modules[__name__], document, context):
+        if not accepts(document) or preferences.conflicts(sys.modules[__name__], document, context):
             continue
         filtered.append({"recipe_key": key, "score": float(row.get("score", 1 / rank)) if isinstance(row, dict) else 1 / rank,
                          "origin": row.get("origin", SEARCH_METHOD) if isinstance(row, dict) else SEARCH_METHOD})

@@ -1,13 +1,25 @@
 """Serve the recipe frontend, retrieval endpoints, and grounded chat."""
 
 from functools import lru_cache
+from collections import Counter
 import hashlib
 import logging
+import math
 import os
 import re
+import time
 from pathlib import Path
 from threading import Lock
 from typing import Annotated, Literal
+
+# Support IDEs that execute this file by path (for example, “Run Python File”).
+# In that mode Python does not know this module's package, so relative imports
+# below need the source root and an explicit package name.
+if __package__ in (None, ""):
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    __package__ = "food_rag.api"
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
@@ -23,7 +35,6 @@ from ..llm.grounded_chat import (
     answer_from_recipes,
     conversational_recipe_answer,
     compare_cards,
-    guard_general_nutrition_answer,
     plan_conversation,
     review_general_route,
     route_or_answer_general,
@@ -36,7 +47,7 @@ ROOT = Path(__file__).resolve().parents[4]
 FRONTEND = ROOT / "frontend" / "src"
 load_dotenv(ROOT / ".env", override=False)
 SEARCH_LOCK = Lock()
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("uvicorn.error")
 HYBRID_METHOD = "guarded_qdrant_hybrid"
 RECIPE_REQUEST = re.compile(
     r"สูตร|เมนู|ทำอาหาร|ทำกิน|กินอะไร|อยากกิน|อยากทำ|ทำอะไร(?:กิน)?ดี|"
@@ -67,20 +78,26 @@ def web_retrieval_mode():
     return mode
 
 
-def guarded_hybrid(engine, question, *, category=None, query_vector=None):
+def guarded_hybrid(engine, question, *, category=None, query_vector=None, simple=False, local=False):
     """ใช้ผล lexical สิบอันดับแรก แล้วผสาน Qdrant ตามการทดลองบน dev."""
+    started = time.perf_counter()
     baseline = engine.retrieve_latest_recipes(question, category=category)
+    logger.info("chat_timing stage=lexical duration_ms=%.0f", (time.perf_counter() - started) * 1000)
     base = [row["recipe_key"] for row in baseline]
-    if not base:
+    if not base and not simple:
         return []
     intent = engine.constraints.interpret(question)
     category_token = engine._category.set(category)
     try:
         direct = engine.quick_recipe_lookup(question, 100)
-        if intent.exact_title or intent.pair_with or (direct and direct[0] == "exact_title"):
+        if (not simple and intent.exact_title) or intent.pair_with or (direct and direct[0] == "exact_title"):
             return base
+        started = time.perf_counter()
         vector = query_vector if query_vector is not None else engine.encode_query(question)
-        dense = engine.search_dense(vector, local=False, limit=100)
+        logger.info("chat_timing stage=query_embedding duration_ms=%.0f", (time.perf_counter() - started) * 1000)
+        started = time.perf_counter()
+        dense = engine.search_dense(vector, local=local, limit=100)
+        logger.info("chat_timing stage=qdrant duration_ms=%.0f", (time.perf_counter() - started) * 1000)
         dense = engine._apply_latest_constraints(question, dense)
         request = engine.verifier.request_profile(question, intent)
         excluded = engine.verifier.effective_exclusions(intent, request)
@@ -93,12 +110,12 @@ def guarded_hybrid(engine, question, *, category=None, query_vector=None):
     finally:
         engine._category.reset(category_token)
 
-    dense_keys = [row["recipe_key"] for row in dense][:20]
+    dense_keys = [row["recipe_key"] for row in dense][:(100 if simple else 20)]
     base_position = {key: rank for rank, key in enumerate(base, 1)}
     dense_position = {key: rank for rank, key in enumerate(dense_keys, 1)}
-    protected = base[:10]
+    protected = [] if simple else base[:10]
     protected_set = set(protected)
-    candidates = [key for key in dict.fromkeys([*base[10:], *dense_keys]) if key not in protected_set]
+    candidates = [key for key in dict.fromkeys([*base[len(protected):], *dense_keys]) if key not in protected_set]
 
     def fusion_key(key):
         lexical = 1 / (60 + base_position[key]) if key in base_position else 0
@@ -109,6 +126,19 @@ def guarded_hybrid(engine, question, *, category=None, query_vector=None):
     return [*protected, *candidates][:100]
 
 app = FastAPI(title="Thai Food RAG")
+
+
+@app.middleware("http")
+async def log_chat_duration(request, call_next):
+    if request.url.path != "/api/chat":
+        return await call_next(request)
+    started = time.perf_counter()
+    try:
+        return await call_next(request)
+    finally:
+        logger.info("chat_timing stage=total duration_ms=%.0f", (time.perf_counter() - started) * 1000)
+
+
 app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
 
 
@@ -123,6 +153,7 @@ class ChatInput(BaseModel):
     previous_recipe_ids: list[Annotated[str, Field(max_length=64)]] = Field(default_factory=list, max_length=5)
     pending: Literal["meal", "recipe", "goal", "relax_time", "pantry"] | None = None
     category: str | None = Field(default=None, max_length=100)
+    meal_type: Literal["อาหารคาว", "ของหวาน", "เครื่องเคียง", "เครื่องดื่ม", "ของทานเล่น"] | None = None
     context: preferences.ChatContext = Field(default_factory=preferences.ChatContext)
     history: list[ChatTurn] = Field(default_factory=list, max_length=6)
 
@@ -145,16 +176,26 @@ def document_card(engine, document):
             break
     return {
         "id": recipe_id(document), "recipe_key": document["recipe_key"], "recipe_name": document["title"],
-        "category": document["category"], "meal_type": document.get("meal_type") or document.get("source_section"),
+        "category": document["category"], "meal_type": recipe_meal_type(document),
         "intro": intro, "ingredients": ingredients.strip(), "instructions": methods.strip(),
         "source": document["path"], "source_url": f"/api/recipes/{recipe_id(document)}/source",
     }
 
 
+def recipe_meal_type(document):
+    return document.get("meal_type") or rules.BOOK_MEAL_TYPES.get(document.get("source_section"))
+
+
+def matches_meal_type(document, meal_type):
+    return meal_type is None or recipe_meal_type(document) == meal_type
+
+
 @lru_cache(maxsize=1)
 def load_catalog():
+    started = time.perf_counter()
     from ..search import engine as retrieval_engine
 
+    logger.info("chat_timing stage=catalog_load duration_ms=%.0f", (time.perf_counter() - started) * 1000)
     return retrieval_engine, {recipe_id(doc): doc for doc in retrieval_engine.documents}
 
 
@@ -166,18 +207,72 @@ def catalog():
 
 
 @lru_cache(maxsize=128)
-def retrieve_cached(engine, question, category, local, mode):
+def retrieve_cached(engine, question, category, local, mode, meal_type=None, search_type="standard"):
     with SEARCH_LOCK:
-        if mode == "guarded_hybrid":
-            return tuple((key, HYBRID_METHOD) for key in guarded_hybrid(engine, question, category=category))
-        ranks = engine.retrieve_recipes(question, local=local, category=category)
-    return tuple((hit["recipe_key"], hit.get("origin") or engine.SEARCH_METHOD) for hit in ranks)
+        token = engine._meal_type.set(meal_type)
+        try:
+            if mode == "guarded_hybrid":
+                return tuple((key, HYBRID_METHOD) for key in guarded_hybrid(
+                    engine, question, category=category, simple=search_type == "simple"))
+            ranks = engine.retrieve_recipes(question, local=local, category=category)
+            return tuple((hit["recipe_key"], hit.get("origin") or engine.SEARCH_METHOD) for hit in ranks)
+        finally:
+            engine._meal_type.reset(token)
 
 
-def find_documents(engine, question, category=None, top_k=5):
+@lru_cache(maxsize=1)
+def ingredient_statistics(engine):
+    """Count ingredient terms across recipes, using only the current corpus."""
+    frequency = Counter()
+    profiles = {}
+    for doc in engine.documents:
+        ingredients, method = engine.recipe_sections(doc)
+        items = [line.strip()[1:].strip() for line in ingredients.splitlines()
+                 if line.strip().startswith(('-', '*', '•'))]
+        if len(items) < 2 or not method.strip():
+            continue
+        terms = [set(token for token in engine.lexical_tokens(line.split('(')[0])
+                     if len(token) > 1 and not token.isnumeric()) for line in items]
+        frequency.update(set().union(*terms))
+        profiles[doc["recipe_key"]] = (items, terms)
+    return frequency, profiles
+
+
+def simple_recipe_candidates(engine, category, meal_type, request=None):
+    """Rank by source ingredient count, breaking ties using corpus term frequency."""
+    frequency, profiles = ingredient_statistics(engine)
+    candidates = []
+    for doc in engine.documents:
+        if (category and doc["category"] != category) or not matches_meal_type(doc, meal_type):
+            continue
+        if request and engine.verifier.explicit_support_mismatches(request, engine.evidence_by_key[doc["recipe_key"]]):
+            continue
+        profile = profiles.get(doc["recipe_key"])
+        if not profile:
+            continue
+        items, terms = profile
+        prevalence = sum(max((math.log1p(frequency[token]) for token in entry), default=0)
+                         for entry in terms) / len(items)
+        candidates.append((len(items), -prevalence, doc["recipe_key"]))
+    candidates.sort()
+    return tuple((key, "simple_structure_candidates") for _, _, key in candidates[:100])
+
+
+def find_documents(engine, question, category=None, top_k=5, meal_type=None, search_type="standard"):
     try:
         use_local_vectors = engine.dense_backend() == "local"
-        results = retrieve_cached(engine, question, category, use_local_vectors, web_retrieval_mode())
+        results = retrieve_cached(engine, question, category, use_local_vectors, web_retrieval_mode(), meal_type, search_type)
+        intent = rules.interpret(question)
+        if search_type == "simple" and not (intent.ingredients or intent.methods or intent.excluded):
+            request = engine.verifier.request_profile(question, intent)
+            structural = simple_recipe_candidates(engine, category, meal_type, request)
+            scores = {}
+            origins = {}
+            for channel in (results, structural):
+                for rank, (key, origin) in enumerate(channel, 1):
+                    scores[key] = scores.get(key, 0.0) + 1.0 / (60 + rank)
+                    origins.setdefault(key, origin)
+            results = tuple((key, origins[key]) for key in sorted(scores, key=lambda key: (-scores[key], key)))
     except Exception as exc:
         logger.error("Recipe retrieval failed: %s", type(exc).__name__)
         raise HTTPException(503, "ค้นหาสูตรไม่สำเร็จ กรุณาตรวจดัชนีและแคชโมเดล") from None
@@ -212,10 +307,12 @@ def health():
 @app.get("/api/search")
 def search(q: str = Query(min_length=1, max_length=500),
            top_k: int = Query(5, ge=1, le=20),
-           category: str | None = Query(None, max_length=100)):
+           category: str | None = Query(None, max_length=100),
+           meal_type: Literal["อาหารคาว", "ของหวาน", "เครื่องเคียง", "เครื่องดื่ม", "ของทานเล่น"] | None = None,
+           search_type: Literal["standard", "simple"] = "standard"):
     question = clean_question(q)
     engine, _ = catalog()
-    hits = find_documents(engine, question, category, top_k)
+    hits = find_documents(engine, question, category, top_k, meal_type, search_type)
     return {"results": [
         {**document_card(engine, engine.documents_by_key[key]), "retrieval": origin}
         for key, origin in hits
@@ -235,11 +332,11 @@ def recipe_source(identifier: str):
 
 def recipe_sources(request, docs, text):
     ids = request.previous_recipe_ids or request.context.last_recipe_ids
-    previous = [docs[key] for key in dict.fromkeys(ids) if key in docs]
+    previous = [docs[key] for key in dict.fromkeys(ids) if key in docs and matches_meal_type(docs[key], request.meal_type)]
     position = conversation.reference_number(text)
     if position:
         return [previous[position - 1]] if position <= len(previous) else []
-    if request.recipe_id in docs:
+    if request.recipe_id in docs and matches_meal_type(docs[request.recipe_id], request.meal_type):
         return [docs[request.recipe_id]]
     return previous if len(previous) == 1 else []
 
@@ -274,19 +371,6 @@ def display_ingredients(text):
     return re.sub(r"\s*[;；,]\s*ไม่ระบุปริมาณ", "", text).strip()
 
 
-def recommendation_summary(cards):
-    """Present selected source ingredients without generating unrequested steps."""
-    sections = []
-    for card in cards:
-        ingredients = display_ingredients(card["ingredients"])
-        detail = ingredients or "สูตรนี้ไม่มีรายการวัตถุดิบที่แยกไว้ครับ"
-        sections.append(f"{card['recipe_name']}\nวัตถุดิบในสูตร:\n{detail}")
-    answer = "ลองพิจารณาเมนูนี้ครับ\n\n" if len(cards) == 1 else "ลองดูเมนูเหล่านี้ครับ\n\n"
-    answer += "\n\n".join(sections)
-    answer += "\n\nอยากให้บอกวิธีทำต่อไหมครับ?"
-    return answer
-
-
 def pantry_reply(context, cards, items):
     recipe = cards[0]
     lines = [line.strip().lstrip("- ") for line in recipe["ingredients"].splitlines() if line.strip()]
@@ -307,6 +391,8 @@ def answer_with_meal_options(engine, question, search_text, request, context, li
     direct, adapted = [], []
     for key, changes in options:
         doc = engine.documents_by_key[key]
+        if not matches_meal_type(doc, request.meal_type):
+            continue
         if more and recipe_id(doc) in context.shown:
             continue
         if changes:
@@ -395,19 +481,20 @@ def conversational_reply(request, context, question, provider, decision=None):
         return remembered_reply(context, decision["answer"][:2000], model=decision["model"], kind="answer")
 
     engine, docs = catalog()
-    query = decision["query"]
+    query = (question if request.history and decision.get("context_mode") == "new"
+             else decision["query"])
     search_new = decision["route"] == "search"
     if decision["route"] == "followup":
         sources = recipe_sources(request, docs, question)
         if not sources:
             ids = request.previous_recipe_ids or context.last_recipe_ids
-            sources = [docs[key] for key in dict.fromkeys(ids) if key in docs]
+            sources = [docs[key] for key in dict.fromkeys(ids) if key in docs and matches_meal_type(docs[key], request.meal_type)]
         if not sources and not conversation.is_recipe_reference(question):
             # A first-turn question can contain a recipe even when the model
             # called it a follow-up. Keep the original text so ingredients and
             # constraints are not lost in an incomplete rewrite.
             search_new = True
-            query = question
+            query = decision["query"] if request.history else question
         if decision["needs_adaptation"] and not context.allergens:
             for document in sources:
                 suggestion = preferences.substitution(engine, document, question, context)
@@ -415,20 +502,36 @@ def conversational_reply(request, context, question, provider, decision=None):
                     return remembered_reply(context, suggestion, kind="answer",
                                             citations=cards_for(engine, [document]))
     if search_new:
-        if not request.history and not context.topic:
+        if not request.history and not context.topic and decision.get("search_type", "standard") == "standard":
             # The user's first message is the most complete source of constraints.
             query = question
         more = decision["exclude_previous"] or bool(preferences.MORE.fullmatch(conversation.chat_search_text(question)))
         # Retrieve a wider pool, then apply the user's constraints before the
         # 20-candidate limit. A conflicting early hit should not hide a valid one.
-        hits = find_documents(engine, query, request.category, 100)
+        search_options = {}
+        if request.meal_type:
+            search_options["meal_type"] = request.meal_type
+        if decision.get("search_type") == "simple":
+            search_options["search_type"] = "simple"
+        hits = find_documents(engine, query, request.category, 100, **search_options)
         sources = [engine.documents_by_key[key] for key, _ in hits]
         if more:
             sources = [doc for doc in sources if recipe_id(doc) not in context.shown]
         context = context.model_copy(update={"topic": query})
 
-    sources = [doc for doc in sources if not preferences.conflicts(engine, doc, context)
+    sources = [doc for doc in sources if matches_meal_type(doc, request.meal_type) and not preferences.conflicts(engine, doc, context)
                and (not request.category or doc["category"] == request.category)][:20]
+    if search_new:
+        limit = conversation.TIME_LIMIT.search(query)
+        if limit:
+            sources = [doc for doc in sources if conversation.fits_time(doc["body"], limit)]
+            if not sources:
+                return remembered_reply(context, "ยังไม่พบสูตรที่ระบุเวลารวมและยืนยันว่าทำทันครับ ดูสูตรที่ไม่ระบุเวลารวมได้ไหม?",
+                                        pending="relax_time")
+    named_recipe = mentions_catalog_recipe(engine, question) if decision["needs_nutrition"] else None
+    named_sources = [doc for doc in sources if named_recipe and rules.normalize_title(doc["title"]) == named_recipe]
+    if named_sources:
+        sources = named_sources
     factual_detail = (conversation.ASK_METHOD.search(question) or conversation.ASK_INGREDIENTS.search(question))
     if (not search_new and len(sources) == 1 and factual_detail and not decision["needs_adaptation"]
             and not conversation.SYNTHESIS.search(question)):
@@ -447,19 +550,15 @@ def conversational_reply(request, context, question, provider, decision=None):
         constraints.append("ผู้ใช้ขอเลี่ยงรสเผ็ด")
     prompt = question + ("\nบริบทข้อจำกัดที่ยังใช้: " + "; ".join(constraints) if constraints else "")
     answer = conversational_recipe_answer(prompt, request.history, sources, provider,
-                                           adaptation=decision["needs_adaptation"])
+                                           adaptation=decision["needs_adaptation"], require_evidence=search_new,
+                                           require_source=bool(named_sources), allergy_sensitive=bool(context.allergens))
     cards = [{"label": label, **document_card(engine, doc)} for label, doc in answer["sources"]]
-    wants_detail = bool(conversation.ASK_METHOD.search(question) or conversation.SYNTHESIS.search(question))
     if search_new and not cards:
         text = "ยังไม่พบสูตรที่มีหลักฐานเพียงพอตามคำขอครับ บอกวัตถุดิบหรือวิธีปรุงที่ต้องการเพิ่มเติมได้ไหม?"
-        if decision["needs_nutrition"]:
-            text = answer["text"]
     elif not search_new and not sources:
         text = "หมายถึงสูตรไหนครับ บอกชื่อเมนูหรือวัตถุดิบที่ต้องการปรับได้เลย"
     else:
-        text = (recommendation_summary(cards)
-                if search_new and cards and not wants_detail and not decision["needs_nutrition"]
-                else answer["text"])
+        text = answer["text"]
     if context.allergens and cards and preferences.ALLERGY_DISCLOSURE not in text:
         text += "\n\n" + preferences.ALLERGY_DISCLOSURE
     return remembered_reply(context, text[:2000], kind="answer", model=answer["model"], citations=cards)
@@ -533,12 +632,21 @@ def chat(request: ChatInput):
                 reference = conversation.is_recipe_reference(search_text)
                 decision = {**decision, "route": "followup" if reference else "search",
                             "query": review.get("query", question), "needs_adaptation": False,
-                            "needs_nutrition": review.get("needs_nutrition", False), "exclude_previous": False}
+                            "needs_nutrition": review.get("needs_nutrition", False), "exclude_previous": review.get("exclude_previous", False),
+                            "search_type": review.get("search_type", "standard"),
+                            "context_mode": decision.get("context_mode", review.get("context_mode", "continue"))}
             else:
-                decision = {**decision, "answer": guard_general_nutrition_answer(question, review["answer"]),
+                decision = {**decision, "answer": review["answer"],
                             "model": review.get("model") or decision["model"]}
         current_health_request = (conversation.SWALLOWING.search(conversation.NEGATED_SWALLOWING.sub("", text))
                                   or conversation.MEDICAL_LIMIT.search(text))
+        if decision.get("context_mode") == "new" and request.history:
+            prior = preferences.ChatContext(allergens=prior.allergens, unknown_allergy=prior.unknown_allergy)
+            search_text, avoid, allergens, unknown = preferences.food_terms(text, prior)
+            avoid_spicy = bool(conversation.AVOID_SPICY.search(search_text))
+            search_text = conversation.AVOID_SPICY.sub(" ", search_text).strip()
+            context = prior.model_copy(update={"avoid": avoid[:18], "avoid_spicy": avoid_spicy,
+                                               "allergens": allergens[:18], "unknown_allergy": unknown})
         if decision["route"] == "general" and not current_health_request:
             return remembered_reply(context, decision["answer"][:2000], model=decision["model"], kind="answer")
     if prior.meal == "swallowing" and not conversation.NEGATED_SWALLOWING.search(text):
@@ -721,7 +829,8 @@ def chat(request: ChatInput):
             if not query:
                 return remembered_reply(context, "อยากได้เมนูแบบไหนครับ บอกชื่อเมนูหรือวัตถุดิบที่มีได้เลย",
                                         pending="goal")
-            hits = find_documents(engine, query, request.category, 20)
+            hits = (find_documents(engine, query, request.category, 20, meal_type=request.meal_type)
+                    if request.meal_type else find_documents(engine, query, request.category, 20))
             sources = [engine.documents_by_key[key] for key, _ in hits]
             limit = conversation.TIME_LIMIT.search(query)
             if limit:
@@ -733,7 +842,7 @@ def chat(request: ChatInput):
             if terms:
                 sources = [doc for doc in sources if conversation.uses_items(engine.sections_by_key[doc["recipe_key"]][0], terms)]
     blocked_sources = [doc for doc in sources if preferences.conflicts(engine, doc, context)]
-    sources = [doc for doc in sources if doc not in blocked_sources and (not request.category or doc["category"] == request.category)
+    sources = [doc for doc in sources if doc not in blocked_sources and matches_meal_type(doc, request.meal_type) and (not request.category or doc["category"] == request.category)
                and (not more or recipe_id(doc) not in prior.shown)]
     sources = sources[:count]
     if not sources:
@@ -815,3 +924,9 @@ def chat(request: ChatInput):
     return remembered_reply(context, answer["text"], kind="answer", model=answer["model"],
                             citations=[{"label": label, **document_card(engine, doc)}
                                        for label, doc in answer["sources"]])
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(app, host="127.0.0.1", port=8000)

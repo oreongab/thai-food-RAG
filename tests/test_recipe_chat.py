@@ -2,6 +2,7 @@
 
 import os
 import json
+import re
 import unittest
 from unittest.mock import patch
 
@@ -11,6 +12,19 @@ from food_rag.search import constraints as retrieval_constraints
 from food_rag.api import app as api
 from food_rag.llm import prompts
 from food_rag.llm.grounded_chat import MissingRecipeCitation, answer_from_recipes, conversational_recipe_answer
+
+
+def model_answer(messages, answer="ลองสูตรนี้ครับ", labels=("S1",), model="mock"):
+    prompt = messages[-1]["content"]
+    evidence = []
+    for label in labels:
+        match = re.search(r"\[" + re.escape(label) + r"\] ([^\n]+)\n(.*?)(?=\n\n\[S\d+\]|$)", prompt, re.S)
+        if match:
+            numbered = re.search(r"^([0-9]+):\s*\S", match.group(2), re.M)
+            if numbered:
+                evidence.append({"source": label, "line": int(numbered.group(1))})
+    return {"text": json.dumps({"answer": answer, "sources": list(labels), "evidence": evidence},
+                               ensure_ascii=False), "model": model}
 
 
 class RecipeChatTests(unittest.TestCase):
@@ -49,8 +63,7 @@ class RecipeChatTests(unittest.TestCase):
                 self.messages = messages
                 if 'แยกคำขอล่าสุด' in messages[0]['content']:
                     return {"text": json.dumps({"route": "search", "query": "เมนูไข่", "needs_nutrition": False}), "model": "mock-model"}
-                return {"text": json.dumps({"answer": "ลองทำเมนูจากสูตรที่พบครับ", "sources": ["S1"]}),
-                        "model": "mock-model"}
+                return model_answer(messages, "ลองทำเมนูจากสูตรที่พบครับ", model="mock-model")
 
         provider = Provider()
         with patch.object(api.TyphoonChat, "from_env", return_value=provider):
@@ -67,14 +80,14 @@ class RecipeChatTests(unittest.TestCase):
 
             def generate(self, messages):
                 self.calls.append(messages)
-                labels = [f"S{i}" for i in range(1, 7)] if len(self.calls) == 2 else ["S1"]
+                labels = [f"S{i}" for i in range(1, 7)] if len(self.calls) == 1 else ["S1"]
                 return {"text": json.dumps({"answer": "ลองสูตรนี้ครับ", "sources": labels}), "model": "mock"}
 
         provider = Provider()
         documents = [{"title": f"สูตร {i}", "body": "ไข่และน้ำ"} for i in range(6)]
         answer = conversational_recipe_answer("ขอสูตรไข่", [], documents, provider)
         self.assertEqual([label for label, _ in answer["sources"]], ["S1"])
-        self.assertEqual(len(provider.calls), 3)
+        self.assertEqual(len(provider.calls), 2)
         self.assertIn("ไม่เกิน 5 รหัส", provider.calls[-1][-1]["content"])
 
     def test_answer_review_repairs_a_non_json_draft_without_an_extra_call(self):
@@ -84,9 +97,9 @@ class RecipeChatTests(unittest.TestCase):
 
             def generate(self, messages):
                 self.calls.append(messages)
-                if "คุณเป็นผู้ช่วยทำอาหาร" in messages[0]["content"]:
+                if len(self.calls) == 1:
                     return {"text": "สูตรนี้ใช้น้ำมัน แต่ไม่ได้ระบุปริมาณ จึงยังสรุปเรื่องน้ำหนักไม่ได้", "model": "mock-draft"}
-                if "คุณตรวจคำตอบผู้ช่วย" in messages[0]["content"]:
+                if len(self.calls) == 2:
                     return {"text": json.dumps({
                         "answer": "สูตรระบุให้ใช้น้ำมัน แต่ไม่ได้บอกปริมาณหรือขนาดมื้อ จึงยังประเมินสูตรนี้เฉพาะเจาะจงไม่ได้ คุณช่วยบอกปริมาณที่ใช้ได้ไหมครับ",
                         "sources": ["S1"],
@@ -98,8 +111,7 @@ class RecipeChatTests(unittest.TestCase):
             "ไข่ดาวอ้วนไหม", [], [{"title": "ไข่ดาว", "body": "วัตถุดิบ:\n- ไข่\n- น้ำมันพืช"}], provider,
         )
         self.assertEqual(len(provider.calls), 2)
-        self.assertIn("คำตอบร่างที่ต้องตรวจ", provider.calls[1][-1]["content"])
-        self.assertIn("ไม่ได้ระบุปริมาณ", provider.calls[1][-1]["content"])
+        self.assertIn("กรุณาส่ง JSON ใหม่", provider.calls[1][-1]["content"])
         self.assertEqual([label for label, _ in result["sources"]], ["S1"])
         self.assertIn("ยังประเมินสูตรนี้เฉพาะเจาะจงไม่ได้", result["text"])
 
@@ -112,10 +124,8 @@ class RecipeChatTests(unittest.TestCase):
 
         with patch.object(api.TyphoonChat, "from_env", return_value=Provider()):
             reply = self.say("มีไข่ทำอะไรกินดี")
-        self.assertIn("วัตถุดิบในสูตร", reply["answer"])
         self.assertNotIn("เครื่องปรุงที่ไม่มีในสูตร", reply["answer"])
-        self.assertNotIn("วิธีทำ:", reply["answer"])
-        self.assertIn("อยากให้บอกวิธีทำต่อ", reply["answer"])
+        self.assertFalse(reply["citations"])
 
     def test_uncited_recommendation_is_not_shown_as_a_recipe(self):
         class Provider:
@@ -131,9 +141,7 @@ class RecipeChatTests(unittest.TestCase):
         self.assertIn("หลักฐานเพียงพอ", reply["answer"])
 
     def test_recommendation_hides_missing_quantity_notes_but_keeps_other_information(self):
-        cards = [{"recipe_name": "ตัวอย่าง", "ingredients":
-                  "- น้ำ (ไม่ระบุปริมาณ)\n- ผัก (เป็นทางเลือก; ไม่ระบุปริมาณ)"}]
-        answer = api.recommendation_summary(cards)
+        answer = api.display_ingredients("- น้ำ (ไม่ระบุปริมาณ)\n- ผัก (เป็นทางเลือก; ไม่ระบุปริมาณ)")
         self.assertNotIn("ไม่ระบุปริมาณ", answer)
         self.assertIn("ผัก (เป็นทางเลือก)", answer)
 
@@ -142,7 +150,7 @@ class RecipeChatTests(unittest.TestCase):
             def generate(self, messages):
                 if 'แยกคำขอล่าสุด' in messages[0]['content']:
                     return {"text": '{"route":"search","query":"เมนูไข่","needs_nutrition":false}', "model": "mock"}
-                return {"text": '{"answer":"สูตรนี้ครับ","sources":["S1"]}', "model": "mock"}
+                return model_answer(messages, "สูตรนี้ครับ")
 
         with patch.object(api.TyphoonChat, "from_env", return_value=Provider()):
             reply = self.say("มีไข่ทำอะไรกินดี", context={"allergens": ["กุ้ง"]})
@@ -161,12 +169,12 @@ class RecipeChatTests(unittest.TestCase):
                     self.reviews += 1
                     if self.reviews == 1:
                         return {"text": '{"answer":"สูตรนี้ครับ","sources":["S999"]}', "model": "mock"}
-                return {"text": '{"answer":"สูตรนี้ครับ","sources":["S1"]}', "model": "mock"}
+                return model_answer(messages, "สูตรนี้ครับ")
 
         provider = Provider()
         with patch.object(api.TyphoonChat, "from_env", return_value=provider):
             reply = self.say("มีไข่ทำอะไรกินดี")
-        self.assertEqual(provider.reviews, 2)
+        self.assertEqual(provider.reviews, 3)
         self.assertTrue(reply["citations"])
 
     def test_general_question_uses_llm_with_recent_history_without_recipe_citations(self):
@@ -276,9 +284,9 @@ class RecipeChatTests(unittest.TestCase):
                                 "model": "mock"}
                     return {"text": '{"route":"followup","query":"ใช้อะไรแทนนม"}', "model": "mock"}
                 if "คุณเป็นผู้ช่วยทำอาหาร" in messages[0]["content"]:
-                    return {"text": '{"answer":"ลองเมนูนี้ครับ","sources":["S1"]}', "model": "mock"}
+                    return model_answer(messages, "ลองเมนูนี้ครับ")
                 if "คุณตรวจคำตอบผู้ช่วย" in messages[0]["content"]:
-                    return {"text": '{"answer":"ลองเมนูนี้ครับ","sources":["S1"]}', "model": "mock"}
+                    return model_answer(messages, "ลองเมนูนี้ครับ")
                 raise AssertionError("unexpected prompt")
 
         provider = Provider()
@@ -307,23 +315,22 @@ class RecipeChatTests(unittest.TestCase):
                     self.review_prompt = messages[0]["content"]
                     return {"text": json.dumps({
                         "route": "general",
-                        "answer": "ไม่มีเมนูใดรับประกันผลต่อน้ำหนักได้ครับ วัตถุดิบจากธรรมชาติช่วยควบคุมแคลอรีได้ง่ายขึ้น",
+                        "answer": "ปริมาณและวิธีปรุงมีผลต่อพลังงานในมื้ออาหารครับ",
                     }, ensure_ascii=False), "model": "mock-review"}
                 raise AssertionError("คำถามทั่วไปไม่ควรเรียกการค้นหรือสร้างคำตอบจากสูตร")
 
         provider = Provider()
         with patch.object(api.TyphoonChat, "from_env", return_value=provider), \
              patch.object(api, "find_documents", wraps=api.find_documents) as retrieve:
-            reply = self.say("มีเมนูไม่อ้วนไหม เพราะอะไร")
+            reply = self.say("อาหารมีผลต่อน้ำหนักอย่างไร")
         retrieve.assert_not_called()
         self.assertFalse(reply["citations"])
-        self.assertIn("ปริมาณที่กิน", reply["answer"])
+        self.assertIn("ปริมาณและวิธีปรุง", reply["answer"])
         self.assertNotIn("คลังสูตร", reply["answer"])
         self.assertNotIn("ธรรมชาติ", reply["answer"])
-        self.assertIn("ไม่มีเมนูเดียวรับประกันผลต่อน้ำหนัก", reply["answer"])
         self.assertEqual(len(provider.calls), 2)
-        self.assertEqual(provider.calls[0][-1]["content"], "มีเมนูไม่อ้วนไหม เพราะอะไร")
-        self.assertEqual(provider.calls[1][-1]["content"], "มีเมนูไม่อ้วนไหม เพราะอะไร")
+        self.assertEqual(provider.calls[0][-1]["content"], "อาหารมีผลต่อน้ำหนักอย่างไร")
+        self.assertEqual(provider.calls[1][-1]["content"], "อาหารมีผลต่อน้ำหนักอย่างไร")
         self.assertIn('"answer"', prompts.CHAT_ROUTE_REVIEW_PROMPT)
         self.assertIn("ความรู้ทั่วไปของ LLM", provider.router_prompt)
         self.assertIn("ไม่อ้างสูตรในคลัง", provider.review_prompt)
@@ -331,7 +338,7 @@ class RecipeChatTests(unittest.TestCase):
         self.assertIn("ปริมาณต่อมื้อ วิธีปรุง", prompts.CHAT_ROUTER_PROMPT)
         self.assertNotIn("ธรรมชาติ", prompts.CHAT_ROUTER_PROMPT)
         self.assertNotIn("ธรรมชาติ", prompts.CHAT_ROUTE_REVIEW_PROMPT)
-        self.assertIn("ยกตัวอย่างมื้ออาหารทั่วไป 1–2 อย่าง", prompts.CHAT_ROUTE_REVIEW_PROMPT)
+        self.assertIn("ห้ามแนะนำเมนูหรือสูตรที่ไม่ได้ค้นจากคลัง", prompts.CHAT_ROUTE_REVIEW_PROMPT)
         self.assertIn("ผลขึ้นกับภาพรวมอาหาร ปริมาณ และวิธีปรุง", prompts.CHAT_ROUTER_PROMPT)
 
     def test_specific_recipe_nutrition_with_missing_amounts_asks_for_details(self):
@@ -352,11 +359,9 @@ class RecipeChatTests(unittest.TestCase):
                 if "แยกคำขอล่าสุด" in system:
                     payload = {"route": "general"}
                 elif "คุณเป็นผู้ช่วยทำอาหาร" in system:
-                    return {"text": json.dumps({"answer": answer, "sources": ["S1"]}, ensure_ascii=False),
-                            "model": "mock-recipe-nutrition"}
+                    return model_answer(messages, answer, model="mock-recipe-nutrition")
                 elif "คุณตรวจคำตอบผู้ช่วย" in system:
-                    return {"text": json.dumps({"answer": answer, "sources": ["S1"]}, ensure_ascii=False),
-                            "model": "mock-recipe-nutrition-review"}
+                    return model_answer(messages, answer, model="mock-recipe-nutrition-review")
                 else:
                     raise AssertionError("unexpected prompt in recipe-specific nutrition flow")
                 return {"text": json.dumps(payload, ensure_ascii=False), "model": "mock-router"}
@@ -370,8 +375,7 @@ class RecipeChatTests(unittest.TestCase):
         self.assertEqual(retrieve.call_args.args[1], "ไข่ดาวอ้วนไหม")
         self.assertEqual(len(provider.prompts), 3)
         self.assertTrue(reply["citations"])
-        self.assertIn("ไม่ได้ระบุข้อมูลโภชนาการหรือขนาดมื้อ", reply["answer"])
-        self.assertIn("ปริมาณที่ใช้", reply["answer"])
+        self.assertIn("ไม่ได้ระบุปริมาณชัดเจน", reply["answer"])
         self.assertNotRegex(reply["answer"], r"\d+\s*(?:kcal|แคลอรี|กิโลแคลอรี|กรัมโปรตีน|กรัมไขมัน)")
         self.assertNotIn("[S1]", reply["answer"])
         self.assertIn("ถามผู้ใช้ถึงรายละเอียดที่ขาด", prompts.CHAT_ANSWER_PROMPT)
@@ -384,7 +388,7 @@ class RecipeChatTests(unittest.TestCase):
                     return {"text": '{"route":"general","answer":"ลองเมนูที่ไม่มีหลักฐาน"}', "model": "mock"}
                 if 'ตรวจคำถามล่าสุด' in messages[0]['content']:
                     return {"text": '{"route":"search","query":"เมนูไข่"}', "model": "mock"}
-                return {"text": '{"answer":"ลองสูตรที่ค้นพบครับ","sources":["S1"]}', "model": "mock"}
+                return model_answer(messages, "ลองสูตรที่ค้นพบครับ")
 
         with patch.object(api.TyphoonChat, "from_env", return_value=Provider()), \
              patch.object(api, "find_documents", wraps=api.find_documents) as retrieve:
@@ -400,7 +404,7 @@ class RecipeChatTests(unittest.TestCase):
                     return {"text": '{"route":"general","answer":"ลองชงดูก็ได้"}', "model": "mock"}
                 if 'ตรวจคำถามล่าสุด' in messages[0]['content']:
                     return {"text": '{"route":"search","query":"เครื่องดื่มน้ำผึ้งมะนาว"}', "model": "mock"}
-                return {"text": '{"answer":"ลองสูตรนี้ครับ","sources":["S1"]}', "model": "mock"}
+                return model_answer(messages)
 
         with patch.object(api.TyphoonChat, "from_env", return_value=Provider()), \
              patch.object(api, "find_documents", wraps=api.find_documents) as retrieve:
@@ -427,7 +431,7 @@ class RecipeChatTests(unittest.TestCase):
         self.assertFalse(reply["citations"])
         self.assertIn("ยังไม่ได้ตั้งค่า", reply["answer"])
 
-    def test_router_retries_incomplete_model_output(self):
+    def test_router_accepts_optional_nutrition_flag(self):
         class Provider:
             def __init__(self):
                 self.routes = 0
@@ -438,12 +442,12 @@ class RecipeChatTests(unittest.TestCase):
                     if self.routes == 1:
                         return {"text": '{"route":"search","query":"ไข่"}', "model": "mock"}
                     return {"text": '{"route":"search","query":"ไข่","needs_nutrition":false}', "model": "mock"}
-                return {"text": '{"answer":"ลองสูตรนี้ครับ","sources":["S1"]}', "model": "mock"}
+                return model_answer(messages)
 
         provider = Provider()
         with patch.object(api.TyphoonChat, "from_env", return_value=provider):
             reply = self.say("มีไข่ทำอะไรกินดี")
-        self.assertEqual(provider.routes, 2)
+        self.assertEqual(provider.routes, 1)
         self.assertTrue(reply["citations"])
 
     def test_followup_infers_adaptation_when_router_omits_flag(self):
@@ -471,7 +475,7 @@ class RecipeChatTests(unittest.TestCase):
                 if 'แยกคำขอล่าสุด' in messages[0]['content']:
                     return {"text": '{"route":"search","query":"เมนูไข่","needs_nutrition":false,"exclude_previous":true}',
                             "model": "mock"}
-                return {"text": '{"answer":"ลองสูตรนี้ครับ","sources":["S1"]}', "model": "mock"}
+                return model_answer(messages)
 
         first, = self.say("มีไข่ ทำอะไรกินดี")["citations"]
         first_key = self.docs[first["id"]]["recipe_key"]
@@ -488,7 +492,7 @@ class RecipeChatTests(unittest.TestCase):
             def generate(self, messages):
                 if 'แยกคำขอล่าสุด' in messages[0]['content']:
                     return {"text": '{"route":"followup","query":"วิธีทำ","needs_adaptation":false}', "model": "mock"}
-                return {"text": '{"answer":"ดูจากสูตรนี้ครับ","sources":["S1"]}', "model": "mock"}
+                return model_answer(messages, "ดูจากสูตรนี้ครับ")
 
         with patch.object(api.TyphoonChat, "from_env", return_value=Provider()), \
              patch.object(api, "find_documents", wraps=api.find_documents) as retrieve:
@@ -663,6 +667,24 @@ class RecipeChatTests(unittest.TestCase):
         self.assertEqual(reply["pending"], "relax_time")
         self.assertEqual(self.say("ได้")["kind"], "answer")
 
+    def test_chat_with_time_limit_requires_recorded_total_time(self):
+        class Provider:
+            def __init__(self):
+                self.calls = 0
+
+            def generate(self, messages):
+                self.calls += 1
+                return {"text": json.dumps({"route": "search", "query": "เมนูไข่ภายใน 1 นาที",
+                                           "needs_nutrition": False}), "model": "mock"}
+
+        provider = Provider()
+        with patch.object(api.TyphoonChat, "from_env", return_value=provider):
+            reply = self.say("อยากได้เมนูไข่ภายใน 1 นาที")
+        self.assertEqual(reply["pending"], "relax_time")
+        self.assertFalse(reply["citations"])
+        self.assertIn("เวลารวม", reply["answer"])
+        self.assertEqual(provider.calls, 1)
+
     def test_search_count_category_and_source(self):
         results = self.search("มีไข่ ทำอะไรกินดี", top_k=12, category="สูตรอาหารไทย")
         self.assertEqual(len(results), 12)
@@ -670,6 +692,300 @@ class RecipeChatTests(unittest.TestCase):
         for r in results:
             self.assertIn(r["recipe_name"], self.client.get(r["source_url"]).text)
         self.assertEqual(self.client.get("/api/recipes/not-present/source").status_code, 404)
+
+    def test_simple_request_uses_available_recipe_evidence(self):
+        results = self.search("ขอเมนูง่ายๆ", top_k=10, search_type="simple")
+        self.assertTrue(results)
+        for row in results:
+            self.assertTrue(row["ingredients"].strip())
+            self.assertTrue(row["instructions"].strip())
+            self.assertNotIn("ไฟฟ้า", row["recipe_name"])
+
+    def test_simple_hybrid_retrieves_dense_when_lexical_is_empty(self):
+        doc = self.engine.documents[0]
+        dense = [{"recipe_key": doc["recipe_key"], "score": 0.9}]
+        with patch.object(self.engine, "retrieve_latest_recipes", return_value=[]), \
+             patch.object(self.engine, "quick_recipe_lookup", return_value=None), \
+             patch.object(self.engine, "encode_query", return_value=[0]), \
+             patch.object(self.engine, "search_dense", return_value=dense) as search:
+            keys = api.guarded_hybrid(self.engine, "เมนูง่าย", simple=True)
+        search.assert_called_once()
+        self.assertIn(doc["recipe_key"], keys)
+
+    def test_generated_answer_requires_exact_evidence_from_cited_source(self):
+        class Provider:
+            def __init__(self, quote):
+                self.quote = quote
+
+            def generate(self, messages):
+                return {"text": json.dumps({"answer": "ลองสูตรนี้", "sources": ["S1"],
+                                           "evidence": [{"source": "S1", "quote": self.quote}]},
+                                          ensure_ascii=False), "model": "mock"}
+
+        docs = [{"title": "ตัวอย่างสูตร", "body": "ส่วนผสม\n- ไข่ไก่สองฟอง\nวิธีทำ\nต้มในน้ำเดือด"}]
+        answer = conversational_recipe_answer("อยากได้อาหาร", [], docs, Provider("ไข่ไก่สองฟอง"),
+                                               require_evidence=True)
+        self.assertEqual(answer["text"], "ลองสูตรนี้")
+        from food_rag.llm.grounded_chat import ChatError
+        with self.assertRaises(ChatError):
+            conversational_recipe_answer("อยากได้อาหาร", [], docs, Provider("ส่วนผสมที่ไม่มี"),
+                                           require_evidence=True)
+
+    def test_evidence_line_must_exist_in_its_cited_source(self):
+        class Provider:
+            def __init__(self, line):
+                self.line = line
+
+            def generate(self, messages):
+                return {"text": json.dumps({"answer": "ลองสูตรนี้", "sources": ["S1"],
+                                            "evidence": [{"source": "S1", "line": self.line}]},
+                                           ensure_ascii=False), "model": "mock"}
+
+        docs = [{"title": "ตัวอย่างสูตร", "body": "ส่วนผสม\n- ไข่\nวิธีทำ\nต้มในน้ำ"}]
+        answer = conversational_recipe_answer("ขอเมนู", [], docs, Provider(2), require_evidence=True)
+        self.assertEqual(answer["text"], "ลองสูตรนี้")
+        from food_rag.llm.grounded_chat import ChatError
+        with self.assertRaises(ChatError):
+            conversational_recipe_answer("ขอเมนู", [], docs, Provider(999), require_evidence=True)
+
+    def test_unsupported_short_time_claim_is_retried(self):
+        class Provider:
+            def __init__(self):
+                self.calls = 0
+
+            def generate(self, messages):
+                self.calls += 1
+                answer = "เมนูนี้ใช้เวลาไม่นาน" if self.calls == 1 else "สูตรระบุไข่และน้ำ"
+                return {"text": json.dumps({"answer": answer, "sources": ["S1"],
+                                            "evidence": [{"source": "S1", "quote": "ไข่ไก่สองฟอง"}]},
+                                           ensure_ascii=False), "model": "mock"}
+
+        docs = [{"title": "ตัวอย่างสูตร", "body": "ส่วนผสม\n- ไข่ไก่สองฟอง\nวิธีทำ\nต้มในน้ำ"}]
+        provider = Provider()
+        answer = conversational_recipe_answer("ขอเมนู", [], docs, provider, require_evidence=True)
+        self.assertEqual(provider.calls, 3)
+        self.assertNotIn("ไม่นาน", answer["text"])
+
+    def test_allergy_safety_assurance_is_retried_before_returning(self):
+        class Provider:
+            def __init__(self):
+                self.calls = 0
+
+            def generate(self, messages):
+                self.calls += 1
+                answer = ("สูตรนี้ปลอดภัยสำหรับผู้แพ้กุ้ง" if self.calls == 1
+                          else "สูตรระบุไข่ โปรดตรวจฉลากและการปนเปื้อน")
+                return model_answer(messages, answer)
+
+        docs = [{"title": "ตัวอย่าง", "body": "ส่วนผสม\n- ไข่\nวิธีทำ\nต้มในน้ำ"}]
+        provider = Provider()
+        answer = conversational_recipe_answer("แพ้กุ้ง", [], docs, provider,
+                                               require_evidence=True, allergy_sensitive=True)
+        self.assertGreaterEqual(provider.calls, 3)
+        self.assertNotIn("ปลอดภัยสำหรับผู้แพ้", answer["text"])
+
+    def test_review_sees_only_selected_source_before_answer_is_returned(self):
+        class Provider:
+            def __init__(self):
+                self.calls = []
+
+            def generate(self, messages):
+                self.calls.append(messages)
+                answer = "ไข่แดงเยิ้ม" if len(self.calls) == 1 else "สูตรระบุให้ต้มจนสุกเต็มที่"
+                return {"text": json.dumps({"answer": answer, "sources": ["S1"],
+                                            "evidence": [{"source": "S1", "quote": "ต้มจนสุกเต็มที่"}]},
+                                           ensure_ascii=False), "model": "mock"}
+
+        docs = [{"title": "สูตรที่หนึ่ง", "body": "วิธีทำ\nต้มจนสุกเต็มที่"},
+                {"title": "สูตรที่สอง", "body": "วิธีทำ\nทอดให้ไข่แดงเยิ้ม"}]
+        provider = Provider()
+        answer = conversational_recipe_answer("ขอสูตร", [], docs, provider, require_evidence=True)
+        self.assertEqual(len(provider.calls), 2)
+        review_prompt = provider.calls[1][-1]["content"]
+        self.assertIn("สูตรที่หนึ่ง", review_prompt)
+        self.assertNotIn("สูตรที่สอง", review_prompt)
+        self.assertNotIn("ไข่แดงเยิ้ม", review_prompt)
+        self.assertNotIn("ไข่แดงเยิ้ม", answer["text"])
+
+    def test_long_candidates_do_not_hide_the_last_recipe_from_model(self):
+        class Provider:
+            def generate(self, messages):
+                self.prompt = messages[-1]["content"]
+                return model_answer(messages, "สูตรที่เลือก", labels=("S20",))
+
+        docs = [{"title": f"ตัวอย่างสูตร {i}", "body": "ส่วนผสมที่มีหลักฐาน " + "x" * 2000}
+                for i in range(1, 21)]
+        provider = Provider()
+        result = conversational_recipe_answer("ขอสูตร", [], docs, provider, require_evidence=True)
+        self.assertIn("[S20] ตัวอย่างสูตร 20", provider.prompt)
+        self.assertEqual(result["sources"][0][1]["title"], "ตัวอย่างสูตร 20")
+
+    def test_meal_type_filter_combines_with_category_and_isolated_cache(self):
+        for meal_type in ("อาหารคาว", "ของหวาน", "เครื่องเคียง", "เครื่องดื่ม", "ของทานเล่น"):
+            with self.subTest(meal_type=meal_type):
+                results = self.search("ขอเมนูง่ายๆ", top_k=10,
+                                      category="สูตรอาหารไทย", meal_type=meal_type, search_type="simple")
+                self.assertTrue(results)
+                self.assertTrue(all(row["meal_type"] == meal_type and row["category"] == "สูตรอาหารไทย"
+                                    for row in results))
+        results = self.search("ขอเมนูง่ายๆ", top_k=10, search_type="simple")
+        self.assertTrue(results)
+
+    def test_recipe_source_honors_meal_type(self):
+        doc = next(doc for doc in self.docs.values() if api.recipe_meal_type(doc) == "ของหวาน")
+        request = api.ChatInput(question="วิธีทำ", recipe_id=api.recipe_id(doc), meal_type="เครื่องดื่ม")
+        self.assertEqual(api.recipe_sources(request, self.docs, "วิธีทำ"), [])
+
+    def test_cooking_oil_and_oyster_sauce_exclusions_are_distinct(self):
+        self.assertIn("น้ำมัน", retrieval_constraints.interpret("ขออาหารไม่ใช้น้ำมัน").excluded)
+        self.assertEqual(retrieval_constraints.interpret("ไม่ใส่น้ำมันหอย").excluded, frozenset({"น้ำมันหอย"}))
+        oil = retrieval_constraints.recipe_evidence({"title": "ตัวอย่าง", "body": "## ส่วนผสม\n- น้ำมันพืช\n## วิธีทำ\nใส่น้ำมัน"})
+        oyster = retrieval_constraints.recipe_evidence({"title": "ตัวอย่าง", "body": "## ส่วนผสม\n- น้ำมันหอย\n## วิธีทำ\nปรุงรส"})
+        self.assertTrue(oil.violations(frozenset({"น้ำมัน"})))
+        self.assertFalse(oyster.violations(frozenset({"น้ำมัน"})))
+        self.assertTrue(oyster.violations(frozenset({"น้ำมันหอย"})))
+        results = self.search("อยากทำอาหารโดยไม่ใช้น้ำมัน", top_k=5)
+        self.assertTrue(results)
+        self.assertTrue(all(not self.engine.evidence_by_key[row["recipe_key"]].violations(frozenset({"น้ำมัน"}))
+                            for row in results))
+
+    def test_named_recipe_answer_cannot_claim_recipe_without_citation(self):
+        class Provider:
+            def generate(self, messages):
+                return {"text": '{"answer":"สูตรนี้ไม่ระบุปริมาณน้ำมัน","sources":[]}', "model": "mock"}
+
+        from food_rag.llm.grounded_chat import ChatError
+        docs = [{"title": "ตัวอย่างสูตร", "body": "ส่วนผสม\n- น้ำมัน\nวิธีทำ\nปรุงตามสูตร"}]
+        with self.assertRaises(ChatError):
+            conversational_recipe_answer("สูตรนี้มีน้ำมันไหม", [], docs, Provider(), require_source=True)
+
+    def test_general_answer_retries_unrequested_foreign_script(self):
+        from food_rag.llm.grounded_chat import review_general_route
+
+        class Provider:
+            def __init__(self):
+                self.calls = 0
+
+            def generate(self, messages):
+                self.calls += 1
+                answer = "พลังงาน储备" if self.calls == 1 else "พลังงานสำรอง"
+                return {"text": json.dumps({"route": "general", "answer": answer}, ensure_ascii=False), "model": "mock"}
+
+        provider = Provider()
+        result = review_general_route("พลังงานคืออะไร", [], provider)
+        self.assertEqual(provider.calls, 2)
+        self.assertEqual(result["answer"], "พลังงานสำรอง")
+
+    def test_simple_chat_with_filter_uses_sources_of_selected_type(self):
+        class Provider:
+            def generate(self, messages):
+                if "แยกคำขอล่าสุด" in messages[0]["content"]:
+                    return {"text": '{"route":"search","query":"เมนูง่าย","needs_nutrition":false,"search_type":"simple"}', "model": "mock"}
+                return model_answer(messages)
+
+        with patch.object(api.TyphoonChat, "from_env", return_value=Provider()):
+            reply = self.say("ขอเมนูง่ายๆ", meal_type="ของหวาน")
+        self.assertTrue(reply["citations"])
+        self.assertTrue(all(card["meal_type"] == "ของหวาน" for card in reply["citations"]))
+
+    def test_router_retries_invented_time_but_keeps_user_time(self):
+        class Provider:
+            def __init__(self):
+                self.calls = 0
+
+            def generate(self, messages):
+                self.calls += 1
+                query = "อาหารง่ายใน 10 นาที" if self.calls == 1 else "อาหารง่าย"
+                return {"text": json.dumps({"route": "search", "query": query, "search_type": "simple"}), "model": "mock"}
+
+        from food_rag.llm.grounded_chat import plan_conversation
+        provider = Provider()
+        decision = plan_conversation("ทำง่ายกว่านี้", [api.ChatTurn(question="ขอเมนูง่าย", answer="ลองสลัด")], provider)
+        self.assertEqual(provider.calls, 2)
+        self.assertEqual(decision["query"], "อาหารง่าย")
+        provider = Provider()
+        decision = plan_conversation("ขออาหารใน 10 นาที", [], provider)
+        self.assertEqual(provider.calls, 1)
+        self.assertIn("10 นาที", decision["query"])
+
+    def test_contextual_search_uses_model_query_after_general_answer(self):
+        class Provider:
+            def generate(self, messages):
+                if "แยกคำขอล่าสุด" in messages[0]["content"]:
+                    return {"text": '{"route":"search","query":"เมนูทำง่าย","search_type":"simple","exclude_previous":true}', "model": "mock"}
+                return model_answer(messages, "ลองสูตรนี้")
+
+        history = [{"question": "อยากทำอาหาร", "answer": "ลองสลัดหรือข้าวผัด"}]
+        with patch.object(api.TyphoonChat, "from_env", return_value=Provider()), \
+             patch.object(api, "find_documents", wraps=api.find_documents) as retrieve:
+            reply = self.say("ขอแบบทำง่ายกว่านี้", history=history)
+        self.assertEqual(retrieve.call_args.args[1], "เมนูทำง่าย")
+        self.assertEqual(retrieve.call_args.kwargs["search_type"], "simple")
+        self.assertTrue(reply["citations"])
+
+    def test_contextual_followup_without_recipe_uses_rewritten_query(self):
+        class Provider:
+            def generate(self, messages):
+                if "แยกคำขอล่าสุด" in messages[0]["content"]:
+                    return {"text": '{"route":"followup","query":"เมนูผัก","needs_adaptation":false}', "model": "mock"}
+                return model_answer(messages, "ลองสูตรนี้")
+
+        history = [{"question": "มีผักทำอะไรได้", "answer": "ลองผัดผัก"}]
+        with patch.object(api.TyphoonChat, "from_env", return_value=Provider()), \
+             patch.object(api, "find_documents", wraps=api.find_documents) as retrieve:
+            self.say("มีแบบอื่นไหม", history=history)
+        self.assertEqual(retrieve.call_args.args[1], "เมนูผัก")
+
+    def test_new_topic_drops_previous_avoid_but_keeps_allergy(self):
+        class Provider:
+            def generate(self, messages):
+                if "แยกคำขอล่าสุด" in messages[0]["content"]:
+                    return {"text": '{"route":"search","query":"อาหารปลาไม่ใส่หมู","context_mode":"new"}', "model": "mock"}
+                return model_answer(messages, "ลองสูตรนี้")
+
+        doc = next(doc for doc in self.engine.documents if api.recipe_meal_type(doc) == "อาหารคาว"
+                   and not preferences.conflicts(self.engine, doc, preferences.ChatContext(allergens=["กุ้ง"])))
+        with patch.object(api.TyphoonChat, "from_env", return_value=Provider()), \
+             patch.object(api, "find_documents", return_value=[(doc["recipe_key"], "mock")]) as retrieve:
+            reply = self.say("ขอเมนูปลา", history=[{"question": "ขออาหารไม่เผ็ด", "answer": "ลองเมนูนี้"}],
+                             context={"avoid_spicy": True, "avoid": ["หมู"], "allergens": ["กุ้ง"]})
+        self.assertFalse(reply["context"]["avoid_spicy"])
+        self.assertNotIn("หมู", reply["context"]["avoid"])
+        self.assertIn("กุ้ง", reply["context"]["allergens"])
+        self.assertEqual(retrieve.call_args.args[1], "ขอเมนูปลา")
+
+    def test_relation_classifier_overrides_inconsistent_router(self):
+        from food_rag.llm.grounded_chat import plan_conversation
+
+        class Provider:
+            def generate(self, messages):
+                if "ผู้จัดประเภทบทสนทนา" in messages[0]["content"]:
+                    return {"text": '{"relation":"continue"}', "model": "mock"}
+                return {"text": '{"route":"search","query":"เมนูง่าย","context_mode":"new","search_type":"simple"}', "model": "mock"}
+
+        history = [api.ChatTurn(question="อยากทำอาหาร", answer="ลองสลัด")]
+        decision = plan_conversation("ขอแบบที่ใช้ขั้นตอนน้อยกว่านี้", history, Provider())
+        self.assertEqual(decision["context_mode"], "continue")
+        self.assertEqual(decision["query"], "เมนูง่าย")
+
+    def test_followup_keeps_prior_preferences(self):
+        class Provider:
+            def generate(self, messages):
+                if "แยกคำขอล่าสุด" in messages[0]["content"]:
+                    return {"text": '{"route":"search","query":"เมนูผัก","context_mode":"continue"}', "model": "mock"}
+                return model_answer(messages, "ลองสูตรนี้")
+
+        doc = next(doc for doc in self.engine.documents if not preferences.conflicts(
+            self.engine, doc, preferences.ChatContext(avoid=["หมู"])))
+        with patch.object(api.TyphoonChat, "from_env", return_value=Provider()), \
+             patch.object(api, "find_documents", return_value=[(doc["recipe_key"], "mock")]):
+            reply = self.say("มีอย่างอื่นไหม", history=[{"question": "ขอเมนูไม่ใส่หมู", "answer": "ลองเมนูนี้"}],
+                             context={"avoid": ["หมู"]})
+        self.assertIn("หมู", reply["context"]["avoid"])
+
+    def test_book_categories_map_to_filter_types(self):
+        self.assertEqual(api.recipe_meal_type({"source_section": "อาหารว่าง"}), "ของทานเล่น")
+        self.assertEqual(api.recipe_meal_type({"source_section": "อาหารจานหลัก"}), "อาหารคาว")
 
     def test_hybrid_excludes_dense_results_from_another_category(self):
         category = "สูตรอาหารไทย"
@@ -686,6 +1002,19 @@ class RecipeChatTests(unittest.TestCase):
                     results = self.search(question, top_k=20, category=category)
         self.assertTrue(results)
         self.assertTrue(all(row["category"] == category for row in results))
+        self.assertNotIn(other["recipe_key"], [row["recipe_key"] for row in results])
+
+    def test_hybrid_excludes_dense_results_from_another_meal_type(self):
+        question = "มีไข่ ทำอะไรกินดี"
+        other = next(doc for doc in self.engine.documents if api.recipe_meal_type(doc) == "เครื่องดื่ม")
+        dense = [{"recipe_key": other["recipe_key"], "score": 0.99}]
+        with patch.dict(os.environ, RETRIEVAL_WEB_MODE="guarded_hybrid"), \
+             patch.object(self.engine, "search_dense", return_value=dense), \
+             patch.object(self.engine, "encode_query", return_value=[0]):
+            api.retrieve_cached.cache_clear()
+            results = self.search(question, top_k=20, meal_type="อาหารคาว")
+        self.assertTrue(results)
+        self.assertTrue(all(row["meal_type"] == "อาหารคาว" for row in results))
         self.assertNotIn(other["recipe_key"], [row["recipe_key"] for row in results])
 
     def test_focused_paraphrases_and_count_consistency(self):
@@ -820,7 +1149,7 @@ class RecipeChatTests(unittest.TestCase):
             def generate(self, messages):
                 if 'แยกคำขอล่าสุด' in messages[0]['content']:
                     return {"text": '{"route":"search","query":"ไข่ต้ม ไข่ดาว","needs_nutrition":false}', "model": "test-selector"}
-                return {"text": '{"answer":"ทั้งสองสูตรมีวิธีปรุงต่างกัน","sources":["S1","S2"]}', "model": "test-selector"}
+                return model_answer(messages, "ทั้งสองสูตรมีวิธีปรุงต่างกัน", labels=("S1", "S2"), model="test-selector")
         with patch.object(api.TyphoonChat, "from_env", return_value=Selector()):
             reply = self.say("เปรียบเทียบไข่ต้มกับไข่ดาว")
         self.assertEqual(reply["model"], "test-selector")

@@ -7,6 +7,7 @@ const welcome = document.getElementById('welcome');
 const scope = document.getElementById('chat-context');
 const scopeName = document.getElementById('chat-context-name');
 const category = document.getElementById('category');
+const mealType = document.getElementById('meal-type');
 let previousRecipes = [];
 let activeRecipe = null;
 let pending = null;
@@ -19,7 +20,7 @@ const mealPreferences = document.getElementById('meal-preferences');
 function saveChat() {
   try {
     sessionStorage.setItem(storageKey, JSON.stringify({
-      turns, activeRecipe, category: category.value,
+      turns, activeRecipe, category: category.value, mealType: mealType.value,
     }));
   } catch {
     // The current tab can still converse when browser storage is unavailable.
@@ -148,6 +149,7 @@ async function send(value) {
     previous_recipe_ids: previousRecipes,
     pending,
     category: category.value || null,
+    meal_type: mealType.value || null,
     context: turnContext,
     history: turns.slice(-6).map(turn => ({
       question: turn.question,
@@ -228,6 +230,7 @@ document.getElementById('new-chat').addEventListener('click', () => {
   showPreferences();
   selectRecipe(null);
   category.value = '';
+  mealType.value = '';
   chatInput.value = '';
   status.textContent = '';
   chatSubmit.disabled = false;
@@ -237,6 +240,7 @@ document.getElementById('new-chat').addEventListener('click', () => {
 });
 
 category.addEventListener('change', saveChat);
+mealType.addEventListener('change', saveChat);
 try {
   const saved = JSON.parse(sessionStorage.getItem(storageKey));
   if (saved?.turns?.length) {
@@ -246,6 +250,7 @@ try {
     previousRecipes = turnContext.last_recipe_ids || [];
     pending = last.pending;
     category.value = saved.category || '';
+    mealType.value = saved.mealType || '';
     welcome.hidden = true;
     for (const turn of turns) {
       message(turn.question, true);

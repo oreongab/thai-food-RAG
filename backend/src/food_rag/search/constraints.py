@@ -40,6 +40,9 @@ INGREDIENTS = {
     # Fish sauce is a condiment, not fish meat; keep it as its own ingredient.
     "ปลา": r"(?<!น้ำ)ปลา(?!ย|น)|แซลมอน|ทูน่า|salmon|tuna|\bfish\b(?![ -]?sauce)",
     "น้ำปลา": r"น้ำปลา|ซอส(?:ปรุงรส)?จากปลา|ซอสปลา|เครื่องปรุงจากปลา|\bfish[ -]?sauce\b",
+    # Cooking oil is different from oyster sauce and an air fryer that uses no oil.
+    "น้ำมัน": r"(?<!ไร้)น้ำมัน(?!หอย|ปลา|เครื่อง|หล่อลื่น)|\b(?:cooking|vegetable|olive|sesame) oil\b",
+    "น้ำมันหอย": r"น้ำมันหอย|\boyster\s+sauce\b",
     "กุ้ง": r"กุ้ง|shrimp|prawn",
     "ปลาหมึก": r"ปลาหมึก|หมึก(?:กล้วย|กระดอง)?|squid|calamari",
     "ไข่": r"ไข่(?!มุก|ปลา|แดงก่ำ|แดงเค็ม|เค็ม)|\beggs?\b",
@@ -186,6 +189,7 @@ def strip_substitution_notes(text: str) -> str:
 INGREDIENT_ACTIONS = {
     "ครีม": r"(?:เติม|ใส่|เท|ผสม|ตี)\s*(?:วิปปิ้ง|เฮฟวี่|ซาวร์|ซอส)?ครีม(?!เทียม)",
     "กะทิ": r"(?:เติม|ใส่|เท|ผสม|เคี่ยว|คั้น)\s*(?:หัว|หาง)?กะทิ",
+    "น้ำมัน": r"(?<!ไร้)น้ำมัน(?!หอย|ปลา|เครื่อง|หล่อลื่น)|\b(?:cooking|vegetable|olive|sesame) oil\b",
 }
 SAUCE_HEADING = re.compile(r"^\s*(?:#{2,4}\s+)?(?:ซอส[^\n]{0,45}|[^\n]{0,45}\bsauce)[ \t]*$", re.M)
 CREAM_SAUCE = re.compile(r"ซอส(?:[^\s]{0,12})?ครีม(?!เทียม)|\bcream sauce\b")

@@ -2,29 +2,31 @@
 
 from dataclasses import dataclass, field
 import json
+import logging
 import os
 import re
+import time
 import unicodedata
 from typing import Protocol
 from urllib.parse import urlsplit
 
 import httpx
 
-from ..search.constraints import normalize_title
 from .prompts import (ADAPTATION_PROMPT, CHAT_ANSWER_PROMPT, CHAT_REVIEW_PROMPT, CHAT_ROUTER_PROMPT,
                       CHAT_ROUTE_REVIEW_PROMPT,
                       COMPARISON_PROMPT, SYSTEM_PROMPT)
 
 MAX_CONTEXT_CHARACTERS = 12000
 MAX_RECIPES = 5
+logger = logging.getLogger("uvicorn.error")
 GENERAL_ROUTER_PROMPT = """คุณเป็นผู้ช่วยสนทนาภาษาไทยที่แยกคำถามทั่วไปออกจากคำถามที่ต้องค้นสูตร
 ถ้าคำถามขอค้นสูตรจากคลัง ขอสูตรเฉพาะ วิธีทำ วัตถุดิบ หรือถามต่อเกี่ยวกับรายละเอียดสูตรที่คุยกัน ให้ตอบ JSON เท่านั้น: {\"route\":\"recipe\"}
 ถ้าเป็นคำถามทั่วไปที่ไม่ต้องอาศัยคลังสูตร ให้ตอบ JSON เท่านั้น: {\"route\":\"general\",\"answer\":\"คำตอบภาษาไทย\"}
-คำถามเชิงแนวคิดเรื่องอาหาร น้ำหนัก หรือโภชนาการ เช่น อาหารชนิดใดทำให้อ้วนหรือไม่ และการขอไอเดียเมนูตามเป้าหมายน้ำหนักทั่วไป ให้ตอบ general โดยใช้ความรู้ทั่วไป ไม่ต้องค้นสูตร
-การขอไอเดียอาหารตามเป้าหมายน้ำหนักหรือโภชนาการแบบกว้าง ๆ เป็น general แม้จะมีคำว่าเมนูหรือแนะนำอาหาร; ค้นสูตรเฉพาะเมื่อผู้ใช้ระบุชื่อเมนูหรือขอค้นจากวัตถุดิบ/เงื่อนไขที่มี
-ตอบสั้นและตรงคำถามด้วยถ้อยคำมีเงื่อนไข หากผู้ใช้ถามหาเมนู "ไม่อ้วน" หรือเมนูคุมน้ำหนัก ให้บอกว่าไม่มีเมนูใดรับประกันผลต่อน้ำหนัก
+คำถามเชิงแนวคิดเรื่องอาหาร น้ำหนัก หรือโภชนาการที่ไม่ได้ขอสูตร ให้ตอบ general โดยใช้ความรู้ทั่วไป
+การขอให้แนะนำเมนูหรือสูตรให้ตอบ recipe เพื่อค้นจากคลัง แม้เป็นคำขอกว้างหรือมีเป้าหมายน้ำหนัก
+ตอบสั้นและตรงคำถามด้วยถ้อยคำมีเงื่อนไขตามบริบทของผู้ใช้
 ไม่จัดอาหารว่าอ้วนหรือไม่อ้วนแบบตายตัว และอธิบายภาพรวมอาหาร ปริมาณ หรือวิธีปรุงเฉพาะที่เกี่ยวกับคำถาม
-เมื่อถามหาเมนูคุมน้ำหนัก ให้ยกตัวอย่างมื้ออาหารทั่วไป 1–2 อย่างพร้อมเหตุผลจากปริมาณและวิธีปรุง; ระบุว่าเป็นไอเดีย ไม่ใช่สูตรจากคลังหรือการรับประกันผล
+คำตอบ general ต้องไม่แนะนำสูตรหรือเมนูที่ไม่ได้ค้นจากคลัง
 ให้เหตุผลจากปริมาณต่อมื้อ วิธีปรุง และภาพรวมอาหาร พร้อมแยกสิ่งที่รู้กับสิ่งที่ยังสรุปไม่ได้
 ห้ามแต่งตัวเลขแคลอรีหรือสารอาหาร; หากข้อมูลไม่พอให้บอกข้อจำกัดและถามรายละเอียดที่จำเป็น
 ไม่อ้างว่าคลังสูตรเป็นหลักฐาน และไม่ให้คำแนะนำเฉพาะบุคคลหรือเฉพาะโรคแทนผู้เชี่ยวชาญ
@@ -37,30 +39,22 @@ QUANTITY = re.compile(
     r"(?:°\s*[cf]|องศา(?:เซลเซียส|ฟาเรนไฮต์)?|ชั่วโมง|นาที|วินาที|กิโลกรัม|กรัม|มิลลิลิตร|ลิตร|"
     r"ช้อนโต๊ะ|ช้อนชา|ถ้วย|ฟอง|ชิ้น|คน|ที่(?=\s|$))", re.I
 )
+UNSUPPORTED_TIME_IMPRESSION = re.compile(
+    r"(?:ใช้เวลา|ใช้เวลาปรุง|เวลาทำ|เวลาปรุง)\s*(?:ไม่นาน|น้อย|สั้น|รวดเร็ว|เร็ว|ไว)"
+    r"|(?:ทำ|ปรุง|เตรียม|เสร็จ)\s*(?:ได้)?\s*(?:อย่าง)?\s*(?:รวดเร็ว|เร็ว|ไว)", re.I
+)
 UNSUPPORTED_ADAPTATION_DETAILS = re.compile(r"[0-9๐-๙]|สัดส่วน|อัตราส่วน|ปริมาณ|เท่ากัน|เท่ากับ|ครึ่ง|องศา|นาที")
 INGREDIENT_NAME = re.compile(r"[ก-๙a-zA-Z -]{2,35}")
-NUTRITION_QUESTION = re.compile(
-    r"อ้วน|น้ำหนัก|แคลอรี|แคลอรี่|พลังงาน|โภชนาการ|สารอาหาร|โปรตีน|ไขมัน|น้ำตาล|คุมน้ำหนัก|ลดน้ำหนัก",
-    re.IGNORECASE,
-)
-UNSUPPORTED_NUTRITION_CLAIM = re.compile(
-    r"ธรรมชาติ|ออร์แกนิก|แปรรูปน้อย|แหล่งธรรมชาติ|โปรตีนสูง|โปรตีนต่ำไขมัน|ไขมันต่ำ|"
-    r"แคลอรีต่ำ|พลังงานต่ำ|ไม่จำเป็นต้องอ้วน|ไม่ทำให้อ้วน|กินแล้วไม่อ้วน|"
-    r"ช่วย(?:ควบคุม|ลด)(?:น้ำหนัก|แคลอรี)|ควบคุมแคลอรีได้ง่าย",
-    re.IGNORECASE,
-)
-EXPLICIT_NUTRITION_VALUE = re.compile(
-    r"(?:พลังงาน|แคลอรี|แคลอรี่|kcal|โปรตีน|ไขมัน|คาร์โบไฮเดรต)\s*[:=]?\s*\d|"
-    r"\d+(?:[.,]\d+)?\s*(?:kcal|กิโลแคลอรี|แคลอรี|แคลอรี่|กรัมโปรตีน|กรัมไขมัน)",
-    re.IGNORECASE,
-)
-ASK_FOR_DETAILS = re.compile(
-    r"(?:(?:คุณ)?(?:ช่วย|รบกวน|ขอ)\s*(?:บอก|แจ้ง|ระบุ|ทราบ)|อยากทราบ)\s*"
-    r"(?:ปริมาณ|ขนาดมื้อ|น้ำมัน)|"
-    r"(?:ปริมาณ|ขนาดมื้อ|น้ำมัน)[^?？\n]{0,30}(?:เท่าไร|เท่าไหร่)|"
-    r"ถ้า(?:คุณ)?\s*บอก\s*(?:ปริมาณ|ขนาดมื้อ|น้ำมัน)"
-)
 ADAPTATION_REQUEST = re.compile(r"แทน|ทดแทน|ปรับ(?:สูตร|ส่วนผสม)|ดัดแปลง|เปลี่ยน(?:วัตถุดิบ|ส่วนผสม)")
+HAN_CHARACTER = re.compile(r"[\u3400-\u9fff]")
+ALLERGY_ASSURANCE = re.compile(
+    r"(?<!ไม่)ปลอดภัย(?:แน่นอน|แน่|ดี)?\s*(?:สำหรับ|ต่อ|กับ)\s*(?:คน|ผู้|ผู้ที่|ผู้มีอาการ)?แพ้"
+    r"|(?:คน|ผู้|ผู้ที่)แพ้.{0,35}(?:กิน|ทาน|รับประทาน)(?:ได้)?(?:อย่าง)?ปลอดภัย"
+    r"|(?:ไม่มี|ปราศจาก).{0,20}(?:สารก่อภูมิแพ้|ความเสี่ยง(?:ต่อการแพ้|แพ้))"
+    r"|(?:รับประกัน|มั่นใจ)(?:ได้)?ว่า.{0,30}(?:ไม่แพ้|ปลอดภัย)"
+    r"|(?:เหมาะสม|เหมาะ|ใช้ได้|กินได้|ทานได้|รับประทานได้).{0,30}(?:ผู้|คน)(?:ที่)?แพ้"
+    r"|(?:ผู้|คน)(?:ที่)?แพ้.{0,35}(?:เหมาะสม|เหมาะ|ใช้ได้|กินได้|ทานได้|รับประทานได้)", re.I
+)
 
 
 class ChatError(RuntimeError):
@@ -96,8 +90,11 @@ def chat_messages(system, history, question):
     return messages
 
 
-def _plan_conversation_once(question, history, provider):
-    result = provider.generate(chat_messages(CHAT_ROUTER_PROMPT, history, question))
+def _plan_conversation_once(question, history, provider, *, repair=False):
+    system = CHAT_ROUTER_PROMPT
+    if repair:
+        system += "\nตรวจ JSON อีกครั้ง: ห้ามเพิ่มตัวเลข เวลา ปริมาณ หรือข้อจำกัดที่ผู้ใช้ไม่ได้ระบุ ให้ใช้เฉพาะข้อมูลจากข้อความผู้ใช้"
+    result = provider.generate(chat_messages(system, history, question))
     decision = json_object(result["text"])
     route = decision.get("route")
     field = "query"
@@ -108,7 +105,10 @@ def _plan_conversation_once(question, history, provider):
         raise ChatError("ผู้ช่วยแยกคำถามไม่สำเร็จ")
     if len(value) > (4000 if route == "general" else 500):
         raise ChatError("ผลแยกคำถามยาวเกินกำหนด")
-    nutrition = decision.get("needs_nutrition") if route == "search" else decision.get("needs_nutrition", False)
+    user_evidence = "\n".join([*(turn.question for turn in history[-6:]), question])
+    if not quantity_strings(value) <= quantity_strings(user_evidence):
+        raise ChatError("คำค้นมีปริมาณหรือเวลาที่ผู้ใช้ไม่ได้ระบุ")
+    nutrition = decision.get("needs_nutrition", False)
     if not isinstance(nutrition, bool):
         raise ChatError("อ่านเงื่อนไขโภชนาการไม่สำเร็จ")
     adaptation = decision.get("needs_adaptation") if route == "followup" else False
@@ -121,24 +121,58 @@ def _plan_conversation_once(question, history, provider):
     exclude_previous = decision.get("exclude_previous", False)
     if not isinstance(exclude_previous, bool):
         raise ChatError("อ่านคำขอเมนูเพิ่มเติมไม่สำเร็จ")
+    search_type = decision.get("search_type", "standard")
+    if search_type not in {"standard", "simple"}:
+        raise ChatError("อ่านประเภทการค้นไม่สำเร็จ")
+    context_mode = decision.get("context_mode", "continue")
+    if context_mode not in {"new", "continue"}:
+        raise ChatError("อ่านบริบทการสนทนาไม่สำเร็จ")
     return {"route": route, field: value.strip(), "model": result.get("model"),
             "needs_nutrition": nutrition, "needs_adaptation": adaptation,
-            "exclude_previous": exclude_previous}
+            "exclude_previous": exclude_previous, "search_type": search_type, "context_mode": context_mode}
+
+
+def classify_conversation_context(question, history, provider):
+    """Assess the relationship to prior turns without treating them as active messages."""
+    if not history:
+        return None
+    system = ("คุณเป็นผู้จัดประเภทบทสนทนา วิเคราะห์ว่าข้อความล่าสุดมีเป้าหมายต่อจากเรื่องเดิมหรือเริ่มเรื่องใหม่ "
+              "ถ้าเป็นการประเมินหรือขอแก้ไขสิ่งที่พูดมา ให้ relation=continue "
+              "ถ้ามีเจตนาเปลี่ยนเรื่องชัดเจนหรือถามเรื่องที่ไม่เกี่ยวข้อง ให้ relation=new "
+              "ห้ามตอบคำถาม ตอบ JSON เท่านั้น {\"relation\":\"continue\"} หรือ {\"relation\":\"new\"}")
+    turns = [{"user": turn.question[:1500], "assistant": turn.answer[:2000]} for turn in history[-6:]]
+    content = json.dumps({"previous_turns": turns, "latest_message": question}, ensure_ascii=False)
+    try:
+        value = json_object(provider.generate([{"role": "system", "content": system},
+                                               {"role": "user", "content": content}])["text"]).get("relation")
+        return value if value in {"new", "continue"} else None
+    except ChatError:
+        return None
 
 
 def plan_conversation(question, history, provider):
     """Retry one malformed or incomplete routing response before failing closed."""
+    relation = classify_conversation_context(question, history, provider)
     for attempt in range(2):
         try:
-            return _plan_conversation_once(question, history, provider)
+            decision = _plan_conversation_once(question, history, provider, repair=bool(attempt))
+            if relation:
+                decision["context_mode"] = relation
+                if relation == "new" and decision["route"] == "followup":
+                    decision.update(route="search", query=question, needs_adaptation=False,
+                                    exclude_previous=False)
+            return decision
         except ChatError:
             if attempt:
                 raise
 
 
-def _review_general_route_once(question, history, provider):
+def _review_general_route_once(question, history, provider, *, repair=False):
     """Confirm the route and write the final answer in the existing second call."""
-    result = provider.generate(chat_messages(CHAT_ROUTE_REVIEW_PROMPT, history, question))
+    system = CHAT_ROUTE_REVIEW_PROMPT
+    if repair:
+        system += "\nตรวจภาษาอีกครั้ง ใช้ภาษาไทยที่อ่านเข้าใจง่าย และคงอักษรต่างภาษาเฉพาะที่มีในคำถามหรือประวัติผู้ใช้"
+    result = provider.generate(chat_messages(system, history, question))
     decision = json_object(result["text"])
     if decision.get("route") not in {"general", "search"}:
         raise ChatError("ตรวจประเภทคำถามไม่สำเร็จ")
@@ -146,58 +180,74 @@ def _review_general_route_once(question, history, provider):
         answer = decision.get("answer")
         if not isinstance(answer, str) or not answer.strip() or len(answer) > 4000:
             raise ChatError("ตรวจคำตอบทั่วไปไม่สำเร็จ")
+        user_text = "\n".join([*(turn.question for turn in history[-6:]), question])
+        if set(HAN_CHARACTER.findall(answer)) - set(HAN_CHARACTER.findall(user_text)):
+            raise ChatError("คำตอบมีอักษรต่างภาษาที่ไม่ได้อยู่ในคำถาม")
         return {"route": "general", "answer": answer.strip(), "model": result.get("model")}
     if decision["route"] == "search":
         query = decision.get("query")
         if not isinstance(query, str) or not query.strip() or len(query) > 500:
             raise ChatError("อ่านคำค้นจากการตรวจซ้ำไม่สำเร็จ")
+        user_evidence = "\n".join([*(turn.question for turn in history[-6:]), question])
+        if not quantity_strings(query) <= quantity_strings(user_evidence):
+            raise ChatError("คำค้นมีปริมาณหรือเวลาที่ผู้ใช้ไม่ได้ระบุ")
         if not isinstance(decision.get("needs_nutrition", False), bool):
             raise ChatError("อ่านเงื่อนไขโภชนาการจากการตรวจซ้ำไม่สำเร็จ")
+        if decision.get("search_type", "standard") not in {"standard", "simple"}:
+            raise ChatError("อ่านประเภทการค้นจากการตรวจซ้ำไม่สำเร็จ")
+        if not isinstance(decision.get("exclude_previous", False), bool):
+            raise ChatError("อ่านคำขอทางเลือกจากการตรวจซ้ำไม่สำเร็จ")
+        if decision.get("context_mode", "continue") not in {"new", "continue"}:
+            raise ChatError("อ่านบริบทจากการตรวจซ้ำไม่สำเร็จ")
     return decision
-
-
-def guard_general_nutrition_answer(question, answer):
-    """Replace unsupported nutrition claims with a short, cautious answer."""
-    if NUTRITION_QUESTION.search(question) and UNSUPPORTED_NUTRITION_CLAIM.search(answer):
-        return ("ไม่มีเมนูเดียวรับประกันผลต่อน้ำหนักครับ โดยทั่วไปขึ้นกับปริมาณที่กิน วิธีปรุง "
-                "และภาพรวมอาหาร ตัวอย่างไอเดียมื้อทั่วไปคือมีผักกับแหล่งโปรตีน แล้วพิจารณาปริมาณให้เหมาะครับ")
-    return answer
 
 
 def review_general_route(question, history, provider):
     for attempt in range(2):
         try:
-            return _review_general_route_once(question, history, provider)
+            return _review_general_route_once(question, history, provider, repair=bool(attempt))
         except ChatError:
             if attempt:
                 raise
 
 
-def conversational_recipe_answer(question, history, documents, provider, *, adaptation=False):
+def conversational_recipe_answer(question, history, documents, provider, *, adaptation=False, require_evidence=False,
+                                 require_source=False, allergy_sensitive=False):
     """Let the model select from retrieved recipes while keeping source IDs server-side."""
-    sources, passages = {}, []
+    sources, passages, source_lines = {}, [], {}
     remaining = 30000
     for document in documents[:20]:
         label = f"S{len(sources) + 1}"
-        body = document["body"].strip()[:2000]
-        passage = f"[{label}] {document['title']}\n{body}"
+        # Bound each recipe, not only the total, so candidates at the end of
+        # the retrieved set are not routinely omitted from the LLM context.
+        body = document["body"].strip()[:1200]
+        lines = {number: line.strip() for number, line in enumerate(body.splitlines(), 1) if line.strip()}
+        numbered_body = "\n".join(f"{number}: {line}" for number, line in lines.items()) if require_evidence else body
+        passage = f"[{label}] {document['title']}\n{numbered_body}"
         if len(passage) > remaining:
             break
         sources[label] = document
+        source_lines[label] = lines
         passages.append(passage)
         remaining -= len(passage)
     prompt = question + "\n\nสูตรอ้างอิงที่ค้นพบ:\n" + ("\n\n".join(passages) or "ไม่มีสูตรที่ตรง")
-    result = provider.generate(chat_messages(CHAT_ANSWER_PROMPT, history, prompt))
-    try:
-        draft = json_object(result["text"])
-        draft_text = json.dumps(draft, ensure_ascii=False)
-    except ChatError:
-        # Reuse the answer-review call to repair an unstructured draft instead
-        # of failing the whole chat or adding another model request.
-        draft_text = result["text"][:4000]
-    review_input = prompt + "\n\nคำตอบร่างที่ต้องตรวจและจัดรูปแบบเป็น JSON:\n" + draft_text
-    for attempt in range(3):
-        result = provider.generate(chat_messages(CHAT_REVIEW_PROMPT, history, review_input))
+    review_input = prompt
+    system = CHAT_ANSWER_PROMPT + "\n\nก่อนตอบ ตรวจคำตอบกับหลักฐานและข้อกำหนดต่อไปนี้:\n" + CHAT_REVIEW_PROMPT
+    evidence_instruction = ""
+    if require_evidence:
+        evidence_instruction = ("\nเมื่อแนะนำสูตรให้เพิ่ม evidence เป็น JSON array เช่น "
+                                '{"answer":"...","sources":["S1"],"evidence":[{"source":"S1","line":2}]} '
+                                "สำหรับทุก sources เลือกหมายเลขบรรทัดจริงจากสูตรเดียวกันที่ใช้เป็นหลักฐาน "
+                                "ใช้หมายเลขบรรทัดเป็นจำนวนเต็ม ไม่ต้องคัดลอกข้อความ อย่าอ้างรายละเอียดที่สูตรไม่รองรับ")
+        system += evidence_instruction
+    if allergy_sensitive:
+        system += "\nเมื่อมีข้อจำกัดสารก่อภูมิแพ้ ให้แนะนำชื่อสูตรและส่วนผสมที่สูตรระบุเท่านั้น ห้ามกล่าวถึงการแพ้หรือสรุปความเหมาะสมและความปลอดภัย ระบบจะแสดงข้อควรระวังแยกต่างหาก"
+    if require_source:
+        system += "\nผู้ใช้ถามถึงสูตรที่ระบุไว้ในหลักฐาน ให้ระบุ sources ของสูตรที่ใช้จริง ห้ามตอบว่าอ้างสูตรโดยไม่ใส่รหัสแหล่ง"
+    reviewing = False
+    failures = 0
+    while failures < 3:
+        result = provider.generate(chat_messages(system, history, review_input))
         try:
             payload = json_object(result["text"])
             answer, labels = payload.get("answer"), payload.get("sources")
@@ -207,33 +257,78 @@ def conversational_recipe_answer(question, history, documents, provider, *, adap
                 raise ChatError("รายการแหล่งอ้างอิงไม่ถูกต้องหรือมากเกินกำหนด")
             if any(not isinstance(label, str) or label not in sources for label in labels):
                 raise ChatError("มีรหัสแหล่งอ้างอิงที่ไม่อยู่ในชุดสูตร")
+            if require_source and not labels:
+                raise ChatError("คำตอบเกี่ยวกับสูตรไม่มีรหัสแหล่งอ้างอิง")
+            if require_evidence and labels:
+                evidence = payload.get("evidence")
+                if not isinstance(evidence, list):
+                    raise ChatError("ไม่มีข้อความหลักฐานจากสูตร")
+                verified = set()
+                for item in evidence:
+                    if not isinstance(item, dict):
+                        raise ChatError("รูปแบบหลักฐานไม่ถูกต้อง")
+                    label, line, quote = item.get("source"), item.get("line"), item.get("quote")
+                    if label not in labels:
+                        raise ChatError("หลักฐานไม่ตรงกับแหล่งอ้างอิง")
+                    if type(line) is int and line in source_lines[label]:
+                        pass
+                    elif isinstance(quote, str) and len(quote.strip()) >= 6:
+                        visible_source = sources[label]["body"].strip()[:1200]
+                        if " ".join(quote.split()) not in " ".join(visible_source.split()):
+                            raise ChatError("ข้อความหลักฐานไม่ตรงกับสูตร")
+                    else:
+                        raise ChatError("หมายเลขบรรทัดหลักฐานไม่ถูกต้อง")
+                    verified.add(label)
+                if verified != set(labels):
+                    raise ChatError("หลักฐานไม่ครบทุกสูตร")
         except ChatError:
-            if attempt == 2:
+            failures += 1
+            if failures == 3:
                 raise
             review_input += ("\n\nกรุณาส่ง JSON ใหม่ โดย answer เป็นข้อความและ sources "
-                             "เป็นรายการรหัสจากสูตรอ้างอิงไม่เกิน 5 รหัส หรือ [] เมื่อไม่ใช้สูตร")
+                             "เป็นรายการรหัสจากสูตรอ้างอิงไม่เกิน 5 รหัส หรือ [] เมื่อไม่ใช้สูตร"
+                             + (" และ evidence ระบุ source กับ line เป็นหมายเลขบรรทัดที่มีจริงในสูตรนั้น" if require_evidence else ""))
             continue
         labels = list(dict.fromkeys(labels))
         answer = CITATION.sub("", answer).strip()
         supported = {value for label in labels for value in quantity_strings(sources[label]["body"])}
         quantities = quantity_strings(answer)
-        if quantities <= supported and not (adaptation and UNSUPPORTED_ADAPTATION_DETAILS.search(answer)):
-            if NUTRITION_QUESTION.search(question):
-                cited_sources = {label: sources[label] for label in labels}
-                has_nutrition_facts = any(
-                    EXPLICIT_NUTRITION_VALUE.search(document["body"])
-                    for document in cited_sources.values()
-                )
-                missing_detail = not ASK_FOR_DETAILS.search(answer)
-                unsupported_claim = bool(UNSUPPORTED_NUTRITION_CLAIM.search(answer))
-                if not has_nutrition_facts and (missing_detail or unsupported_claim):
-                    return nutrition_fallback(question, cited_sources or sources, result.get("model"))
+        supported_text = " ".join(sources[label]["body"] for label in labels)
+        unsupported_timing = any(match[0] not in supported_text for match in UNSUPPORTED_TIME_IMPRESSION.finditer(answer))
+        unsupported_allergy_assurance = allergy_sensitive and ALLERGY_ASSURANCE.search(answer)
+        if quantities <= supported and not unsupported_timing and not unsupported_allergy_assurance and not (adaptation and UNSUPPORTED_ADAPTATION_DETAILS.search(answer)):
+            if require_evidence and labels and not reviewing:
+                selected = {label: sources[label] for label in labels}
+                passages = [f"[{label}] {doc['title']}\n" + "\n".join(
+                    f"{number}: {line}" for number, line in source_lines[label].items())
+                            for label, doc in selected.items()]
+                review_input = (question + "\n\nสูตรที่เลือกให้ตอบ:\n" + "\n\n".join(passages))
+                system = (CHAT_REVIEW_PROMPT + evidence_instruction
+                          + "\nเขียนคำตอบใหม่โดยยึดคำถามและสูตรที่ให้ในข้อความล่าสุดเท่านั้น "
+                            "ตรวจแต่ละข้ออ้างแยกตามสูตรที่ระบุ อย่านำรายละเอียดจากสูตรอื่นมารวมกัน "
+                            "หากขั้นตอน ส่วนผสม ปริมาณ หรือผลลัพธ์ไม่ปรากฏในสูตรนั้น ให้ลบหรือแก้ให้ตรงต้นฉบับ "
+                            "เมื่อกล่าวถึงวิธีทำให้เทียบลำดับและเงื่อนไขของแต่ละขั้นตอนกับต้นฉบับ ห้ามสลับลำดับหรือรวมขั้นตอนจนความหมายเปลี่ยน "
+                            "หากผู้ใช้ไม่ได้ขอวิธีทำหรือปริมาณ ห้ามใส่ขั้นตอนหรือปริมาณในคำตอบ "
+                            "ตอบชื่อสูตรและเหตุผลที่มีหลักฐานอย่างกระชับเมื่อผู้ใช้ขอเพียงคำแนะนำ")
+                if allergy_sensitive:
+                    system += "\nสำหรับคำถามที่มีข้อจำกัดสารก่อภูมิแพ้ ให้แนะนำชื่อสูตรและส่วนผสมที่สูตรระบุเท่านั้น ห้ามกล่าวถึงการแพ้ ห้ามสรุปความเหมาะสมหรือความปลอดภัย ระบบจะแสดงข้อควรระวังแยกต่างหาก"
+                sources = selected
+                reviewing = True
+                failures = 0
+                continue
             return {"text": answer, "model": result.get("model"),
                     "sources": [(label, sources[label]) for label in labels]}
-        if attempt < 2:
+        failures += 1
+        logger.info("chat_validation_retry reason=%s", ",".join(
+            name for name, bad in (("quantity", not quantities <= supported),
+                                   ("time_impression", unsupported_timing),
+                                   ("allergy_assurance", unsupported_allergy_assurance),
+                                   ("adaptation", adaptation and UNSUPPORTED_ADAPTATION_DETAILS.search(answer))) if bad))
+        if failures < 3:
             review_input += ("\n\nกรุณาตอบใหม่สั้น ๆ โดยไม่ใช้ตัวเลข คำว่าปริมาณ สัดส่วน "
-                             "เท่ากับ เวลา หรืออุณหภูมิ แล้วเลือก sources ตามสูตรที่อ้างจริง")
-    raise ChatError("คำตอบมีปริมาณหรือเวลาที่ไม่พบในสูตร")
+                             "เท่ากับ เวลา หรืออุณหภูมิ ห้ามสรุปว่าทำเร็วหรือใช้เวลาไม่นานถ้าสูตรไม่ได้ระบุ "
+                             "อย่ารับรองความปลอดภัยจากสารก่อภูมิแพ้หรือการปนเปื้อน แล้วเลือก sources ตามสูตรที่อ้างจริง")
+    raise ChatError("คำตอบมีข้อความที่ไม่ผ่านการตรวจหลักฐานหรือความปลอดภัย")
 
 
 def route_or_answer_general(question, history, provider):
@@ -271,25 +366,6 @@ def quantity_strings(text):
     normalized = unicodedata.normalize("NFKC", text).casefold().translate(
         str.maketrans("๐๑๒๓๔๕๖๗๘๙–—", "0123456789--"))
     return {re.sub(r"\s+", "", match[0]) for match in QUANTITY.finditer(normalized)}
-
-
-def nutrition_fallback(question, sources, model):
-    """Answer cautiously when recipe sources lack nutrition and the model overclaims."""
-    normalized_question = normalize_title(question)
-    named = [
-        (label, document) for label, document in sources.items()
-        if len(normalize_title(document["title"]).replace(" ", "")) >= 4
-        and normalize_title(document["title"]) in normalized_question
-    ]
-    if named:
-        label, document = max(named, key=lambda row: len(normalize_title(row[1]["title"])))
-        answer = (f"สูตร{document['title']}ไม่ได้ระบุข้อมูลโภชนาการหรือขนาดมื้อ "
-                  "จึงยังประเมินผลต่อน้ำหนักของสูตรนี้เฉพาะเจาะจงไม่ได้ครับ "
-                  "ถ้าบอกปริมาณที่ใช้และขนาดมื้อ ผมช่วยพิจารณาต่อจากข้อมูลที่มีได้ครับ")
-        return {"text": answer, "model": model, "sources": [(label, document)]}
-    answer = ("สูตรที่ค้นพบไม่มีข้อมูลโภชนาการหรือขนาดมื้อ จึงยังประเมินผลต่อน้ำหนักเฉพาะสูตรไม่ได้ครับ "
-              "ถ้าบอกปริมาณที่ใช้และขนาดมื้อ ผมช่วยพิจารณาต่อจากข้อมูลที่มีได้ครับ")
-    return {"text": answer, "model": model, "sources": []}
 
 
 def comparison_lines(card):
@@ -353,6 +429,7 @@ class TyphoonChat:
         return cls(key, os.getenv("OPENTYPHOON_MODEL", cls.model).strip() or cls.model, base)
 
     def generate(self, messages):
+        started = time.perf_counter()
         try:
             with httpx.Client(timeout=httpx.Timeout(90, connect=10)) as client:
                 response = client.post(
@@ -372,6 +449,8 @@ class TyphoonChat:
             raise ChatError(f"Typhoon ตอบกลับ HTTP {status}") from None
         except (httpx.RequestError, ValueError, KeyError, IndexError, AttributeError, TypeError):
             raise ChatError("เชื่อมต่อ Typhoon หรืออ่านคำตอบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง") from None
+        finally:
+            logger.info("chat_timing stage=typhoon duration_ms=%.0f", (time.perf_counter() - started) * 1000)
         if not answer or choice.get("finish_reason") != "stop":
             raise ChatError("Typhoon ส่งคำตอบมาไม่ครบ กรุณาลองถามให้เจาะจงขึ้น")
         return {"text": answer, "model": payload.get("model", self.model), "usage": payload.get("usage")}
