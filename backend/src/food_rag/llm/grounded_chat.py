@@ -28,6 +28,7 @@ from .prompts import (
     build_answer_system_prompt,
     build_json_repair_request,
     build_recommendation_question,
+    build_recommendation_selection_instruction,
     build_recipe_context,
     build_review_system_prompt,
 )
@@ -293,7 +294,7 @@ def _has_unsupported_claim(pattern, answer, supported_text):
 
 def conversational_recipe_answer(question, history, documents, provider, *, adaptation=False, require_evidence=False,
                                  require_source=False, allergy_sensitive=False, allergen_patterns=(),
-                                 source_only=False, health_sensitive=False):
+                                 source_only=False, health_sensitive=False, recommendation_count=None):
     """Let the model select from retrieved recipes while keeping source IDs server-side."""
     sources, passages, source_lines = {}, [], {}
     remaining = 30000
@@ -318,6 +319,11 @@ def conversational_recipe_answer(question, history, documents, provider, *, adap
         require_evidence=require_evidence,
         require_source=require_source,
     )
+    selection_instruction = (
+        build_recommendation_selection_instruction(recommendation_count)
+        if recommendation_count is not None else ""
+    )
+    system += selection_instruction
     reviewing = False
     failures = 0
     # Bound generation across both the first draft and its independent review.
@@ -331,9 +337,11 @@ def conversational_recipe_answer(question, history, documents, provider, *, adap
                 raise ChatError("รูปแบบหรือความยาวคำตอบไม่ถูกต้อง")
             if not isinstance(labels, list) or len(labels) > MAX_RECIPES:
                 raise ChatError("รายการแหล่งอ้างอิงไม่ถูกต้องหรือมากเกินกำหนด")
+            if recommendation_count is not None and len(labels) > recommendation_count:
+                raise ChatError("จำนวนสูตรที่แนะนำมากกว่าที่ผู้ใช้ขอ")
             if any(not isinstance(label, str) or label not in sources for label in labels):
                 raise ChatError("มีรหัสแหล่งอ้างอิงที่ไม่อยู่ในชุดสูตร")
-            if require_evidence and sources and not labels:
+            if require_evidence and sources and not labels and recommendation_count is None:
                 raise ChatError("คำตอบแนะนำสูตรไม่มีแหล่งอ้างอิง")
             if require_source and not labels:
                 raise ChatError("คำตอบเกี่ยวกับสูตรไม่มีรหัสแหล่งอ้างอิง")
@@ -454,7 +462,7 @@ def conversational_recipe_answer(question, history, documents, provider, *, adap
                 system = build_review_system_prompt(
                     evidence_instruction,
                     allergy_sensitive=allergy_sensitive,
-                )
+                ) + selection_instruction
                 sources = selected
                 reviewing = True
                 continue

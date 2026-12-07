@@ -142,6 +142,9 @@ RECIPE_NAME_NEEDED = (
 RECIPE_EVIDENCE_LIST_TITLE = (
     "สูตรที่ค้นพบจากคลัง:"
 )
+RECOMMENDATION_FALLBACK = (
+    "รอบนี้ผู้ช่วยจัดอันดับสูตรไม่สำเร็จ จากผลค้น สูตรที่ตรงเงื่อนไขที่สุดคือ:"
+)
 MILD_MEAL_CHOICES = ["ข้าวต้มรสอ่อน", "โจ๊ก", "แกงจืด"]
 SOFT_MEAL_CHOICES = ["ขอซุปเนื้อนุ่ม", "ขอโจ๊กรสอ่อน"]
 CRISPY_PORK_TERM = "หมูกรอบ"

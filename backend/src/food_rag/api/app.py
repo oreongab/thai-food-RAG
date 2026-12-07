@@ -269,9 +269,9 @@ def matches_meal_type(document, meal_type):
 
 
 def response_source_limit(question):
-    """Keep recommendation context proportional to the requested answer size."""
+    """Give the model several candidates to compare, even when one answer is requested."""
     _, requested = conversation.lookup_topic(question)
-    return min(requested or 3, 5)
+    return min(max(requested or 1, 3), 5)
 
 
 def health_recipe_search(turn):
@@ -487,7 +487,7 @@ def first_turn_recipe_search(turn):
         return None
     return {"route": "search", "query": question, "needs_nutrition": False,
             "needs_adaptation": False, "exclude_previous": False,
-            "search_type": "standard", "context_mode": "new", "source_only": True}
+            "search_type": "standard", "context_mode": "new"}
 
 
 def prepare_chat_turn(request):
@@ -761,15 +761,6 @@ def conversational_reply(request, context, question, provider, decision=None):
     if decision["route"] == "general":
         return remembered_reply(context, decision["answer"][:2000], model=decision["model"], kind="answer")
 
-    if (decision["route"] == "search" and decision.get("search_type") == "simple"
-            and not request.history and not request.context.model_fields_set
-            and not (context.allergens or context.unknown_allergy or context.avoid or context.avoid_spicy or context.meal)
-            and not decision.get("needs_nutrition") and not decision.get("needs_adaptation")
-            and not (conversation.ASK_METHOD.search(question)
-                     or re.search(r"(?:ส่วนผสม|วัตถุดิบ).{0,16}(?:อะไร|อย่างไร|เท่าไหร่|เท่าไร|บ้าง)", question)
-                     or conversation.SYNTHESIS.search(question) or conversation.TIME_LIMIT.search(question))):
-        decision = {**decision, "source_only": True}
-
     engine, docs = catalog()
     query = (question if request.history and decision.get("context_mode") == "new"
              else decision["query"])
@@ -901,6 +892,14 @@ def conversational_reply(request, context, question, provider, decision=None):
     if context.avoid_spicy:
         constraints.append(AVOID_SPICY_CONTEXT)
     prompt = recipe_question_with_constraints(question, constraints)
+    recommendation_count = None
+    detail_request = any(pattern.search(question) for pattern in (
+        conversation.ASK_METHOD, conversation.ASK_INGREDIENTS,
+        conversation.ASK_TIME, conversation.ASK_SERVINGS, conversation.ASK_AMOUNT,
+    ))
+    if search_new and not detail_request:
+        _, requested_count = conversation.lookup_topic(question)
+        recommendation_count = min(requested_count or 1, 5)
     if search_new and more and decision.get("search_type") == "simple" and decision.get("context_mode") != "new":
         previous_ids = request.previous_recipe_ids or context.last_recipe_ids
         previous = [docs[key] for key in dict.fromkeys(previous_ids) if key in docs][:2]
@@ -927,16 +926,21 @@ def conversational_reply(request, context, question, provider, decision=None):
                 if name in preferences.ALLERGENS
             ],
             source_only=decision.get("source_only", False),
+            recommendation_count=recommendation_count,
         )
     except ChatError as error:
         if (not sources or not search_new or decision.get("needs_nutrition")
                 or decision.get("needs_adaptation")):
             raise
         logger.warning("Grounded answer generation failed; using retrieved titles only: %s", error)
-        cards = cards_for(engine, sources[:response_source_limit(question)])
-        text = messages.RECIPE_EVIDENCE_LIST_TITLE + "\n" + "\n".join(
-            f"- {card['recipe_name']}" for card in cards
-        )
+        if recommendation_count is not None:
+            cards = cards_for(engine, sources[:1])
+            text = messages.RECOMMENDATION_FALLBACK + "\n- " + cards[0]["recipe_name"]
+        else:
+            cards = cards_for(engine, sources[:response_source_limit(question)])
+            text = messages.RECIPE_EVIDENCE_LIST_TITLE + "\n" + "\n".join(
+                f"- {card['recipe_name']}" for card in cards
+            )
         if context.allergens:
             text += "\n\n" + preferences.ALLERGY_DISCLOSURE
         return remembered_reply(context, text, kind="answer", citations=cards)
