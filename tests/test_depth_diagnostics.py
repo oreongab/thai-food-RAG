@@ -25,14 +25,14 @@ class DepthMetricTest(unittest.TestCase):
             precision_recall_at_k([], {}, 0)
 
     def test_shortcut_augmentation_preserves_head_and_deduplicates(self):
-        engine = SimpleNamespace(RERANK_K=3, focused=SimpleNamespace())
-        engine.quick_recipe_lookup = lambda *args: ['a']
-        engine.focused.find_focused_recipe_matches = lambda *args: None
-        engine.search_local_evidence = lambda q: [{'recipe_key': 'a'}, {'recipe_key': 'b'}]
+        engine = SimpleNamespace(RERANK_K=3)
+        engine.quick_recipe_lookup = lambda *args: ["a"]
+        engine.search_local_evidence = lambda q: [{"recipe_key": "a"}, {"recipe_key": "b"}]
 
         def retrieve(question):
             if engine.quick_recipe_lookup(question):
-                return [{'recipe_key': 'a'}]
+                return [{"recipe_key": "a"}]
             return engine.search_local_evidence(question)
+
         engine.retrieve_recipes = retrieve
-        self.assertEqual([r['recipe_key'] for r in augmented_retrieve(engine, 'q')], ['a', 'b'])
+        self.assertEqual([r["recipe_key"] for r in augmented_retrieve(engine, "q")], ["a", "b"])

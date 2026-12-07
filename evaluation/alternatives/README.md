@@ -19,7 +19,7 @@ python3 evaluation/focused/evaluate.py --benchmark evaluation/alternatives basel
 
 ส่งอันดับด้วยคอลัมน์ `query_id,rank,recipe_key` อันดับเริ่มที่ 1 และต่อเนื่องต่อคำถาม เมื่อไม่มีผลส่งแถว `query_id,0,` ใช้ cutoff คงที่ที่ห้า ระดับ 2–3 นับเป็น relevant สำหรับ Precision, Recall และ MRR ส่วน nDCG ใช้ระดับเต็ม 0–3
 
-สำหรับระบบนี้ ฟังก์ชัน `retrieve_recipes(question, local=True)` ใน Notebook 03 ใช้ทดสอบพฤติกรรมการค้นปัจจุบัน และ `retrieve_with_timing(question, local=True)` ใช้เก็บอันดับ BGE-M3 + BM25 + GTE สำหรับเปรียบเทียบ เก็บเฉพาะรหัสสูตรและอันดับเมื่อส่งให้สคริปต์ประเมิน
+สำหรับระบบนี้ ฟังก์ชัน `retrieve_recipes(question, local=True)` ใช้ทดสอบพฤติกรรมการค้นปัจจุบัน เก็บเฉพาะรหัสสูตรและอันดับเมื่อส่งให้สคริปต์ประเมิน
 
 ## ผลรอบทดลอง
 

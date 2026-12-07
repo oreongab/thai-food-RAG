@@ -3,7 +3,6 @@
 import unittest
 
 from food_rag.llm import prompts
-from food_rag.search.engine import qwen_prompt
 
 
 class PromptTextTests(unittest.TestCase):
@@ -82,14 +81,6 @@ class PromptTextTests(unittest.TestCase):
         self.assertEqual(prompts.recipe_followup_question("ไข่ตุ๋น", "ขอวิธีทำ"),
                          "คำขอก่อนหน้า: ไข่ตุ๋น\nคำถามต่อ: ขอวิธีทำ")
         self.assertEqual(prompts.recipe_followup_question("", "ขอวิธีทำ"), "ขอวิธีทำ")
-
-    def test_qwen_reranker_prompt_keeps_its_expected_format(self):
-        self.assertEqual(
-            qwen_prompt("ขอเมนูไข่", "[S1] ไข่เจียว"),
-            "<Instruct>: Find Thai recipe documents that satisfy the user's requested dish, "
-            "main ingredients, cooking method and explicit constraints.\n"
-            "<Query>: ขอเมนูไข่\n<Document>: [S1] ไข่เจียว",
-        )
 
 
 if __name__ == "__main__":

@@ -28,7 +28,7 @@ flowchart LR
     V --> D[Qdrant cosine search]
     D --> C[ยุบ chunk เป็นสูตรและตรวจเงื่อนไข]
     L --> K[จัดอันดับ lexical และตรวจหลักฐาน]
-    K --> F[เก็บ Top 10 lexical และผสานผลที่เหลือด้วย RRF]
+    K --> F[ผสานอันดับ lexical และ dense ด้วย RRF]
     C --> F
     F --> R[อันดับสูตร]
     R --> E[Notebook 04 วัดกับป้าย]
@@ -38,7 +38,7 @@ flowchart LR
     S --> X[คำตอบตรงจากสูตรสำหรับบางคำถาม]
 ```
 
-สำหรับคำถามค้นสูตรทั่วไป backend สร้าง query embedding ทีละคำถามด้วย BGE-M3 แล้วค้น Qdrant และรวมกับ lexical หลังตรวจข้อจำกัด วิธีปัจจุบันคง 10 อันดับแรกของ lexical และผสาน Qdrant 20 อันดับด้วย RRF สำหรับส่วนที่เหลือ คำถามที่ไม่มี lexical candidates หรือเป็นชื่อสูตรตรงและ pair-with บางกรณีอาจจบก่อนสร้าง query embedding
+สำหรับคำถามค้นสูตรทั่วไป backend สร้าง query embedding ทีละคำถามด้วย BGE-M3 แล้วค้น Qdrant และรวมกับ lexical หลังตรวจข้อจำกัด วิธีปัจจุบันผสานอันดับ lexical กับ Qdrant 20 อันดับด้วย RRF (k=60) หลังตรวจข้อจำกัด คำถามที่ไม่มี lexical candidates หรือเป็นชื่อสูตรตรงและ pair-with บางกรณีอาจจบก่อนสร้าง query embedding
 
 Notebook 03 เรียกฟังก์ชัน hybrid เดียวกับ `/api/search` และเก็บอันดับสูงสุด 100 ก่อนอ่านป้าย Notebook 04 ใช้อันดับนี้วัด retrieval ส่วน `/api/chat` อาจใช้ context เดิม เลือกเส้นทางคำถาม หรือกรองสูตรเพิ่มเติมก่อนส่งคำตอบ จึงไม่ใช่คะแนนเดียวกับการวัด retrieval หากเป็นคำถามทั่วไปที่ไม่ต้องค้นสูตร ระบบอาจส่งให้ Typhoon ตอบโดยตรง
 

@@ -147,5 +147,3 @@ RECOMMENDATION_FALLBACK = (
 )
 MILD_MEAL_CHOICES = ["ข้าวต้มรสอ่อน", "โจ๊ก", "แกงจืด"]
 SOFT_MEAL_CHOICES = ["ขอซุปเนื้อนุ่ม", "ขอโจ๊กรสอ่อน"]
-CRISPY_PORK_TERM = "หมูกรอบ"
-CRISPY_PORK_REMOVAL_NOTE = " ผมตัดหมูกรอบออกแล้ว"

@@ -27,7 +27,7 @@ Notebook 06 เรียก `find_documents()` ของ backend ซึ่งร
 
 02 สร้างไฟล์ `data/indexes/recipe_bm25f.json.gz` ใหม่ ส่วน BM25 ที่เว็บใช้ทำงานในหน่วยความจำ ไม่ใช้ SQLite. 02 ตรวจ collection ที่มีอยู่แบบอ่านอย่างเดียว **ไม่ได้สร้างหรืออัปโหลด dense collection ใหม่**; หาก corpus เปลี่ยนต้องเตรียม embeddings และสร้าง collection รุ่นใหม่ก่อนเปลี่ยน manifest อย่าเขียนทับ collection ที่ใช้งานอยู่.
 
-03 เรียก `guarded_hybrid` ของ backend โดยตรง เก็บ 10 อันดับแรกของ lexical แล้วผสาน dense 20 อันดับด้วย RRF k=60 หลังตรวจข้อจำกัด ส่วนกรณีชื่อสูตรตรงหรือ pair-with บางกรณีใช้ lexical ตาม implementation. บันทึกอันดับและ fingerprint ใน `reports/evaluation/search_runs/` ก่อนเปิดป้าย; 04 ตรวจ fingerprint แล้วบันทึกผลใน `reports/evaluation/notebook_runs/`. ผล @100 เป็นอันดับ retrieval ก่อนตัวกรองเพิ่มเติมของ `/api/chat`.
+03 เรียก `guarded_hybrid` ของ backend โดยตรง ผสานผล lexical กับ dense 20 อันดับด้วย RRF k=60 หลังตรวจข้อจำกัด ส่วนกรณีชื่อสูตรตรงหรือ pair-with บางกรณีใช้ lexical ตาม implementation. บันทึกอันดับและ fingerprint ใน `reports/evaluation/search_runs/` ก่อนเปิดป้าย; 04 ตรวจ fingerprint แล้วบันทึกผลใน `reports/evaluation/notebook_runs/`. ผล @100 เป็นอันดับ retrieval ก่อนตัวกรองเพิ่มเติมของ `/api/chat`.
 
 05 ตรวจ checksum ของคำถาม ป้าย วิธีให้คะแนนและ corpus ก่อนเปรียบเทียบเมื่อมีผลเก่า ข้อมูลสูตรที่ยังไม่มีป้ายเป็น unknown: precision เป็น lower bound, recall นับ positive ที่รู้จัก และ nDCG ให้ unknown เป็น gain 0. ชุด test เคยถูกใช้ระหว่างพัฒนา จึงยังไม่ใช่ holdout ที่เป็นอิสระ. ผลการทดลองอยู่ใน `reports/evaluation/` ของเครื่องที่รัน และไม่ได้เผยแพร่พร้อม repository หากไม่มีผลเก่า Notebook 05 จะแสดงผล hybrid ล่าสุดอย่างเดียว.
 # การตรวจป้ายและการทดลองจัดอันดับ

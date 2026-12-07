@@ -11,6 +11,7 @@ requires-python = ">=3.10"
 dependencies = ["pyarrow>=14,<24"]
 
 [project.optional-dependencies]
+dev = ["ruff>=0.8"]
 notebooks = ["ipykernel>=6,<8", "nbconvert>=7,<8", "jupyterlab>=4,<5"]
 web = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1"]
 evaluation = ["scikit-learn>=1.4,<2"]
@@ -44,3 +45,10 @@ rag = [
 where = ["backend/src"]
 include = ["food_rag*"]
 namespaces = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

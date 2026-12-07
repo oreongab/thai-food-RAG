@@ -15,7 +15,7 @@ MORE = re.compile(
     r"(?:ได้)?(?:อีก)?(?:ไหม|มั้ย|มั๊ย|ล่ะ|ได้ไหม|ได้มั้ย|ได้บ้าง)?$"
 )
 RESET_TOPIC = re.compile(r"^(?:เปลี่ยนเรื่อง|เปลี่ยนหัวข้อ|ขอเรื่องใหม่)\s*")
-HEALED = re.compile(r"หายเจ็บคอแล้ว|ไม่เจ็บคอแล้ว")
+HEALED = re.compile(r"หายป่วยแล้ว|หายเจ็บคอแล้ว|ไม่เจ็บคอแล้ว|กินปกติได้แล้ว")
 ALLERGY = re.compile(r"(?<!ไม่)(?<!ไม่ได้)แพ้\s*(?:อาหาร(?:อย่าง|ประเภท|เช่น)?\s*)?")
 ALLERGENS = {
     "ไข่": r"ไข่(?!มุก|ปลา)|มายองเนส|เมอแรงก์|\beggs?\b|mayonnaise",
@@ -162,34 +162,39 @@ def requested_swap(text):
 
 
 def substitution(engine, document, question, context):
-    """Use a substitution only when its role and the remaining ingredient list agree."""
+    """Return an omission note only when the recipe marks the requested ingredient optional."""
     title = document["title"]
-    ingredients, method = engine.recipe_sections(document)
-    if (title.startswith("แกงจืด") and "เต้าหู้ไข่" in ingredients
-            and ("เต้าหู้ไข่" in question or "ไข่" in context.allergens)):
-        old, new = "เต้าหู้ไข่", "เต้าหู้ขาว"
-    elif (title.startswith(("ซุปฟักทอง", "ซุปแครอท")) and "เติมนม" in method
-          and ("นม" in question or "นม" in context.allergens)):
-        old, new = "นม", "น้ำซุปผักรสอ่อน"
-    elif "นม" in question and any("นม" in line and "ไม่บังคับ" in line for line in ingredients.splitlines()):
-        old, new = "นม", None
-    else:
+    ingredients, _ = engine.recipe_sections(document)
+    normalized_question = rules.normalize(question)
+    optional_item = None
+    for name, pattern in rules.INGREDIENTS.items():
+        if re.search(pattern, normalized_question) and any(
+            rules.OPTIONAL.search(line) and re.search(pattern, rules.normalize(line))
+            for line in ingredients.splitlines()
+        ):
+            optional_item = name
+            break
+    if optional_item is None:
         return None
 
-    body = document["body"].replace(old, new or "")
-    check = rules.normalize(title.replace(old, new or "") + "\n" + body)
+    modified = {
+        **document,
+        "title": title,
+        "body": "\n".join(
+            line
+            for line in document["body"].splitlines()
+            if not (
+                rules.OPTIONAL.search(line)
+                and re.search(rules.INGREDIENTS[optional_item], rules.normalize(line))
+            )
+        ),
+    }
+    check = rules.normalize(title + "\n" + modified["body"])
     if any(re.search(ALLERGENS[allergen], check, re.I | re.M) for allergen in context.allergens):
         return None
-    modified = {**document, "title": title.replace(old, new or ""), "body": body}
     if rules.recipe_evidence(modified).violations(frozenset(context.avoid)):
         return None
-    if new is None:
-        return f"งด{old}ได้ครับ สูตร {title} ระบุว่าส่วนนี้ไม่บังคับ"
-    reason = (
-        "สูตรใส่เต้าหู้เป็นชิ้นในน้ำซุป ใช้เต้าหู้ขาวเป็นชิ้นเพื่อคงรูปแบบของเมนู"
-        if old == "เต้าหู้ไข่" else "น้ำซุปผักใช้ปรับความข้นได้ รสจะมันน้อยลง"
-    )
-    return f"ลองใช้{new}แทน{old}ครับ {reason}"
+    return f"งด{optional_item}ได้ครับ สูตร {title} ระบุว่าส่วนนี้ไม่บังคับ"
 
 
 def conflicts(engine, document, context):

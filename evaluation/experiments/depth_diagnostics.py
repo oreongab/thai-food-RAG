@@ -26,8 +26,7 @@ def augmented_retrieve(engine, question):
     if search.call_count or len(initial) >= engine.RERANK_K:
         return initial
     # Use the same entry point so constraints and time context are still applied.
-    with patch.object(engine, 'quick_recipe_lookup', return_value=None), \
-         patch.object(engine.focused, 'find_focused_recipe_matches', return_value=None):
+    with patch.object(engine, 'quick_recipe_lookup', return_value=None):
         supplemental = engine.retrieve_recipes(question)
     seen = {row['recipe_key'] for row in initial}
     return (initial + [row for row in supplemental if row['recipe_key'] not in seen])[:engine.RERANK_K]
