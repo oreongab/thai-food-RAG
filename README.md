@@ -154,7 +154,7 @@ Notebook 01 อาจโหลด tokenizer E5 ในรอบแรกเพื
 
 เปิด [หน้าเว็บ](http://127.0.0.1:8000) และดูโหมดค้นที่ [API health](http://127.0.0.1:8000/api/health) ตัวอย่างการใช้คือพิมพ์ “มีไข่ ทำอะไรกินดี” แล้วถามต่อ “ใช้ไข่กี่ฟอง” ปุ่ม **เริ่มแชทใหม่** ใช้ล้างบริบทของแท็บ
 
-เว็บใช้ `guarded_hybrid`: ค้น lexical ด้วย BM25/BM25F แล้วผสานผล Qdrant Cloud ที่สร้างเวกเตอร์คำถามด้วย BGE-M3 ในเครื่อง โดยรักษา 10 อันดับต้นจาก lexical ตามการทดลอง ตรวจ `GET /api/health` เพื่อดูการตั้งค่า (endpoint นี้ไม่ได้ตรวจการเชื่อม Qdrant จริง) หาก Qdrant ไม่พร้อม API จะแจ้ง 503; ตั้ง `RETRIEVAL_WEB_MODE=lexical` เพื่อใช้งาน lexical อย่างเดียว SQLite BM25 postings มีไว้สำหรับการทดลอง แต่เส้นทางเว็บปัจจุบันบังคับใช้ memory แม้ตั้ง `RETRIEVAL_LOCAL_INDEX=sqlite` ส่วน BM25F ใช้ไฟล์ index ในเครื่อง Qdrant collection ปัจจุบันเก็บ dense vectors การใช้ BM25 ใน Qdrant ต้องสร้าง sparse index และประเมิน tokenizer ภาษาไทยกับอันดับใหม่ก่อนนำมาแทน
+เว็บใช้ `guarded_hybrid`: ค้น lexical ด้วย BM25/BM25F แล้วผสานผล Qdrant Cloud ที่สร้างเวกเตอร์คำถามด้วย BGE-M3 ในเครื่อง โดยรักษา 10 อันดับต้นจาก lexical ตามการทดลอง ตอนเริ่มเว็บระบบโหลดดัชนีและโมเดล พร้อมตรวจการเชื่อม Qdrant ก่อนรับคำขอ หากเตรียมไม่สำเร็จจะบอกข้อผิดพลาดและไม่เริ่มเซิร์ฟเวอร์; `GET /api/health` แสดงการตั้งค่าแต่ไม่ได้ตรวจการเชื่อมต่อใหม่ทุกครั้ง หาก Qdrant ขัดข้องภายหลัง API จะแจ้ง 503 ตั้ง `RETRIEVAL_WEB_MODE=lexical` เพื่อใช้งาน lexical อย่างเดียว SQLite BM25 postings มีไว้สำหรับการทดลอง แต่เส้นทางเว็บปัจจุบันบังคับใช้ memory แม้ตั้ง `RETRIEVAL_LOCAL_INDEX=sqlite` ส่วน BM25F ใช้ไฟล์ index ในเครื่อง Qdrant collection ปัจจุบันเก็บ dense vectors การใช้ BM25 ใน Qdrant ต้องสร้าง sparse index และประเมิน tokenizer ภาษาไทยกับอันดับใหม่ก่อนนำมาแทน
 
 เมื่อมี Typhoon API ระบบใช้ประวัติล่าสุดสูงสุด 6 turn แยกคำถามทั่วไปและคำถามสูตร คำถามเชิงแนวคิดด้านอาหารและน้ำหนักใช้ความรู้ทั่วไปของ LLM โดยไม่ค้นสูตร ส่วนคำถามที่ระบุวัตถุดิบหรือสูตรใช้ retrieval; หากถามผลต่อน้ำหนักของสูตรใดโดยเฉพาะ LLM วิเคราะห์เชิงคุณภาพจากส่วนผสม/วิธีปรุงและความรู้ทั่วไป โดยแยกจากข้อเท็จจริงในสูตรและไม่แต่งตัวเลขโภชนาการ คำตอบที่อ้างสูตรมีลิงก์ต้นฉบับ การตรวจด้วยโมเดลยังอาจผิดพลาด [รายละเอียด API](backend/src/food_rag/api/README.md)
 
@@ -172,6 +172,7 @@ python -m jupyter lab
 | 03 | [Search](backend/retrieval/03_search_recipes.ipynb) | เรียก method เดียวกับ Backend API และบันทึกอันดับ dev/test ก่อนอ่านป้าย |
 | 04 | [Run Eval](backend/retrieval/04_evaluate_retrieval.ipynb) | อ่านผลค้นจาก 03 แล้วแสดงตาราง Precision, Recall, nDCG, MRR ที่ @1/@3/@5/@10/@20/@100 |
 | 05 | [Compare](backend/retrieval/05_compare_retrieval.ipynb) | แสดงกราฟ dev และ test ใน Notebook พร้อมคะแนนทศนิยม |
+| 06 | [Retrieval latency](backend/retrieval/06_measure_retrieval_latency.ipynb) | วัดคำถาม dev/test ทุกข้อ แสดง median, P95, mean และกราฟเวลาแต่ละขั้น โดยไม่เรียก LLM |
 | LLM | [Grounded Answers](backend/llm/grounded_answers.ipynb) | ดูตัวอย่างผลค้นและ prompt ที่เว็บใช้ ตั้ง `LLM_RUN_TYPHOON=1` เพื่อเรียกแชทจริง และตั้ง `LLM_RUN_FOLLOWUP=1` เพิ่มเมื่อต้องการถามต่อ |
 
 รันประเมินจาก terminal หลังเตรียมคลังได้เช่นกัน

@@ -16,6 +16,7 @@ let request = null;
 const storageKey = 'thai-food-chat-v1';
 let turns = [];
 const mealPreferences = document.getElementById('meal-preferences');
+const filterStatus = document.getElementById('filter-status');
 
 function saveChat() {
   try {
@@ -138,6 +139,34 @@ function showPreferences() {
   mealPreferences.textContent = parts.join(' · ');
 }
 
+async function refreshFilterAvailability() {
+  const params = new URLSearchParams();
+  if (category.value) params.set('category', category.value);
+  try {
+    const response = await fetch('/api/filters?' + params.toString());
+    if (!response.ok) return;
+    const data = await response.json();
+    for (const option of mealType.options) {
+      if (!option.value) {
+        option.textContent = `ทุกประเภท (${data.total.toLocaleString('th-TH')})`;
+        continue;
+      }
+      if (!option.dataset.label) option.dataset.label = option.textContent;
+      const count = data.meal_type_counts[option.value] || 0;
+      option.disabled = count === 0;
+      option.textContent = `${option.dataset.label} (${count.toLocaleString('th-TH')})`;
+    }
+    const selectedCount = mealType.value
+      ? (data.meal_type_counts[mealType.value] || 0)
+      : data.total;
+    filterStatus.textContent = selectedCount === 0
+      ? 'ไม่มีสูตรที่ตรงกับหมวดและประเภทอาหารที่เลือก ลองเปลี่ยนตัวกรอง'
+      : '';
+  } catch {
+    filterStatus.textContent = '';
+  }
+}
+
 async function send(value) {
   const question = value.trim();
   if (!question || request) return;
@@ -239,8 +268,14 @@ document.getElementById('new-chat').addEventListener('click', () => {
   chatInput.focus();
 });
 
-category.addEventListener('change', saveChat);
-mealType.addEventListener('change', saveChat);
+category.addEventListener('change', () => {
+  saveChat();
+  refreshFilterAvailability();
+});
+mealType.addEventListener('change', () => {
+  saveChat();
+  refreshFilterAvailability();
+});
 try {
   const saved = JSON.parse(sessionStorage.getItem(storageKey));
   if (saved?.turns?.length) {
@@ -262,6 +297,8 @@ try {
 } catch {
   // A browser may disable storage or discard an old session.
 }
+
+refreshFilterAvailability();
 
 fetch('/api/health').then(async response => {
   if (!response.ok) return;

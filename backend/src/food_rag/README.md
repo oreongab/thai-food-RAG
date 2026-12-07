@@ -6,10 +6,10 @@
 |---|---|
 | `search/` | โหลดคลังและ index, ค้น lexical/dense/hybrid, แปลข้อจำกัด และตรวจหลักฐานของสูตร |
 | `chat/` | เก็บบริบทการสนทนาและความต้องการที่ผู้ใช้บอกไว้ |
-| `llm/` | เรียก LLM และตรวจคำตอบที่ยึดตามสูตรอ้างอิง; prompt กลางอยู่ใน `llm/prompts.py` |
+| `llm/` | เรียก LLM และตรวจคำตอบที่ยึดตามสูตรอ้างอิง; ข้อความ prompt และตัวช่วยอยู่รวมใน `llm/prompts.py` |
 | `storage/` | เชื่อม Qdrant dense index และ SQLite BM25 postings |
 | `providers/` | adapter ติดต่อบริการ embedding ภายนอก |
-| `api/` | FastAPI เชื่อม runtime กับหน้าเว็บ |
+| `api/` | FastAPI เชื่อม runtime กับหน้าเว็บ; ข้อความตอบกลับอยู่ใน `api/messages.py` |
 
 Notebook ใน `backend/retrieval/` เป็นที่แก้และรัน workflow ทดลอง `prepare → build → search → evaluate → compare` ส่วน Python runtime ที่นี่จำเป็นต่อ API และเป็น implementation ร่วมที่ Notebook นำเข้า ไม่ควรคัดลอก logic เดียวกันไปเขียนซ้ำใน notebook
 

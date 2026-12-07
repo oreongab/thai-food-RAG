@@ -1,7 +1,9 @@
 """Serve the recipe frontend, retrieval endpoints, and grounded chat."""
 
-from functools import lru_cache
 from collections import Counter
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from functools import lru_cache
 import hashlib
 import logging
 import math
@@ -26,8 +28,19 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from ..chat import preferences, conversation
+from . import messages
+from .intent_patterns import MEAL_FORM_REQUEST, NUTRITION_QUESTION, RECIPE_REQUEST, SIMPLE_ACTION
+from ..llm.prompts import (
+    ALLERGENS_LABEL,
+    AVOIDED_INGREDIENTS_LABEL,
+    AVOID_SPICY_CONTEXT,
+    add_previous_recipes_for_comparison,
+    recipe_followup_question,
+    recipe_question_with_constraints,
+)
 from ..llm.grounded_chat import (
     ChatError,
     MissingRecipeCitation,
@@ -49,16 +62,14 @@ load_dotenv(ROOT / ".env", override=False)
 SEARCH_LOCK = Lock()
 logger = logging.getLogger("uvicorn.error")
 HYBRID_METHOD = "guarded_qdrant_hybrid"
-RECIPE_REQUEST = re.compile(
-    r"สูตร|เมนู|ทำอาหาร|ทำกิน|กินอะไร|อยากกิน|อยากทำ|ทำอะไร(?:กิน)?ดี|"
-    r"แนะนำอาหาร|แนะนำ.{0,30}(?:กิน|ทำ)|มี.{0,35}(?:ทำอะไร|ทำเมนู)|"
-    r"\b(?:recipe|recipes|cook|cooking|meal|what should i eat|what can i cook)\b",
-    re.IGNORECASE,
-)
-NUTRITION_QUESTION = re.compile(
-    r"อ้วน|น้ำหนัก|แคลอรี|แคลอรี่|พลังงาน|โภชนาการ|สารอาหาร|โปรตีน|ไขมัน|น้ำตาล|คุมน้ำหนัก|ลดน้ำหนัก",
-    re.IGNORECASE,
-)
+
+
+def is_broad_health_recipe_request(question):
+    return bool(
+        RECIPE_REQUEST.search(question)
+        and conversation.HEALTH_CONTEXT.search(question)
+        and not conversation.MEDICAL_LIMIT.search(question)
+    )
 
 
 def mentions_catalog_recipe(engine, question):
@@ -69,6 +80,26 @@ def mentions_catalog_recipe(engine, question):
         if len(title.replace(" ", "")) >= 4 and title in normalized_question
     )
     return max(matching_titles, key=len, default=None)
+
+
+def named_recipe_nutrition_search(question, decision=None):
+    """Use RAG for an exact recipe nutrition question if LLM routing fails."""
+    if not NUTRITION_QUESTION.search(question):
+        return None
+    engine, _ = catalog()
+    if not mentions_catalog_recipe(engine, question):
+        return None
+    result = {
+        **(decision or {}),
+        "route": "search",
+        "query": question,
+        "needs_nutrition": True,
+        "needs_adaptation": False,
+        "exclude_previous": False,
+    }
+    result.setdefault("context_mode", "new")
+    result.setdefault("search_type", "standard")
+    return result
 
 
 def web_retrieval_mode():
@@ -84,17 +115,22 @@ def guarded_hybrid(engine, question, *, category=None, query_vector=None, simple
     baseline = engine.retrieve_latest_recipes(question, category=category)
     logger.info("chat_timing stage=lexical duration_ms=%.0f", (time.perf_counter() - started) * 1000)
     base = [row["recipe_key"] for row in baseline]
-    if not base and not simple:
+    health_candidates = []
+    if not base and not simple and not is_broad_health_recipe_request(question):
         return []
     intent = engine.constraints.interpret(question)
     category_token = engine._category.set(category)
     try:
+        if is_broad_health_recipe_request(question):
+            health_candidates = engine.health_food_lookup(question, 20)
         direct = engine.quick_recipe_lookup(question, 100)
         if (not simple and intent.exact_title) or intent.pair_with or (direct and direct[0] == "exact_title"):
             return base
         started = time.perf_counter()
+        cold_embedding = query_vector is None and getattr(engine, "embedding_model", None) is None
         vector = query_vector if query_vector is not None else engine.encode_query(question)
-        logger.info("chat_timing stage=query_embedding duration_ms=%.0f", (time.perf_counter() - started) * 1000)
+        logger.info("chat_timing stage=query_embedding duration_ms=%.0f cold_start=%s",
+                    (time.perf_counter() - started) * 1000, cold_embedding)
         started = time.perf_counter()
         dense = engine.search_dense(vector, local=local, limit=100)
         logger.info("chat_timing stage=qdrant duration_ms=%.0f", (time.perf_counter() - started) * 1000)
@@ -110,6 +146,7 @@ def guarded_hybrid(engine, question, *, category=None, query_vector=None, simple
     finally:
         engine._category.reset(category_token)
 
+    base = list(dict.fromkeys([*health_candidates, *base]))
     dense_keys = [row["recipe_key"] for row in dense][:(100 if simple else 20)]
     base_position = {key: rank for rank, key in enumerate(base, 1)}
     dense_position = {key: rank for rank, key in enumerate(dense_keys, 1)}
@@ -125,7 +162,28 @@ def guarded_hybrid(engine, question, *, category=None, query_vector=None, simple
     candidates.sort(key=fusion_key)
     return [*protected, *candidates][:100]
 
-app = FastAPI(title="Thai Food RAG")
+def warm_retrieval():
+    """Prepare retrieval before the web server accepts its first request."""
+    started = time.perf_counter()
+    engine, _ = catalog()
+    if web_retrieval_mode() == "guarded_hybrid":
+        engine.load_bm25f_index()
+        engine.encode_query("อาหาร")
+        engine.get_qdrant()
+    logger.info("chat_timing stage=retrieval_startup duration_ms=%.0f",
+                (time.perf_counter() - started) * 1000)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    try:
+        await run_in_threadpool(warm_retrieval)
+    except Exception as exc:
+        raise RuntimeError("เตรียมระบบค้นไม่สำเร็จ ตรวจดัชนี โมเดล BGE-M3 และการเชื่อม Qdrant") from exc
+    yield
+
+
+app = FastAPI(title="Thai Food RAG", lifespan=lifespan)
 
 
 @app.middleware("http")
@@ -156,6 +214,26 @@ class ChatInput(BaseModel):
     meal_type: Literal["อาหารคาว", "ของหวาน", "เครื่องเคียง", "เครื่องดื่ม", "ของทานเล่น"] | None = None
     context: preferences.ChatContext = Field(default_factory=preferences.ChatContext)
     history: list[ChatTurn] = Field(default_factory=list, max_length=6)
+
+
+@dataclass(frozen=True)
+class ChatTurnState:
+    """Values parsed once from the current message and saved chat context."""
+
+    request: ChatInput
+    question: str
+    text: str
+    search_text: str
+    prior: preferences.ChatContext
+    context: preferences.ChatContext
+    avoid: list[str]
+    allergens: list[str]
+    unknown_allergy: bool
+    avoid_spicy: bool
+    more: bool
+    reference: bool
+    family: str | None
+    new_constraint: bool
 
 
 # Catalog and recipe cards
@@ -190,6 +268,58 @@ def matches_meal_type(document, meal_type):
     return meal_type is None or recipe_meal_type(document) == meal_type
 
 
+def response_source_limit(question):
+    """Keep recommendation context proportional to the requested answer size."""
+    _, requested = conversation.lookup_topic(question)
+    return min(requested or 3, 5)
+
+
+def health_recipe_search(turn):
+    """Keep broad patient-menu requests on the recipe-grounded path."""
+    if not is_broad_health_recipe_request(turn.text):
+        return None
+    return {
+        "route": "search", "query": turn.question, "needs_nutrition": False,
+        "needs_adaptation": False, "exclude_previous": False,
+        "search_type": "standard", "context_mode": "new", "retain_type": False,
+    }
+
+
+def health_recipe_followup_search(turn):
+    """Carry a broad health-menu request through a meal-format refinement."""
+    if (turn.prior.meal not in {"mild", "soft"}
+            or not MEAL_FORM_REQUEST.search(turn.text)
+            or conversation.MEDICAL_LIMIT.search(turn.text)):
+        return None
+    recent_health_request = any(
+        is_broad_health_recipe_request(previous.question)
+        for previous in turn.request.history[-6:]
+    )
+    if not recent_health_request:
+        return None
+    return {
+        "route": "search", "query": turn.question, "needs_nutrition": False,
+        "needs_adaptation": False, "exclude_previous": False,
+        "search_type": "standard", "context_mode": "continue", "retain_type": True,
+        "preserve_health_context": True,
+    }
+
+
+def matching_recipe_titles(engine, question, category=None, meal_type=None):
+    """Find whole titles, including a title with an omitted cooking verb."""
+    topic, _ = conversation.lookup_topic(question)
+    if len(topic.replace(" ", "")) < 4:
+        return []
+    keys = list(engine.keys_by_title.get(topic, ()))
+    if not keys:
+        for method in ("ผัด", "ต้ม", "ทอด", "ย่าง", "นึ่ง", "อบ"):
+            keys.extend(engine.keys_by_title.get(method + topic, ()))
+    return [engine.documents_by_key[key] for key in keys
+            if key in engine.documents_by_key
+            and (not category or engine.documents_by_key[key]["category"] == category)
+            and matches_meal_type(engine.documents_by_key[key], meal_type)]
+
+
 @lru_cache(maxsize=1)
 def load_catalog():
     started = time.perf_counter()
@@ -203,20 +333,26 @@ def catalog():
     try:
         return load_catalog()
     except (OSError, ValueError, RuntimeError):
-        raise HTTPException(503, "ดัชนีสูตรยังไม่พร้อม ตรวจผลจาก Notebook 01 และ 02") from None
+        raise HTTPException(503, messages.RECIPE_CONTEXT_UNAVAILABLE) from None
 
 
 @lru_cache(maxsize=128)
 def retrieve_cached(engine, question, category, local, mode, meal_type=None, search_type="standard"):
     with SEARCH_LOCK:
         token = engine._meal_type.set(meal_type)
+        category_token = engine._category.set(category)
         try:
             if mode == "guarded_hybrid":
                 return tuple((key, HYBRID_METHOD) for key in guarded_hybrid(
                     engine, question, category=category, simple=search_type == "simple"))
             ranks = engine.retrieve_recipes(question, local=local, category=category)
-            return tuple((hit["recipe_key"], hit.get("origin") or engine.SEARCH_METHOD) for hit in ranks)
+            results = [(hit["recipe_key"], hit.get("origin") or engine.SEARCH_METHOD) for hit in ranks]
+            if is_broad_health_recipe_request(question):
+                candidates = engine.health_food_lookup(question, 20)
+                results = list(dict.fromkeys([*((key, "health_food_evidence") for key in candidates), *results]))
+            return tuple(results)
         finally:
+            engine._category.reset(category_token)
             engine._meal_type.reset(token)
 
 
@@ -238,8 +374,29 @@ def ingredient_statistics(engine):
     return frequency, profiles
 
 
-def simple_recipe_candidates(engine, category, meal_type, request=None):
-    """Rank by source ingredient count, breaking ties using corpus term frequency."""
+def recipe_complexity(engine, document):
+    """Use source-visible ingredient rows and action verbs, with text length as a guard."""
+    ingredients, instructions = engine.recipe_sections(document)
+    ingredient_count = sum(
+        line.strip().startswith(("-", "*", "•"))
+        for line in ingredients.splitlines() if line.strip()
+    )
+    action_count = len(list(SIMPLE_ACTION.finditer(instructions)))
+    instruction_length = len("".join(instructions.split()))
+    if not ingredient_count or not action_count or not instruction_length:
+        return None
+    return ingredient_count, action_count, instruction_length
+
+
+def is_structurally_simpler(engine, document, baseline):
+    complexity = recipe_complexity(engine, document)
+    return bool(complexity and complexity[0] <= baseline[0] and complexity[1] <= baseline[1]
+                and complexity[2] <= baseline[2]
+                and (complexity[0] < baseline[0] or complexity[1] < baseline[1]))
+
+
+def simple_recipe_candidates(engine, category, meal_type, request=None, simpler_than=None):
+    """Rank by source-visible ingredient rows, cooking actions, then text length."""
     frequency, profiles = ingredient_statistics(engine)
     candidates = []
     for doc in engine.documents:
@@ -251,21 +408,34 @@ def simple_recipe_candidates(engine, category, meal_type, request=None):
         if not profile:
             continue
         items, terms = profile
+        complexity = recipe_complexity(engine, doc)
+        if not complexity or (simpler_than and not is_structurally_simpler(engine, doc, simpler_than)):
+            continue
         prevalence = sum(max((math.log1p(frequency[token]) for token in entry), default=0)
                          for entry in terms) / len(items)
-        candidates.append((len(items), -prevalence, doc["recipe_key"]))
+        candidates.append((complexity[0], complexity[1], complexity[2], -prevalence, doc["recipe_key"]))
     candidates.sort()
-    return tuple((key, "simple_structure_candidates") for _, _, key in candidates[:100])
+    return tuple((key, "simple_structure_candidates") for _, _, _, _, key in candidates[:100])
 
 
-def find_documents(engine, question, category=None, top_k=5, meal_type=None, search_type="standard"):
+def find_documents(engine, question, category=None, top_k=5, meal_type=None, search_type="standard",
+                   simpler_than=None):
     try:
         use_local_vectors = engine.dense_backend() == "local"
-        results = retrieve_cached(engine, question, category, use_local_vectors, web_retrieval_mode(), meal_type, search_type)
+        results = retrieve_cached(
+            engine, question, category, use_local_vectors,
+            web_retrieval_mode(), meal_type, search_type,
+        )
+        if search_type == "standard" and not simpler_than:
+            titles = matching_recipe_titles(engine, question, category, meal_type)
+            title_keys = {doc["recipe_key"] for doc in titles}
+            results = tuple((doc["recipe_key"], "matched_title") for doc in titles) + tuple(
+                (key, origin) for key, origin in results if key not in title_keys
+            )
         intent = rules.interpret(question)
         if search_type == "simple" and not (intent.ingredients or intent.methods or intent.excluded):
             request = engine.verifier.request_profile(question, intent)
-            structural = simple_recipe_candidates(engine, category, meal_type, request)
+            structural = simple_recipe_candidates(engine, category, meal_type, request, simpler_than)
             scores = {}
             origins = {}
             for channel in (results, structural):
@@ -273,17 +443,112 @@ def find_documents(engine, question, category=None, top_k=5, meal_type=None, sea
                     scores[key] = scores.get(key, 0.0) + 1.0 / (60 + rank)
                     origins.setdefault(key, origin)
             results = tuple((key, origins[key]) for key in sorted(scores, key=lambda key: (-scores[key], key)))
+        if simpler_than:
+            results = tuple((key, origin) for key, origin in results
+                            if key in engine.documents_by_key
+                            and is_structurally_simpler(engine, engine.documents_by_key[key], simpler_than))
+        results = tuple(
+            (key, origin) for key, origin in results
+            if key in engine.documents_by_key
+            and (not category or engine.documents_by_key[key]["category"] == category)
+            and matches_meal_type(engine.documents_by_key[key], meal_type)
+        )
     except Exception as exc:
         logger.error("Recipe retrieval failed: %s", type(exc).__name__)
-        raise HTTPException(503, "ค้นหาสูตรไม่สำเร็จ กรุณาตรวจดัชนีและแคชโมเดล") from None
+        raise HTTPException(503, messages.RECIPE_SEARCH_FAILED) from None
     return results[:top_k]
 
 
 def clean_question(value):
     question = value.strip()
     if not question:
-        raise HTTPException(422, "กรุณาระบุคำถาม")
+        raise HTTPException(422, messages.QUESTION_REQUIRED)
     return question
+
+
+def first_turn_recipe_search(turn):
+    """Recognize an explicit ingredient request without rewriting the question."""
+    request, question = turn.request, turn.question
+    if (request.history or request.pending or request.recipe_id or request.previous_recipe_ids
+            or turn.prior.model_fields_set or turn.unknown_allergy
+            or turn.avoid or turn.allergens or turn.avoid_spicy):
+        return None
+    if (not RECIPE_REQUEST.search(question) or NUTRITION_QUESTION.search(question)
+            or conversation.SYNTHESIS.search(question) or conversation.TIME_LIMIT.search(question)
+            or conversation.HEALTH_CONTEXT.search(question) or conversation.MEDICAL_LIMIT.search(question)
+            or re.search(r"ง่าย|ซับซ้อน|วัตถุดิบน้อย|ส่วนผสมน้อย|เครื่องปรุงน้อย", question)):
+        return None
+    items = conversation.pantry_items(question)
+    if not items or any(not any(re.fullmatch(pattern, item, re.IGNORECASE)
+                                for pattern in rules.INGREDIENTS.values()) for item in items):
+        return None
+    intent = rules.interpret(question)
+    if not intent.ingredients or intent.excluded:
+        return None
+    return {"route": "search", "query": question, "needs_nutrition": False,
+            "needs_adaptation": False, "exclude_previous": False,
+            "search_type": "standard", "context_mode": "new", "source_only": True}
+
+
+def prepare_chat_turn(request):
+    """Normalize one message and resolve constraints saved from earlier turns."""
+    question = clean_question(request.question)
+    text = conversation.chat_search_text(question)
+    prior = request.context
+
+    if request.pending == "relax_time" and text in {"ได้", "ได้เลย", "ตกลง", "เอา", "ดู", "โอเค"}:
+        text = conversation.TIME_LIMIT.sub("", prior.topic).strip()
+    if request.pending == "meal" and not prior.model_fields_set:
+        prior = prior.model_copy(update={"meal": "mild"})
+
+    if preferences.RESET_TOPIC.search(text):
+        prior = preferences.ChatContext(allergens=prior.allergens, unknown_allergy=prior.unknown_allergy)
+        text = preferences.RESET_TOPIC.sub("", text)
+        request = request.model_copy(update={"recipe_id": None, "previous_recipe_ids": [], "context": prior})
+    if preferences.HEALED.search(text):
+        prior = preferences.ChatContext(allergens=prior.allergens, unknown_allergy=prior.unknown_allergy)
+        text = preferences.HEALED.sub("", text).strip()
+    if prior.unknown_allergy and request.pending == "meal" and text in preferences.ALLERGY_ALIASES:
+        text = "แพ้" + text
+
+    search_text, avoid, allergens, unknown_allergy = preferences.food_terms(text, prior)
+    avoid_spicy = prior.avoid_spicy or bool(conversation.AVOID_SPICY.search(search_text))
+    search_text = conversation.AVOID_SPICY.sub(" ", search_text).strip()
+    more = bool(preferences.MORE.fullmatch(search_text))
+    reference = conversation.is_recipe_reference(search_text) or bool(
+        (request.recipe_id or prior.last_recipe_ids or request.previous_recipe_ids)
+        and conversation.RELATIVE_DETAIL.fullmatch(search_text)
+    )
+    family = preferences.family_in(search_text)
+    new_constraint = (
+        avoid != prior.avoid
+        or allergens != prior.allergens
+        or avoid_spicy != prior.avoid_spicy
+    )
+    context = prior.model_copy(
+        update={
+            "avoid": avoid[:18],
+            "avoid_spicy": avoid_spicy,
+            "allergens": allergens[:18],
+            "unknown_allergy": unknown_allergy,
+        }
+    )
+    return ChatTurnState(
+        request=request,
+        question=question,
+        text=text,
+        search_text=search_text,
+        prior=prior,
+        context=context,
+        avoid=avoid,
+        allergens=allergens,
+        unknown_allergy=unknown_allergy,
+        avoid_spicy=avoid_spicy,
+        more=more,
+        reference=reference,
+        family=family,
+        new_constraint=new_constraint,
+    )
 
 
 @app.get("/", include_in_schema=False)
@@ -302,6 +567,16 @@ def health():
             "lexical_index": "memory",
             "dense_connection_checked": False,
             "chat_configured": bool(os.getenv("OPENTYPHOON_API_KEY", "").strip())}
+
+
+@app.get("/api/filters")
+def filter_options(category: str | None = Query(None, max_length=100)):
+    """Report available meal types from the current recipe catalog."""
+    engine, _ = catalog()
+    documents = [doc for doc in engine.documents if not category or doc["category"] == category]
+    counts = Counter(recipe_meal_type(doc) for doc in documents if recipe_meal_type(doc))
+    meal_types = ("อาหารคาว", "ของหวาน", "เครื่องเคียง", "เครื่องดื่ม", "ของทานเล่น")
+    return {"total": len(documents), "meal_type_counts": {kind: counts[kind] for kind in meal_types}}
 
 
 @app.get("/api/search")
@@ -324,7 +599,7 @@ def recipe_source(identifier: str):
     _, docs = catalog()
     doc = docs.get(identifier)
     if not doc:
-        raise HTTPException(404, "ไม่พบสูตรนี้")
+        raise HTTPException(404, messages.RECIPE_NOT_FOUND)
     return f"{doc['title']}\n{doc['path']}\n\n{doc['body'].strip()}\n"
 
 
@@ -332,7 +607,10 @@ def recipe_source(identifier: str):
 
 def recipe_sources(request, docs, text):
     ids = request.previous_recipe_ids or request.context.last_recipe_ids
-    previous = [docs[key] for key in dict.fromkeys(ids) if key in docs and matches_meal_type(docs[key], request.meal_type)]
+    previous = [
+        docs[key] for key in dict.fromkeys(ids)
+        if key in docs and matches_meal_type(docs[key], request.meal_type)
+    ]
     position = conversation.reference_number(text)
     if position:
         return [previous[position - 1]] if position <= len(previous) else []
@@ -377,9 +655,9 @@ def pantry_reply(context, cards, items):
     unchecked = [line for line in lines if not any(re.search(rules.INGREDIENTS.get(item, re.escape(item)),
                                                               rules.normalize(line)) for item in items)]
     answer = (f"จากของที่บอกว่ามี สูตร{recipe['recipe_name']}ยังมีรายการที่ต้องเช็กครับ\n" + "\n".join(unchecked)
-              if unchecked else "ชื่อวัตถุดิบที่บอกมาตรงกับรายการในสูตรครับ เช็กปริมาณตามสูตรอีกครั้ง")
+              if unchecked else messages.PANTRY_MATCH_SUMMARY)
     if not lines:
-        answer = "สูตรนี้ไม่มีรายการส่วนผสมให้เทียบครับ"
+        answer = messages.NO_INGREDIENTS_TO_COMPARE
     return remembered_reply(context, answer, kind="answer", citations=cards)
 
 
@@ -408,20 +686,20 @@ def answer_with_meal_options(engine, question, search_text, request, context, li
             break
 
     if not direct and not adapted:
-        answer = "ยังไม่มีสูตรเพิ่มเติมที่ตรวจว่าตรงเงื่อนไขในชุดนี้ครับ อยากลองอาหารประเภทอื่นที่ยังคงข้อจำกัดเดิมไหม?"
+        answer = messages.NO_ADDITIONAL_RECIPES
         if context.allergens:
             answer += " " + preferences.ALLERGY_DISCLOSURE
         return remembered_reply(context, answer, pending="meal",
-                                choices=["ขอซุปเนื้อนุ่ม", "ขอโจ๊กรสอ่อน"] if not context.allergens else [])
+                                choices=messages.SOFT_MEAL_CHOICES if not context.allergens else [])
 
     cards = cards_for(engine, direct)
-    answer = conversation.direct_answer(question, cards) if cards else "มีวิธีดัดแปลงจากสูตรในคลังครับ"
+    answer = conversation.direct_answer(question, cards) if cards else messages.ADAPTATION_AVAILABLE
     if context.meal == "soft":
-        answer = "ลองทำ" + cards[0]["recipe_name"] + "ดูครับ" if cards else "มีวิธีปรับสูตรให้เนื้อนุ่มครับ"
-        if "หมูกรอบ" in context.avoid:
-            answer += " ผมตัดหมูกรอบออกแล้ว"
+        answer = "ลองทำ" + cards[0]["recipe_name"] + "ดูครับ" if cards else messages.SOFT_MEAL_ADAPTATION
+        if messages.CRISPY_PORK_TERM in context.avoid:
+            answer += messages.CRISPY_PORK_REMOVAL_NOTE
     if adapted:
-        answer += " ผมแนบวิธีปรับสูตรไว้ให้ด้วย"
+        answer += messages.ADAPTATION_ATTACHED
     if context.allergens:
         answer += " " + preferences.ALLERGY_DISCLOSURE
     return remembered_reply(context, answer, kind="answer", citations=cards, adaptations=adapted)
@@ -439,20 +717,19 @@ def answer_adaptation(engine, docs, request, context, question, text, search_tex
     if source and not context.meal and not context.avoid_spicy:
         suggestion = preferences.substitution(engine, source[0], text, context)
         if suggestion:
-            answer = "มีทางดัดแปลงจากสูตรนี้ครับ"
+            answer = messages.ADAPTATION_SUGGESTION_FOUND
             if allergens:
                 answer += " " + preferences.ALLERGY_DISCLOSURE
             return remembered_reply(context, answer, kind="answer", adaptations=[adaptation(source[0], suggestion)])
     if allergens or context.meal or context.avoid_spicy:
-        answer = ("ตอนนี้ยังยืนยันของแทนจากสูตรนั้นไม่ได้ครับ บอกชื่อเมนูหรือวัตถุดิบที่จะเปลี่ยนได้ไหม "
-                  "ผมจะหาสูตรอื่นที่เข้ากับข้อจำกัดให้ด้วย")
+        answer = (messages.RECIPE_FOUND_BUT_NOT_ADAPTABLE)
         return remembered_reply(context, answer, pending="recipe")
     if not source:
-        return remembered_reply(context, "อยากปรับสูตรไหน และอยากเปลี่ยนวัตถุดิบอะไรครับ?", pending="recipe")
+        return remembered_reply(context, messages.ASK_FOR_RECIPE_TO_ADAPT, pending="recipe")
     if not any(preferences.conflicts(engine, doc, context) for doc in source) and not avoid:
         swap = preferences.requested_swap(text)
         if not swap:
-            return remembered_reply(context, "อยากใช้วัตถุดิบอะไรแทนตัวไหนในสูตรนี้ครับ?",
+            return remembered_reply(context, messages.ASK_WHICH_INGREDIENT_TO_SWAP,
                                     pending="recipe", citations=cards_for(engine, source[:1]))
         ingredients = rules.normalize(engine.recipe_sections(source[0])[0])
         if rules.normalize(swap[0]) not in ingredients:
@@ -462,12 +739,12 @@ def answer_adaptation(engine, docs, request, context, question, text, search_tex
         try:
             suggestion = answer_from_recipes(question, source[:1], TyphoonChat.from_env(), swap=swap)
         except MissingRecipeCitation:
-            return remembered_reply(context, "อยากเปลี่ยนวัตถุดิบส่วนไหนของสูตรนี้ครับ?", pending="recipe")
+            return remembered_reply(context, messages.ASK_FOR_SWAP_DETAILS, pending="recipe")
         except ChatError:
-            return remembered_reply(context, "ยังยืนยันของแทนจากสูตรนี้ไม่ได้ครับ อยากหาสูตรที่ใช้วัตถุดิบใหม่นี้ไหม?",
+            return remembered_reply(context, messages.NO_SUPPORTED_SWAP,
                                     pending="goal", citations=cards_for(engine, source[:1]))
         if suggestion["sources"]:
-            return remembered_reply(context, "ลองใช้แนวทางปรับสูตรด้านล่างได้ครับ", kind="answer",
+            return remembered_reply(context, messages.ADAPTATION_SUGGESTION_INTRO, kind="answer",
                                     model=suggestion["model"],
                                     adaptations=[adaptation(source[0], suggestion["text"])])
 
@@ -480,15 +757,35 @@ def conversational_reply(request, context, question, provider, decision=None):
     if decision["route"] == "general":
         return remembered_reply(context, decision["answer"][:2000], model=decision["model"], kind="answer")
 
+    if (decision["route"] == "search" and decision.get("search_type") == "simple"
+            and not request.history and not request.context.model_fields_set
+            and not (context.allergens or context.unknown_allergy or context.avoid or context.avoid_spicy or context.meal)
+            and not decision.get("needs_nutrition") and not decision.get("needs_adaptation")
+            and not (conversation.ASK_METHOD.search(question)
+                     or re.search(r"(?:ส่วนผสม|วัตถุดิบ).{0,16}(?:อะไร|อย่างไร|เท่าไหร่|เท่าไร|บ้าง)", question)
+                     or conversation.SYNTHESIS.search(question) or conversation.TIME_LIMIT.search(question))):
+        decision = {**decision, "source_only": True}
+
     engine, docs = catalog()
     query = (question if request.history and decision.get("context_mode") == "new"
              else decision["query"])
+    if request.history and decision.get("context_mode") != "new":
+        previous_health_request = next(
+            (turn.question for turn in reversed(request.history)
+             if is_broad_health_recipe_request(turn.question)),
+            None,
+        )
+        if previous_health_request and not conversation.HEALTH_CONTEXT.search(query):
+            query = f"{previous_health_request} {query}"
     search_new = decision["route"] == "search"
     if decision["route"] == "followup":
         sources = recipe_sources(request, docs, question)
         if not sources:
             ids = request.previous_recipe_ids or context.last_recipe_ids
-            sources = [docs[key] for key in dict.fromkeys(ids) if key in docs and matches_meal_type(docs[key], request.meal_type)]
+            sources = [
+                docs[key] for key in dict.fromkeys(ids)
+                if key in docs and matches_meal_type(docs[key], request.meal_type)
+            ]
         if not sources and not conversation.is_recipe_reference(question):
             # A first-turn question can contain a recipe even when the model
             # called it a follow-up. Keep the original text so ingredients and
@@ -505,31 +802,82 @@ def conversational_reply(request, context, question, provider, decision=None):
         if not request.history and not context.topic and decision.get("search_type", "standard") == "standard":
             # The user's first message is the most complete source of constraints.
             query = question
-        more = decision["exclude_previous"] or bool(preferences.MORE.fullmatch(conversation.chat_search_text(question)))
+        more = decision["exclude_previous"] or bool(
+            preferences.MORE.fullmatch(conversation.chat_search_text(question))
+        )
         # Retrieve a wider pool, then apply the user's constraints before the
         # 20-candidate limit. A conflicting early hit should not hide a valid one.
         search_options = {}
-        if request.meal_type:
-            search_options["meal_type"] = request.meal_type
+        simpler_than = None
+        inferred_meal_type = None
+        previous_ids = request.previous_recipe_ids or context.last_recipe_ids
+        previous_types = {recipe_meal_type(docs[key]) for key in previous_ids if key in docs}
+        if more and decision.get("retain_type") and not request.meal_type:
+            same_known_type = (
+                previous_ids
+                and all(key in docs for key in previous_ids)
+                and None not in previous_types
+                and len(previous_types) == 1
+            )
+            if same_known_type:
+                inferred_meal_type = previous_types.pop()
+        wants_simpler_alternative = (
+            more and decision.get("search_type") == "simple"
+            and decision.get("context_mode") != "new" and decision.get("retain_type")
+            and bool(previous_ids)
+            and not (request.meal_type and previous_types and request.meal_type not in previous_types)
+        )
+        if wants_simpler_alternative:
+            previous_docs = [docs[key] for key in previous_ids if key in docs]
+            previous_complexities = [recipe_complexity(engine, doc) for doc in previous_docs]
+            known_complexities = [value for value in previous_complexities if value]
+            if not known_complexities:
+                return remembered_reply(
+                    context,
+                    messages.PREVIOUS_RECIPE_NOT_COMPARABLE,
+                )
+            simpler_than = tuple(min(value[index] for value in known_complexities) for index in range(3))
+            search_options["simpler_than"] = simpler_than
+        effective_meal_type = request.meal_type or inferred_meal_type
+        if effective_meal_type:
+            search_options["meal_type"] = effective_meal_type
         if decision.get("search_type") == "simple":
             search_options["search_type"] = "simple"
         hits = find_documents(engine, query, request.category, 100, **search_options)
         sources = [engine.documents_by_key[key] for key, _ in hits]
         if more:
             sources = [doc for doc in sources if recipe_id(doc) not in context.shown]
+        if wants_simpler_alternative and simpler_than and not sources:
+            return remembered_reply(
+                context,
+                messages.NO_SIMPLER_RECIPE_FOUND
+            )
         context = context.model_copy(update={"topic": query})
 
-    sources = [doc for doc in sources if matches_meal_type(doc, request.meal_type) and not preferences.conflicts(engine, doc, context)
-               and (not request.category or doc["category"] == request.category)][:20]
+    source_meal_type = effective_meal_type if search_new else request.meal_type
+    sources = [
+        doc for doc in sources
+        if matches_meal_type(doc, source_meal_type)
+        and not preferences.conflicts(engine, doc, context)
+        and (not request.category or doc["category"] == request.category)
+    ][:20]
     if search_new:
         limit = conversation.TIME_LIMIT.search(query)
         if limit:
             sources = [doc for doc in sources if conversation.fits_time(doc["body"], limit)]
             if not sources:
-                return remembered_reply(context, "ยังไม่พบสูตรที่ระบุเวลารวมและยืนยันว่าทำทันครับ ดูสูตรที่ไม่ระบุเวลารวมได้ไหม?",
+                return remembered_reply(context, messages.NO_VERIFIED_TIME_MATCH,
                                         pending="relax_time")
     named_recipe = mentions_catalog_recipe(engine, question) if decision["needs_nutrition"] else None
     named_sources = [doc for doc in sources if named_recipe and rules.normalize_title(doc["title"]) == named_recipe]
+    if named_recipe and not named_sources:
+        named_sources = [
+            engine.documents_by_key[key] for key in engine.keys_by_title.get(named_recipe, ())
+            if key in engine.documents_by_key
+            and matches_meal_type(engine.documents_by_key[key], source_meal_type)
+            and not preferences.conflicts(engine, engine.documents_by_key[key], context)
+            and (not request.category or engine.documents_by_key[key]["category"] == request.category)
+        ]
     if named_sources:
         sources = named_sources
     factual_detail = (conversation.ASK_METHOD.search(question) or conversation.ASK_INGREDIENTS.search(question))
@@ -543,20 +891,62 @@ def conversational_reply(request, context, question, provider, decision=None):
         return remembered_reply(context, answer[:2000], kind="answer", citations=cards)
     constraints = []
     if context.avoid:
-        constraints.append("วัตถุดิบที่ต้องเลี่ยง: " + ", ".join(context.avoid))
+        constraints.append(AVOIDED_INGREDIENTS_LABEL + ", ".join(context.avoid))
     if context.allergens:
-        constraints.append("สารก่อภูมิแพ้ที่ผู้ใช้ระบุ: " + ", ".join(context.allergens))
+        constraints.append(ALLERGENS_LABEL + ", ".join(context.allergens))
     if context.avoid_spicy:
-        constraints.append("ผู้ใช้ขอเลี่ยงรสเผ็ด")
-    prompt = question + ("\nบริบทข้อจำกัดที่ยังใช้: " + "; ".join(constraints) if constraints else "")
-    answer = conversational_recipe_answer(prompt, request.history, sources, provider,
-                                           adaptation=decision["needs_adaptation"], require_evidence=search_new,
-                                           require_source=bool(named_sources), allergy_sensitive=bool(context.allergens))
+        constraints.append(AVOID_SPICY_CONTEXT)
+    prompt = recipe_question_with_constraints(question, constraints)
+    if search_new and more and decision.get("search_type") == "simple" and decision.get("context_mode") != "new":
+        previous_ids = request.previous_recipe_ids or context.last_recipe_ids
+        previous = [docs[key] for key in dict.fromkeys(previous_ids) if key in docs][:2]
+        prompt = add_previous_recipes_for_comparison(prompt, previous)
+    try:
+        answer = conversational_recipe_answer(
+            prompt,
+            request.history,
+            sources[:response_source_limit(question)],
+            provider,
+            adaptation=decision["needs_adaptation"],
+            require_evidence=search_new,
+            require_source=bool(named_sources),
+            health_sensitive=bool(
+                conversation.HEALTH_CONTEXT.search(question)
+                or context.meal in {"medical", "swallowing"}
+                or any(conversation.HEALTH_CONTEXT.search(turn.question)
+                       for turn in request.history[-6:])
+            ),
+            allergy_sensitive=bool(context.allergens),
+            allergen_patterns=[
+                preferences.ALLERGENS[name]
+                for name in context.allergens
+                if name in preferences.ALLERGENS
+            ],
+            source_only=decision.get("source_only", False),
+        )
+    except ChatError as error:
+        if (not sources or not search_new or decision.get("needs_nutrition")
+                or decision.get("needs_adaptation")):
+            raise
+        logger.warning("Grounded answer generation failed; using retrieved titles only: %s", error)
+        cards = cards_for(engine, sources[:response_source_limit(question)])
+        text = messages.RECIPE_EVIDENCE_LIST_TITLE + "\n" + "\n".join(
+            f"- {card['recipe_name']}" for card in cards
+        )
+        if context.allergens:
+            text += "\n\n" + preferences.ALLERGY_DISCLOSURE
+        return remembered_reply(context, text, kind="answer", citations=cards)
     cards = [{"label": label, **document_card(engine, doc)} for label, doc in answer["sources"]]
     if search_new and not cards:
-        text = "ยังไม่พบสูตรที่มีหลักฐานเพียงพอตามคำขอครับ บอกวัตถุดิบหรือวิธีปรุงที่ต้องการเพิ่มเติมได้ไหม?"
+        text = messages.NO_EVIDENCE_FOR_REQUEST
     elif not search_new and not sources:
-        text = "หมายถึงสูตรไหนครับ บอกชื่อเมนูหรือวัตถุดิบที่ต้องการปรับได้เลย"
+        text = messages.RECIPE_NAME_NEEDED
+    elif decision.get("source_only"):
+        text = "\n\n".join(
+            card["intro"] if card["intro"].startswith(card["recipe_name"])
+            else card["recipe_name"] + ("\n" + card["intro"] if card["intro"] else "")
+            for card in cards
+        )
     else:
         text = answer["text"]
     if context.allergens and cards and preferences.ALLERGY_DISCLOSURE not in text:
@@ -566,78 +956,81 @@ def conversational_reply(request, context, question, provider, decision=None):
 
 @app.post("/api/chat")
 def chat(request: ChatInput):
-    # Resolve the current message against the previous conversation.
-    question = clean_question(request.question)
-    text = conversation.chat_search_text(question)
-    prior = request.context
-    if request.pending == "relax_time" and text in {"ได้", "ได้เลย", "ตกลง", "เอา", "ดู", "โอเค"}:
-        text = conversation.TIME_LIMIT.sub("", prior.topic).strip()
-    if request.pending == "meal" and not prior.model_fields_set:
-        prior = prior.model_copy(update={"meal": "mild"})
-    if preferences.RESET_TOPIC.search(text):
-        prior = preferences.ChatContext(allergens=prior.allergens, unknown_allergy=prior.unknown_allergy)
-        text = preferences.RESET_TOPIC.sub("", text)
-        request = request.model_copy(update={"recipe_id": None, "previous_recipe_ids": [], "context": prior})
-    if preferences.HEALED.search(text):
-        prior = preferences.ChatContext(allergens=prior.allergens, unknown_allergy=prior.unknown_allergy)
-        text = preferences.HEALED.sub("", text).strip()
-    if prior.unknown_allergy and request.pending == "meal" and text in preferences.ALLERGY_ALIASES:
-        text = "แพ้" + text
-    search_text, avoid, allergens, unknown = preferences.food_terms(text, prior)
-    avoid_spicy = prior.avoid_spicy or bool(conversation.AVOID_SPICY.search(search_text))
-    search_text = conversation.AVOID_SPICY.sub(" ", search_text).strip()
-    more = bool(preferences.MORE.fullmatch(search_text))
-    reference = conversation.is_recipe_reference(search_text) or bool(
-        (request.recipe_id or prior.last_recipe_ids or request.previous_recipe_ids)
-        and conversation.RELATIVE_DETAIL.fullmatch(search_text))
-    family = preferences.family_in(search_text)
-    new_constraint = (avoid != prior.avoid or allergens != prior.allergens
-                      or avoid_spicy != prior.avoid_spicy)
-    context = prior.model_copy(update={"avoid": avoid[:18], "avoid_spicy": avoid_spicy, "allergens": allergens[:18],
-                                      "unknown_allergy": unknown})
+    # Prepare the message before routing or searching.
+    turn = prepare_chat_turn(request)
+    request = turn.request
+    question = turn.question
+    text = turn.text
+    search_text = turn.search_text
+    prior = turn.prior
+    context = turn.context
+    avoid = turn.avoid
+    allergens = turn.allergens
+    unknown = turn.unknown_allergy
+    avoid_spicy = turn.avoid_spicy
+    more = turn.more
+    reference = turn.reference
+    family = turn.family
+    new_constraint = turn.new_constraint
     # Resolve health constraints and clarifying questions before searching.
     if preferences.EMERGENCY.search(text):
         return remembered_reply(context.model_copy(update={"meal": "swallowing"}),
-                                "ถ้ากำลังหายใจลำบากหรือกลืนน้ำลายไม่ได้ ให้ขอความช่วยเหลือฉุกเฉินทันทีครับ")
+                                messages.EMERGENCY_GUIDANCE)
+    # A direct request for one named recipe's source detail needs no model call.
+    if (not request.history and not prior.model_fields_set and not unknown
+            and not (avoid or allergens or avoid_spicy)
+            and not conversation.SYNTHESIS.search(question)
+            and (conversation.ASK_METHOD.search(question) or conversation.ASK_INGREDIENTS.search(question))):
+        engine, _ = catalog()
+        named = matching_recipe_titles(engine, question, request.category, request.meal_type)
+        if len(named) == 1:
+            cards = cards_for(engine, named)
+            answer = conversation.direct_answer(question, cards)
+            return remembered_reply(context, answer[:2000], kind="answer", citations=cards)
     try:
         provider = TyphoonChat.from_env()
     except ChatError:
         provider = None
-    decision = None
+    decision = first_turn_recipe_search(turn) if provider else None
     if provider:
         try:
-            decision = plan_conversation(question, request.history, provider)
+            decision = decision or plan_conversation(question, request.history, provider)
         except ChatError as error:
             logger.warning("Conversation routing failed: %s", error)
-            return remembered_reply(context, "ตอนนี้ผู้ช่วยตอบคำถามไม่สำเร็จครับ ลองส่งข้อความอีกครั้งได้ไหม",
-                                    kind="answer")
+            decision = (named_recipe_nutrition_search(question) or health_recipe_search(turn)
+                        or health_recipe_followup_search(turn))
+            if decision is None:
+                return remembered_reply(context, messages.CHAT_REPLY_FAILED,
+                                        kind="answer")
+        health_override = health_recipe_followup_search(turn) or health_recipe_search(turn)
+        if health_override:
+            decision = {**health_override, "model": decision.get("model")}
         # An exact title in the recipe catalog is stronger evidence than a
         # general nutrition route: evaluate the named recipe from its source.
-        if decision["route"] == "general" and NUTRITION_QUESTION.search(question):
-            engine, _ = catalog()
-            if mentions_catalog_recipe(engine, question):
-                decision = {**decision, "route": "search", "query": question,
-                            "needs_nutrition": True, "needs_adaptation": False,
-                            "exclude_previous": False}
+        if decision["route"] == "general":
+            decision = named_recipe_nutrition_search(question, decision) or decision
         # A general route bypasses retrieval, so check ambiguous food requests
         # once more before answering without evidence.
         if decision["route"] == "general":
-            try:
-                review = review_general_route(question, request.history, provider)
-            except ChatError as error:
-                logger.warning("Conversation route review failed: %s", error)
-                return remembered_reply(context, "ตอนนี้ผู้ช่วยตอบคำถามไม่สำเร็จครับ ลองส่งข้อความอีกครั้งได้ไหม",
-                                        kind="answer")
-            if review["route"] == "search":
-                reference = conversation.is_recipe_reference(search_text)
-                decision = {**decision, "route": "followup" if reference else "search",
-                            "query": review.get("query", question), "needs_adaptation": False,
-                            "needs_nutrition": review.get("needs_nutrition", False), "exclude_previous": review.get("exclude_previous", False),
-                            "search_type": review.get("search_type", "standard"),
-                            "context_mode": decision.get("context_mode", review.get("context_mode", "continue"))}
-            else:
-                decision = {**decision, "answer": review["answer"],
-                            "model": review.get("model") or decision["model"]}
+            decision = health_recipe_search(turn) or decision
+            if decision["route"] == "general":
+                try:
+                    review = review_general_route(question, request.history, provider)
+                except ChatError as error:
+                    logger.warning("Conversation route review failed: %s", error)
+                    return remembered_reply(context, messages.CHAT_REPLY_FAILED,
+                                            kind="answer")
+                if review["route"] == "search":
+                    reference = conversation.is_recipe_reference(search_text)
+                    decision = {**decision, "route": "followup" if reference else "search",
+                                "query": review.get("query", question), "needs_adaptation": False,
+                                "needs_nutrition": review.get("needs_nutrition", False),
+                                "exclude_previous": review.get("exclude_previous", False),
+                                "search_type": review.get("search_type", "standard"),
+                                "context_mode": decision.get("context_mode", review.get("context_mode", "continue"))}
+                else:
+                    decision = {**decision, "answer": review["answer"],
+                                "model": review.get("model") or decision["model"]}
         current_health_request = (conversation.SWALLOWING.search(conversation.NEGATED_SWALLOWING.sub("", text))
                                   or conversation.MEDICAL_LIMIT.search(text))
         if decision.get("context_mode") == "new" and request.history:
@@ -650,7 +1043,7 @@ def chat(request: ChatInput):
         if decision["route"] == "general" and not current_health_request:
             return remembered_reply(context, decision["answer"][:2000], model=decision["model"], kind="answer")
     if prior.meal == "swallowing" and not conversation.NEGATED_SWALLOWING.search(text):
-        return remembered_reply(context, "ถ้ากลืนลำบากหรือสำลักบ่อย ควรให้ทีมรักษาประเมินลักษณะอาหารที่เหมาะก่อนครับ")
+        return remembered_reply(context, messages.SWALLOWING_GUIDANCE)
     if conversation.SWALLOWING.search(conversation.NEGATED_SWALLOWING.sub("", text)):
         context = context.model_copy(update={"meal": "swallowing"})
     elif conversation.MEDICAL_LIMIT.search(text):
@@ -659,21 +1052,23 @@ def chat(request: ChatInput):
         context = context.model_copy(update={"meal": "soft", "family": family})
     elif conversation.MILD_REQUEST.search(search_text) or conversation.HEALTH_CONTEXT.search(search_text):
         context = context.model_copy(update={"meal": prior.meal or "mild", "family": family})
+    elif decision and decision.get("preserve_health_context"):
+        context = context.model_copy(update={"meal": prior.meal, "family": family})
     elif prior.meal and family:
         context = context.model_copy(update={"family": family})
     elif not (more or reference or new_constraint):
         context = context.model_copy(update={"meal": None, "family": None})
 
     if unknown:
-        return remembered_reply(context, "แพ้อาหารชนิดไหนครับ พิมพ์ชื่อวัตถุดิบที่แพ้ให้ครบเพื่อให้ผมตรวจสูตรได้",
+        return remembered_reply(context, messages.ASK_FOR_ALLERGEN,
                                 pending="meal")
     if context.meal == "swallowing":
-        return remembered_reply(context, "ถ้ากลืนลำบากหรือสำลักบ่อย ควรให้ทีมรักษาประเมินลักษณะอาหารที่เหมาะก่อนครับ")
+        return remembered_reply(context, messages.SWALLOWING_GUIDANCE)
     if context.meal == "medical":
-        return remembered_reply(context, "มีข้อกำหนดเรื่องอาหารจากทีมรักษาไหมครับ เช่น วัตถุดิบที่ต้องงด",
+        return remembered_reply(context, messages.ASK_FOR_MEDICAL_DIET_LIMITS,
                                 pending="meal")
     if (context.meal or allergens) and preferences.UNPARSED_EXCLUSION.search(search_text):
-        return remembered_reply(context, "มีวัตถุดิบอะไรที่ต้องเลี่ยงบ้างครับ พิมพ์ชื่อทีละอย่างให้ผมเช็กจากสูตรได้เลย",
+        return remembered_reply(context, messages.ASK_FOR_EXCLUDED_INGREDIENTS,
                                 pending="meal")
 
     # With a configured provider, use conversation history for intent and answers.
@@ -683,13 +1078,13 @@ def chat(request: ChatInput):
             return conversational_reply(request, context, question, provider, decision)
         except ChatError as error:
             logger.warning("Conversation failed validation: %s", error)
-            return remembered_reply(context, "ตอนนี้ผู้ช่วยตอบคำถามไม่สำเร็จครับ ลองส่งข้อความอีกครั้งได้ไหม",
+            return remembered_reply(context, messages.CHAT_REPLY_FAILED,
                                     kind="answer")
 
     if text.startswith("ขอบคุณ"):
-        return remembered_reply(prior, "ยินดีครับ", kind="answer")
+        return remembered_reply(prior, messages.GREETINGS_ACKNOWLEDGEMENT, kind="answer")
     if conversation.CAPABILITIES.fullmatch(text):
-        return remembered_reply(prior, "ผมช่วยหาเมนูจากวัตถุดิบที่มี ค้นสูตร บอกส่วนผสมและวิธีทำจากสูตรที่พบ รวมถึงช่วยหาเมนูอื่นตามเงื่อนไขที่คุณบอกได้ครับ", kind="answer", pending=request.pending)
+        return remembered_reply(prior, messages.HELP_INTRO, kind="answer", pending=request.pending)
     continuing_recipe = bool(
         request.recipe_id
         or request.pending in {"recipe", "pantry"}
@@ -718,13 +1113,13 @@ def chat(request: ChatInput):
                                 or conversation.ASK_INGREDIENTS.search(text)
                                 or conversation.ASK_METHOD.search(text))
         if provider is None and not direct_recipe_detail:
-            return remembered_reply(context, "ตอนนี้ยังไม่ได้ตั้งค่าผู้ช่วยสนทนาครับ หากต้องการค้นสูตรบอกชื่อเมนูหรือวัตถุดิบได้เลย",
+            return remembered_reply(context, messages.CHAT_NOT_CONFIGURED,
                                     kind="clarify")
         if provider:
             try:
                 general = route_or_answer_general(question, request.history, provider)
             except ChatError:
-                return remembered_reply(context, "ตอนนี้เชื่อมต่อผู้ช่วยทั่วไปไม่สำเร็จ ลองส่งข้อความอีกครั้งได้ครับ",
+                return remembered_reply(context, messages.GENERAL_CHAT_FAILED,
                                         kind="answer")
             if general is not None:
                 reset_topic = context.model_copy(update={
@@ -732,18 +1127,18 @@ def chat(request: ChatInput):
                 })
                 return remembered_reply(reset_topic, general["text"], model=general["model"], kind="answer")
     if more and not (prior.topic or context.meal):
-        return remembered_reply(context, "อยากได้เมนูอื่นแนวไหนครับ บอกวัตถุดิบหรือชื่อเมนูที่อยากได้ได้เลย",
+        return remembered_reply(context, messages.ASK_FOR_DIFFERENT_INGREDIENTS,
                                 pending="goal")
     if context.meal == "mild" and not (family or conversation.MILD_REQUEST.search(search_text)
                                         or more or new_constraint):
-        return remembered_reply(context, "อยากได้อาหารลักษณะไหนครับ และมีวัตถุดิบที่ต้องงดไหม?",
-                                pending="meal", choices=["ข้าวต้มรสอ่อน", "โจ๊ก", "แกงจืด"])
+        return remembered_reply(context, messages.ASK_FOR_FOOD_STYLE,
+                                pending="meal", choices=messages.MILD_MEAL_CHOICES)
     only_constraint = re.fullmatch(r"(?:ขอแบบ|เอาแบบ|แล้ว|ด้วย|นะ|ได้|ไหม|มั้ย|ล่ะ|\s)*", search_text)
     refining = bool(prior.topic and (conversation.REFINEMENT.match(text) or (new_constraint and only_constraint)))
     if not refining and (not search_text or conversation.GENERIC_REQUEST.fullmatch(search_text)
                          or search_text in {"สวัสดี", "หวัดดี", "hello", "hi"}):
         if not context.meal:
-            return remembered_reply(context, "อยากทำเมนูแบบไหนครับ บอกวัตถุดิบที่มีหรือชื่อเมนูที่อยากทำได้เลย",
+            return remembered_reply(context, messages.ASK_WHAT_TO_COOK,
                                     pending="goal")
 
     # Resolve named recipes and follow-up references from the catalog.
@@ -754,10 +1149,14 @@ def chat(request: ChatInput):
         reference = False
     comparison = conversation.explicit_comparison(engine, search_text)
     comparing_previous = False
-    if not comparison and conversation.COMPARE_PREVIOUS.search(search_text) and not conversation.COMPARE.fullmatch(search_text):
+    if (
+        not comparison
+        and conversation.COMPARE_PREVIOUS.search(search_text)
+        and not conversation.COMPARE.fullmatch(search_text)
+    ):
         previous = [docs[key] for key in (request.previous_recipe_ids or prior.last_recipe_ids) if key in docs]
         if len(previous) != 2:
-            return remembered_reply(context, "อยากเทียบสูตรไหนกับสูตรไหนครับ?", pending="recipe")
+            return remembered_reply(context, messages.ASK_WHICH_RECIPES_TO_COMPARE, pending="recipe")
         comparison = previous
         comparing_previous = True
         reference = False
@@ -783,7 +1182,7 @@ def chat(request: ChatInput):
     if refining and not reference:
         query = prior.topic if only_constraint else (prior.topic + " " + search_text).strip()
         if len(query) > 500:
-            return remembered_reply(context, "ตอนนี้อยากใช้วัตถุดิบและวิธีปรุงอะไรบ้างครับ?", pending="goal")
+            return remembered_reply(context, messages.ASK_FOR_INGREDIENTS, pending="goal")
     focused = parse_focused_request(query)
     count = 1 if more else (focused.count if focused else conversation.lookup_topic(query)[1]) or 1
     if not (more or reference or comparing_previous):
@@ -819,7 +1218,7 @@ def chat(request: ChatInput):
         if not sources:
             previous = [docs[key] for key in (request.previous_recipe_ids or prior.last_recipe_ids) if key in docs]
             context = context.model_copy(update={"detail_question": question})
-            return remembered_reply(context, "หมายถึงสูตรไหนครับ บอกชื่อหรือลำดับได้เลย",
+            return remembered_reply(context, messages.ASK_WHICH_RECIPE,
                                     pending="recipe", choices=[f"ขอวิธีทำ{doc['title']}" for doc in previous])
     else:
         sources = comparison
@@ -827,7 +1226,7 @@ def chat(request: ChatInput):
             count = len(sources)
         if not sources:
             if not query:
-                return remembered_reply(context, "อยากได้เมนูแบบไหนครับ บอกชื่อเมนูหรือวัตถุดิบที่มีได้เลย",
+                return remembered_reply(context, messages.ASK_FOR_RECIPE_STYLE,
                                         pending="goal")
             hits = (find_documents(engine, query, request.category, 20, meal_type=request.meal_type)
                     if request.meal_type else find_documents(engine, query, request.category, 20))
@@ -836,32 +1235,45 @@ def chat(request: ChatInput):
             if limit:
                 sources = [doc for doc in sources if conversation.fits_time(doc["body"], limit)]
                 if not sources:
-                    return remembered_reply(context, "ยังไม่พบสูตรที่ระบุเวลารวมและยืนยันว่าทำทันครับ ดูสูตรที่ไม่ระบุเวลารวมได้ไหม?",
+                    return remembered_reply(context, messages.NO_VERIFIED_TIME_MATCH,
                                             pending="relax_time")
             terms = conversation.pantry_items(query)
             if terms:
-                sources = [doc for doc in sources if conversation.uses_items(engine.sections_by_key[doc["recipe_key"]][0], terms)]
+                sources = [
+                    doc for doc in sources
+                    if conversation.uses_items(
+                        engine.sections_by_key[doc["recipe_key"]][0], terms
+                    )
+                ]
     blocked_sources = [doc for doc in sources if preferences.conflicts(engine, doc, context)]
-    sources = [doc for doc in sources if doc not in blocked_sources and matches_meal_type(doc, request.meal_type) and (not request.category or doc["category"] == request.category)
-               and (not more or recipe_id(doc) not in prior.shown)]
+    sources = [
+        doc for doc in sources
+        if doc not in blocked_sources
+        and matches_meal_type(doc, request.meal_type)
+        and (not request.category or doc["category"] == request.category)
+        and (not more or recipe_id(doc) not in prior.shown)
+    ]
     sources = sources[:count]
     if not sources:
-        answer = "ยังไม่พบสูตรที่ตรงครับ มีเมนูหรือวัตถุดิบอะไรอีกที่อยากให้ผมลองหา?"
+        answer = messages.NO_MATCHING_RECIPE
         if more:
-            answer = "ยังไม่พบสูตรอื่นที่ตรงเงื่อนไขเดิมครับ อยากเปลี่ยนวัตถุดิบหรือวิธีปรุงอะไรบ้าง?"
+            answer = messages.NO_MORE_MATCHING_RECIPES
         items = conversation.pantry_items(query)
         if len(items) > 1:
             answer = f"ยังไม่พบสูตรที่ใช้{'กับ'.join(items)}ด้วยกันครับ อยากให้ผมหาสูตรที่ใช้ตัวไหนก่อน?"
         if blocked_sources:
-            answer = "สูตรที่พบมีส่วนผสมหรือวิธีปรุงที่คุณขอเลี่ยงครับ อยากให้ผมหาเมนูประเภทอื่นไหม?"
+            answer = messages.RECIPE_CONFLICTS_WITH_LIMITS
         if allergens:
             answer += " " + preferences.ALLERGY_DISCLOSURE
         return remembered_reply(context, answer, pending="goal")
 
     if comparison:
         if len(sources) != 2:
-            return remembered_reply(context, "สูตรที่เลือกมีรายการที่ขอเลี่ยงหรืออยู่คนละหมวดครับ อยากเทียบกับสูตรไหนแทน?",
-                                    pending="recipe")
+            return remembered_reply(
+                context,
+                messages.SELECTED_RECIPES_CONFLICT,
+                pending="recipe",
+            )
         cards = cards_for(engine, sources)
         try:
             provider = TyphoonChat.from_env()
@@ -875,7 +1287,7 @@ def chat(request: ChatInput):
         cards = cards_for(engine, sources)
         items = conversation.pantry_items(prior.topic)
         if not items:
-            return remembered_reply(context, "ตอนนี้มีวัตถุดิบอะไรอยู่บ้างครับ? ผมจะเทียบกับส่วนผสมของสูตรนี้ให้",
+            return remembered_reply(context, messages.ASK_FOR_PANTRY,
                                     pending="pantry", citations=cards)
         return pantry_reply(context, cards, items)
     if conversation.ASK_WHY.fullmatch(text) and len(sources) == 1:
@@ -912,14 +1324,14 @@ def chat(request: ChatInput):
                 pass
         return remembered_reply(context, answer, kind="answer", citations=cards)
     try:
-        prompt = f"คำขอก่อนหน้า: {prior.topic}\nคำถามต่อ: {question}" if reference and prior.topic else question
+        prompt = recipe_followup_question(prior.topic, question) if reference else question
         answer = answer_from_recipes(prompt, sources, TyphoonChat.from_env())
     except MissingRecipeCitation:
-        return remembered_reply(context, "รายละเอียดนี้ยังยืนยันจากสูตรที่พบไม่ได้ครับ อยากดูวิธีทำของสูตรไหน?",
+        return remembered_reply(context, messages.ASK_FOR_SUPPORTED_RECIPE_DETAIL,
                                 pending="recipe", choices=[f"ขอวิธีทำ{doc['title']}" for doc in sources[:3]])
     except ChatError:
         cards = cards_for(engine, sources)
-        return remembered_reply(context, "จากสูตรนี้ยังยืนยันรายละเอียดที่ถามไม่ได้ครับ อยากดูส่วนผสมหรือขั้นตอนไหน?",
+        return remembered_reply(context, messages.ASK_FOR_RECIPE_DETAIL,
                                 pending="recipe", citations=cards)
     return remembered_reply(context, answer["text"], kind="answer", model=answer["model"],
                             citations=[{"label": label, **document_card(engine, doc)}

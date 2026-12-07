@@ -65,6 +65,7 @@ a { color: #475569; text-underline-offset: 3px; }
 .composer-options { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; color: var(--muted); margin-top: 8px; font-size: 12px; }
 .composer-options select { border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; background: #fff; color: #334155; }
 #meal-preferences { white-space: normal; overflow-wrap: anywhere; }
+#filter-status { color: #9a3224; white-space: normal; }
 #chat-status { color: #9a3224; }
 @media (max-width: 540px) {
   .header-inner { padding: 13px 15px; }

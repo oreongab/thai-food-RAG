@@ -9,6 +9,9 @@ Notebook ชุดนี้อธิบายเส้นทาง retrieval ท
 | `03_search_recipes.ipynb` | ค้นด้วยวิธี `guarded_qdrant_hybrid` ของ backend | คำตัดไทย ผล lexical, vector, คะแนน Qdrant และอันดับหลังรวม |
 | `04_evaluate_retrieval.ipynb` | วัดอันดับที่ 03 บันทึก | Precision, Recall, nDCG และ MRR @1/@3/@5/@10/@20/@100 แยก dev/test และประเภทคำถาม |
 | `05_compare_retrieval.ipynb` | เปรียบเทียบผลที่บันทึกไว้ | ตารางและกราฟ lexical เดิมกับ hybrid ล่าสุดบน corpus คำถาม และป้ายเดียวกัน |
+| `06_measure_retrieval_latency.ipynb` | วัดเวลาค้น dev/test ทุกข้อด้วย backend ไม่เรียก LLM | median, P95, mean และกราฟแยก lexical, embedding คำถาม, Qdrant และขั้นกรอง/รวมผล พร้อมเวลา startup และ cache hit |
+
+Notebook 06 เรียก `find_documents()` ของ backend ซึ่งรวมการจัดชื่อสูตรตรงนอกเหนือจาก hybrid core ของ 03 โดยค่าเริ่มต้นวัดคำถามทั้งหมดใน `evaluation/questions/dev.csv` และ `test.csv` อย่างละ 3 รอบด้วย `search_type=standard` โดยไม่จำลองการจัดประเภทคำถามจาก LLM ผลไม่รวมการเรียก LLM, HTTP, การสร้างการ์ด หรือการแสดงหน้าเว็บ เปิด kernel ใหม่เพื่อวัดเวลาเตรียมระบบแบบ cold และรันทุกเซลล์เพื่อสร้างกราฟกับไฟล์ใน `reports/evaluation/latency_runs/`; ปรับจำนวนรอบได้ในเซลล์ตั้งค่า
 
 ## ลำดับการค้น
 
