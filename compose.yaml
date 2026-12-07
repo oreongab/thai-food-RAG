@@ -1,0 +1,33 @@
+name: thai-food-rag
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      BGE_MODEL_CACHE: /app/backend/retrieval/model_cache
+      HF_MODULES_CACHE: /app/backend/retrieval/model_cache/modules
+      PYTHAINLP_DATA: /home/appuser/pythainlp-data
+      RETRIEVAL_WEB_MODE: ${RETRIEVAL_WEB_MODE:-guarded_hybrid}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend/retrieval/model_cache:/app/backend/retrieval/model_cache:ro
+      - pythainlp-data:/home/appuser/pythainlp-data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5m
+
+volumes:
+  pythainlp-data:

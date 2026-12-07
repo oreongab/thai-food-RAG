@@ -271,3 +271,7 @@ frontend/src/                # เว็บค้นสูตรและแช�
 BGE-M3 ONNX quantized ใช้ไฟล์ weights ประมาณ 570 MB และต้องเตรียมไว้ใน `backend/retrieval/model_cache/` ก่อนรัน Notebook 02 หรือค้น Qdrant โดยดาวน์โหลดโมเดลและ tokenizer ที่ตรึง revision ได้ด้วยคำสั่ง `python -c 'from food_rag.search.embeddings import BGEEncoder; BGEEncoder("backend/retrieval/model_cache")'` เว็บใช้ collection ที่ระบุใน `backend/retrieval/index_manifest.json` และ endpoint ใน `.env` ต้องตรงกับ manifest ส่วน Notebook 02 ตรวจ collection เดิมและสร้าง BM25F ในเครื่อง ปัจจุบันยังไม่มีขั้นสร้างและอัปโหลด Qdrant collection ใหม่ หากไม่มี collection ตาม manifest โหมด `RETRIEVAL_WEB_MODE=lexical` ใช้ค้นในเครื่องได้หลังเตรียมเอกสารและ BM25F
 
 ตัว manifest บันทึก revision และรุ่นแพ็กเกจที่ใช้สร้าง index โดย runtime ตรวจให้ตรงกัน หากใช้เครื่องอื่นต้องติดตั้งรุ่นที่ตรงกับ manifest ก่อนค้น dense
+
+## รันด้วย Docker
+
+ใช้ `docker compose up --build -d` เพื่อเปิดเว็บและ API ที่ `http://127.0.0.1:8000` ระบบใช้ Qdrant Cloud ที่ตั้งไว้ใน `.env` จึงไม่ต้องเปิด database container เพิ่ม ดูการเตรียม artifacts, วิธีตรวจสถานะ และการหยุดระบบที่ [คู่มือ Docker](docs/docker.md)
