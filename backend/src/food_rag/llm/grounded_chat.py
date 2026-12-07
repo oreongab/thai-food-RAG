@@ -282,6 +282,14 @@ def _pantry_supported(pattern, available_ingredients):
     return any(re.search(pattern, rules.normalize(item), re.I) for item in available_ingredients)
 
 
+def _source_uses_pantry(document, available_ingredients):
+    source_text = rules.normalize(f"{document.get('title', '')}\n{document.get('body', '')}")
+    return any(
+        re.search(rules.INGREDIENTS.get(item, re.escape(rules.normalize(item))), source_text, re.I)
+        for item in available_ingredients
+    )
+
+
 def pantry_answer_is_supported(answer, available_ingredients, *, require_details=False):
     """Reject pantry answers that add known ingredients or omit requested recipe sections."""
     if not available_ingredients:
@@ -403,6 +411,10 @@ def conversational_recipe_answer(question, history, documents, provider, *, adap
             answer, labels = payload.get("answer"), payload.get("sources")
             if not isinstance(answer, str) or not answer.strip() or len(answer) > 4000:
                 raise ChatError("รูปแบบหรือความยาวคำตอบไม่ถูกต้อง")
+            if (require_evidence and recommendation_count is not None and available_ingredients
+                    and not labels and any(_source_uses_pantry(doc, available_ingredients)
+                                           for doc in sources.values())):
+                raise ChatError("คำแนะนำไม่เลือกสูตรที่ใช้วัตถุดิบจากรายการของผู้ใช้")
             if labels and available_ingredients and not pantry_answer_is_supported(
                 answer, available_ingredients, require_details=recommendation_count is not None
             ):

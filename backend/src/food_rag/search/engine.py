@@ -1364,26 +1364,25 @@ def retrieve_latest_recipes(question, query_vector=None, *, local=True, category
         try:
             search_question = conversation.TIME_LIMIT.sub("", question).strip() if budget else question
             search_question = search_question or "อาหาร"
+            declared_pantry = conversation.pantry_items(search_question)
+            if declared_pantry:
+                search_question = f"มี {' กับ '.join(declared_pantry)} ทำอะไรได้บ้าง"
             rankings = {}
             for name in LATEST_FUSION_CHANNELS:
                 hits = _retrieve_channel(search_question, name, category=category)
                 rankings[name] = [row["recipe_key"] for row in hits]
             intent, request, excluded, preserve_order, direct, focused_hits = _latest_profile(search_question, category)
             broad = rankings["shortcut_field_rrf"]
-            pantry_items = conversation.pantry_items(search_question)
-            pantry_match = quick_recipe_lookup(search_question, LATEST_RERANK_K)
-            explicit_unknown_pantry = len(pantry_items) >= 2 and not (
-                pantry_match and pantry_match[0] == "pantry_evidence"
-            )
             explicit_unparsed_pair = bool(
                 UNRESOLVED_INGREDIENT_PAIR.search(search_question)
                 and not intent.ingredients and not request.available_ingredients and not request.required_ingredients
+                and not (direct and direct[0] in {"exact_title", "pantry_evidence"})
             )
             has_intent = bool(
                 intent.ingredients or intent.kinds or intent.methods or intent.pair_with or intent.exact_title
                 or request.explicit_kind or request.region or request.qualities
             )
-            if (explicit_unknown_pantry or explicit_unparsed_pair
+            if (explicit_unparsed_pair
                     or (not has_intent and not rankings["shortcut_augmentation"]
                         and not RECIPE_DOMAIN_REQUEST.search(search_question))):
                 final = []
@@ -1391,8 +1390,8 @@ def retrieve_latest_recipes(question, query_vector=None, *, local=True, category
                 final = broad[:LATEST_RERANK_K]
             elif not has_intent and RECIPE_DOMAIN_REQUEST.search(search_question):
                 # If a recipe request is clear but its equipment/timing phrasing
-                # is not parsed, keep the broad lexical candidates. This fallback
-                # never handles unknown pantry pairs or out-of-domain questions.
+                # is not parsed, keep the broad lexical candidates. Unresolved pantry
+                # pairs were rejected above; recognized pairs can retain partial matches.
                 final = broad[:LATEST_RERANK_K]
             else:
                 final = _latest_fuse_recipe_head((intent, request, excluded, preserve_order), rankings)

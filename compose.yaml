@@ -16,6 +16,7 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - ./backend/retrieval/model_cache:/app/backend/retrieval/model_cache:ro
+      - ./data/indexes/recipe_bm25f.json.gz:/app/data/indexes/recipe_bm25f.json.gz:ro
       - pythainlp-data:/home/appuser/pythainlp-data
     restart: unless-stopped
     healthcheck:

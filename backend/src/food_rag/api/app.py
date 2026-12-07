@@ -479,7 +479,7 @@ def first_turn_recipe_search(turn):
             or re.search(r"ง่าย|ซับซ้อน|วัตถุดิบน้อย|ส่วนผสมน้อย|เครื่องปรุงน้อย", question)):
         return None
     items = conversation.pantry_items(question)
-    if not items or any(not any(re.fullmatch(pattern, item, re.IGNORECASE)
+    if not items or any(not any(re.search(pattern, item, re.IGNORECASE)
                                 for pattern in rules.INGREDIENTS.values()) for item in items):
         return None
     intent = rules.interpret(question)
@@ -905,7 +905,7 @@ def conversational_reply(request, context, question, provider, decision=None):
         sources = named_sources
     factual_detail = (conversation.ASK_METHOD.search(question) or conversation.ASK_INGREDIENTS.search(question))
     if (not search_new and len(sources) == 1 and factual_detail and not decision["needs_adaptation"]
-            and not conversation.SYNTHESIS.search(question) and not context.available_ingredients):
+            and not conversation.SYNTHESIS.search(question)):
         cards = cards_for(engine, sources)
         cards[0]["ingredients"] = display_ingredients(cards[0]["ingredients"])
         answer = conversation.direct_answer(question, cards)

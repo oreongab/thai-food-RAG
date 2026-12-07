@@ -112,7 +112,12 @@ def pantry_items(question):
     # "มีวุ้นเส้นกับหมูยอ เอามาทำอะไรดี" don't treat "เอามา" as an ingredient.
     text = QUANTITY_PREFIX.sub("", QUANTITY_SUFFIX.sub("", chat_search_text(question)))
     match = re.fullmatch(r"มี\s*(.+?)\s*(?:ทำอะไร(?:กิน)?ดี|ทำอะไรได้บ้าง)", text)
-    return [term.strip() for term in re.split(r"กับ|และ|[,、]", match[1]) if term.strip()] if match else []
+    if not match:
+        return []
+    items = [term.strip() for term in re.split(r"กับ|และ|[,、]", match[1]) if term.strip()]
+    if items:
+        items[-1] = re.sub(r"(?:ที่)?เหลือ(?:อยู่)?$", "", items[-1]).strip()
+    return [item for item in items if item]
 
 
 def uses_items(ingredient_text, items):
