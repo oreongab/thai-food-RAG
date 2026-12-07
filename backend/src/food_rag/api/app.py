@@ -605,7 +605,7 @@ def recipe_source(identifier: str):
 
 # Conversation context and source selection
 
-def recipe_sources(request, docs, text):
+def recipe_sources(request, docs, text, engine=None):
     ids = request.previous_recipe_ids or request.context.last_recipe_ids
     previous = [
         docs[key] for key in dict.fromkeys(ids)
@@ -614,6 +614,10 @@ def recipe_sources(request, docs, text):
     position = conversation.reference_number(text)
     if position:
         return [previous[position - 1]] if position <= len(previous) else []
+    if engine:
+        named = matching_recipe_titles(engine, text, request.category, request.meal_type)
+        if named:
+            return named
     if request.recipe_id in docs and matches_meal_type(docs[request.recipe_id], request.meal_type):
         return [docs[request.recipe_id]]
     return previous if len(previous) == 1 else []
@@ -707,7 +711,7 @@ def answer_with_meal_options(engine, question, search_text, request, context, li
 
 def answer_adaptation(engine, docs, request, context, question, text, search_text, avoid, allergens):
     """Use the selected recipe to handle an ingredient swap request."""
-    source = recipe_sources(request, docs, search_text)
+    source = recipe_sources(request, docs, search_text, engine)
     if not source:
         title_keys = [key for title, keys in engine.keys_by_title.items() if len(title) >= 4 and title in text
                       for key in keys]
@@ -779,7 +783,7 @@ def conversational_reply(request, context, question, provider, decision=None):
             query = f"{previous_health_request} {query}"
     search_new = decision["route"] == "search"
     if decision["route"] == "followup":
-        sources = recipe_sources(request, docs, question)
+        sources = recipe_sources(request, docs, question, engine)
         if not sources:
             ids = request.previous_recipe_ids or context.last_recipe_ids
             sources = [
@@ -977,7 +981,7 @@ def chat(request: ChatInput):
         return remembered_reply(context.model_copy(update={"meal": "swallowing"}),
                                 messages.EMERGENCY_GUIDANCE)
     # A direct request for one named recipe's source detail needs no model call.
-    if (not request.history and not prior.model_fields_set and not unknown
+    if (not unknown and not prior.meal and not prior.family
             and not (avoid or allergens or avoid_spicy)
             and not conversation.SYNTHESIS.search(question)
             and (conversation.ASK_METHOD.search(question) or conversation.ASK_INGREDIENTS.search(question))):
@@ -1172,7 +1176,7 @@ def chat(request: ChatInput):
                 request = request.model_copy(update={"recipe_id": recipe_id(engine.documents_by_key[named[0]])})
             reference = True
     if request.pending == "pantry" and not (new_constraint or reference or more or context.meal):
-        selected = recipe_sources(request, docs, text)
+        selected = recipe_sources(request, docs, text, engine)
         if selected and not preferences.conflicts(engine, selected[0], context):
             items = conversation.pantry_items(text) or [term.strip() for term in re.split(
                 r"กับ|และ|[,、]|\s+", text.removeprefix("มี")) if term.strip()]
@@ -1203,7 +1207,8 @@ def chat(request: ChatInput):
         if reference:
             eligible = {key for key, changes in preferences.meal_options(engine, None, "", context,
                                                                          request.category) if not changes}
-            selected = [doc for doc in recipe_sources(request, docs, search_text) if doc["recipe_key"] in eligible]
+            selected = [doc for doc in recipe_sources(request, docs, search_text, engine)
+                        if doc["recipe_key"] in eligible]
             if selected:
                 cards = cards_for(engine, selected)
                 answer = conversation.direct_answer(question, cards)
@@ -1214,7 +1219,7 @@ def chat(request: ChatInput):
         return answer_with_meal_options(engine, question, meal_query, request, context, count, more)
 
     if reference:
-        sources = recipe_sources(request, docs, search_text)
+        sources = recipe_sources(request, docs, search_text, engine)
         if not sources:
             previous = [docs[key] for key in (request.previous_recipe_ids or prior.last_recipe_ids) if key in docs]
             context = context.model_copy(update={"detail_question": question})
