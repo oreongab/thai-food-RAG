@@ -349,7 +349,7 @@ def build_review_system_prompt(evidence_instruction, *, allergy_sensitive):
 
 
 
-def build_json_repair_request(*, require_evidence):
+def build_json_repair_request(*, require_evidence, recommendation_count=None):
     """Ask for the same response shape again after invalid JSON or citations."""
     request = (
         "\n\nกรุณาส่ง JSON ใหม่ โดย answer เป็นข้อความและ sources "
@@ -357,6 +357,11 @@ def build_json_repair_request(*, require_evidence):
     )
     if require_evidence:
         request += " และ evidence ระบุ source กับ line เป็นหมายเลขบรรทัดที่มีจริงในสูตรนั้น"
+    if recommendation_count is not None:
+        request += (
+            f" ผู้ใช้ขอ {recommendation_count} สูตร ให้เลือกเฉพาะสูตรที่ตรงที่สุดไม่เกิน "
+            f"{recommendation_count} สูตร และให้ answer กล่าวถึงเฉพาะสูตรที่เลือก"
+        )
     return request
 
 

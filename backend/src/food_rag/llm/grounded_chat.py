@@ -407,7 +407,22 @@ def conversational_recipe_answer(question, history, documents, provider, *, adap
                 answer, available_ingredients, require_details=recommendation_count is not None
             ):
                 raise ChatError("คำตอบใช้วัตถุดิบที่ไม่มีในรายการของผู้ใช้")
-            if not isinstance(labels, list) or len(labels) > MAX_RECIPES:
+            if not isinstance(labels, list):
+                raise ChatError("รายการแหล่งอ้างอิงไม่ถูกต้องหรือมากเกินกำหนด")
+            labels = list(dict.fromkeys(labels))
+            if recommendation_count is not None and source_only and len(labels) > recommendation_count:
+                logger.info(
+                    "chat_selection_trimmed requested=%s returned=%s",
+                    recommendation_count,
+                    len(labels),
+                )
+                labels = labels[:recommendation_count]
+                if require_evidence and isinstance(payload.get("evidence"), list):
+                    payload["evidence"] = [
+                        item for item in payload["evidence"]
+                        if isinstance(item, dict) and item.get("source") in labels
+                    ]
+            elif len(labels) > MAX_RECIPES:
                 raise ChatError("รายการแหล่งอ้างอิงไม่ถูกต้องหรือมากเกินกำหนด")
             if recommendation_count is not None and len(labels) > recommendation_count:
                 raise ChatError("จำนวนสูตรที่แนะนำมากกว่าที่ผู้ใช้ขอ")
@@ -443,7 +458,10 @@ def conversational_recipe_answer(question, history, documents, provider, *, adap
             failures += 1
             if failures == 2:
                 raise
-            review_input += build_json_repair_request(require_evidence=require_evidence)
+            review_input += build_json_repair_request(
+                require_evidence=require_evidence,
+                recommendation_count=recommendation_count,
+            )
             continue
         labels = list(dict.fromkeys(labels))
         if source_only and labels:

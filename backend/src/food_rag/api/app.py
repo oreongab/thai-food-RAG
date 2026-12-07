@@ -962,14 +962,10 @@ def conversational_reply(request, context, question, provider, decision=None):
         if (not sources or not search_new or decision.get("needs_nutrition")
                 or decision.get("needs_adaptation")):
             raise
-        logger.warning("Grounded answer generation failed; using retrieved titles only: %s", error)
+        logger.warning("Grounded answer generation failed; returning no unranked recipe: %s", error)
         if recommendation_count is not None:
-            if context.available_ingredients:
-                cards = []
-                text = messages.NO_EVIDENCE_FOR_REQUEST
-            else:
-                cards = cards_for(engine, sources[:1])
-                text = messages.RECOMMENDATION_FALLBACK + "\n\n" + recipe_details_text(cards)
+            cards = []
+            text = messages.RECOMMENDATION_FALLBACK
         else:
             cards = cards_for(engine, sources[:response_source_limit(question)])
             text = messages.RECIPE_EVIDENCE_LIST_TITLE + "\n" + "\n".join(
