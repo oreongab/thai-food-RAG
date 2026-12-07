@@ -470,7 +470,7 @@ def first_turn_recipe_search(turn):
     """Recognize an explicit ingredient request without rewriting the question."""
     request, question = turn.request, turn.question
     if (request.history or request.pending or request.recipe_id or request.previous_recipe_ids
-            or turn.prior.model_fields_set or turn.unknown_allergy
+            or (turn.prior.model_fields_set - {"available_ingredients"}) or turn.unknown_allergy
             or turn.avoid or turn.allergens or turn.avoid_spicy):
         return None
     if (not RECIPE_REQUEST.search(question) or NUTRITION_QUESTION.search(question)
@@ -506,8 +506,15 @@ def prepare_chat_turn(request):
         text = preferences.RESET_TOPIC.sub("", text)
         request = request.model_copy(update={"recipe_id": None, "previous_recipe_ids": [], "context": prior})
     if preferences.HEALED.search(text):
-        prior = preferences.ChatContext(allergens=prior.allergens, unknown_allergy=prior.unknown_allergy)
+        prior = preferences.ChatContext(
+            allergens=prior.allergens,
+            unknown_allergy=prior.unknown_allergy,
+            available_ingredients=prior.available_ingredients,
+        )
         text = preferences.HEALED.sub("", text).strip()
+    declared_ingredients = conversation.pantry_items(question)
+    if declared_ingredients:
+        prior = prior.model_copy(update={"available_ingredients": declared_ingredients[:18]})
     if prior.unknown_allergy and request.pending == "meal" and text in preferences.ALLERGY_ALIASES:
         text = "แพ้" + text
 
@@ -779,6 +786,12 @@ def conversational_reply(request, context, question, provider, decision=None):
     engine, docs = catalog()
     query = (question if request.history and decision.get("context_mode") == "new"
              else decision["query"])
+    current_pantry = conversation.pantry_items(question)
+    if (context.available_ingredients and not current_pantry
+            and decision.get("context_mode") != "new"
+            and (decision.get("exclude_previous")
+                 or preferences.MORE.fullmatch(conversation.chat_search_text(question)))):
+        query = f"มี {' กับ '.join(context.available_ingredients)} ทำอะไรได้บ้าง"
     if request.history and decision.get("context_mode") != "new":
         previous_health_request = next(
             (turn.question for turn in reversed(request.history)
@@ -892,7 +905,7 @@ def conversational_reply(request, context, question, provider, decision=None):
         sources = named_sources
     factual_detail = (conversation.ASK_METHOD.search(question) or conversation.ASK_INGREDIENTS.search(question))
     if (not search_new and len(sources) == 1 and factual_detail and not decision["needs_adaptation"]
-            and not conversation.SYNTHESIS.search(question)):
+            and not conversation.SYNTHESIS.search(question) and not context.available_ingredients):
         cards = cards_for(engine, sources)
         cards[0]["ingredients"] = display_ingredients(cards[0]["ingredients"])
         answer = conversation.direct_answer(question, cards)
@@ -940,8 +953,10 @@ def conversational_reply(request, context, question, provider, decision=None):
                 for name in context.allergens
                 if name in preferences.ALLERGENS
             ],
-            source_only=decision.get("source_only", False) or recommendation_count is not None,
+            source_only=(decision.get("source_only", False) or recommendation_count is not None)
+            and not context.available_ingredients,
             recommendation_count=recommendation_count,
+            available_ingredients=context.available_ingredients,
         )
     except ChatError as error:
         if (not sources or not search_new or decision.get("needs_nutrition")
@@ -949,8 +964,12 @@ def conversational_reply(request, context, question, provider, decision=None):
             raise
         logger.warning("Grounded answer generation failed; using retrieved titles only: %s", error)
         if recommendation_count is not None:
-            cards = cards_for(engine, sources[:1])
-            text = messages.RECOMMENDATION_FALLBACK + "\n\n" + recipe_details_text(cards)
+            if context.available_ingredients:
+                cards = []
+                text = messages.NO_EVIDENCE_FOR_REQUEST
+            else:
+                cards = cards_for(engine, sources[:1])
+                text = messages.RECOMMENDATION_FALLBACK + "\n\n" + recipe_details_text(cards)
         else:
             cards = cards_for(engine, sources[:response_source_limit(question)])
             text = messages.RECIPE_EVIDENCE_LIST_TITLE + "\n" + "\n".join(
@@ -965,8 +984,8 @@ def conversational_reply(request, context, question, provider, decision=None):
     elif not search_new and not sources:
         text = messages.RECIPE_NAME_NEEDED
     elif recommendation_count is not None:
-        text = recipe_details_text(cards)
-    elif decision.get("source_only"):
+        text = answer["text"] if context.available_ingredients else recipe_details_text(cards)
+    elif decision.get("source_only") and not context.available_ingredients:
         text = "\n\n".join(
             card["intro"] if card["intro"].startswith(card["recipe_name"])
             else card["recipe_name"] + ("\n" + card["intro"] if card["intro"] else "")
@@ -1059,7 +1078,12 @@ def chat(request: ChatInput):
         current_health_request = (conversation.SWALLOWING.search(conversation.NEGATED_SWALLOWING.sub("", text))
                                   or conversation.MEDICAL_LIMIT.search(text))
         if decision.get("context_mode") == "new" and request.history:
-            prior = preferences.ChatContext(allergens=prior.allergens, unknown_allergy=prior.unknown_allergy)
+            current_pantry = conversation.pantry_items(question)
+            prior = preferences.ChatContext(
+                allergens=prior.allergens,
+                unknown_allergy=prior.unknown_allergy,
+                available_ingredients=current_pantry[:18],
+            )
             search_text, avoid, allergens, unknown = preferences.food_terms(text, prior)
             avoid_spicy = bool(conversation.AVOID_SPICY.search(search_text))
             search_text = conversation.AVOID_SPICY.sub(" ", search_text).strip()

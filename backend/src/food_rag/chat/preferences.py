@@ -10,9 +10,9 @@ from . import conversation
 
 SOFT = re.compile(r"เจ็บคอ|ระคายคอ|อาหาร(?:เนื้อ)?นุ่ม|เคี้ยวง่าย")
 MORE = re.compile(
-    r"^(?:แล้ว\s*)?(?:(?:มี(?:อะไร)?|เอา|ขอ|อยากได้)\s*)?"
+    r"^(?:แล้ว\s*)?(?:(?:ทำ|มี(?:อะไร)?|เอา|ขอ|อยากได้)\s*)?"
     r"(?:อย่างอื่น|(?:เมนู|สูตร|แบบ|ตัวเลือก|อัน)อื่น|อะไรอีก|เพิ่มอีก|อีก(?:สัก)?(?:เมนู|สูตร|อย่าง|แบบ)?)"
-    r"(?:อีก)?(?:ไหม|มั้ย|มั๊ย|ล่ะ|ได้ไหม|ได้มั้ย|ได้บ้าง)?$"
+    r"(?:ได้)?(?:อีก)?(?:ไหม|มั้ย|มั๊ย|ล่ะ|ได้ไหม|ได้มั้ย|ได้บ้าง)?$"
 )
 RESET_TOPIC = re.compile(r"^(?:เปลี่ยนเรื่อง|เปลี่ยนหัวข้อ|ขอเรื่องใหม่)\s*")
 HEALED = re.compile(r"หายเจ็บคอแล้ว|ไม่เจ็บคอแล้ว")
@@ -85,6 +85,7 @@ class ChatContext(BaseModel):
     avoid_spicy: bool = False
     allergens: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=18)
     unknown_allergy: bool = False
+    available_ingredients: list[Annotated[str, Field(max_length=60)]] = Field(default_factory=list, max_length=18)
     shown: list[Annotated[str, Field(max_length=64)]] = Field(default_factory=list, max_length=30)
     last_recipe_ids: list[Annotated[str, Field(max_length=64)]] = Field(default_factory=list, max_length=5)
     detail_question: str = Field(default="", max_length=500)

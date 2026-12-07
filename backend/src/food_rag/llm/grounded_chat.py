@@ -27,16 +27,30 @@ from .prompts import (
     build_adaptation_question,
     build_answer_system_prompt,
     build_json_repair_request,
+    build_pantry_instruction,
     build_recommendation_question,
     build_recommendation_selection_instruction,
     build_recipe_context,
     build_review_system_prompt,
 )
+from ..search import constraints as rules
 
 MAX_CONTEXT_CHARACTERS = 12000
 MAX_RECIPES = 5
 logger = logging.getLogger("uvicorn.error")
 CITATION = re.compile(r"\[(S\d+)\]")
+PANTRY_EXTRA_INGREDIENTS = {
+    "ซีอิ๊ว": r"ซีอิ๊ว|ซีอิ้ว|ซอสถั่วเหลือง|soy sauce",
+    "ซอสปรุงรส": r"ซอสปรุงรส|ซอสหอยนางรม|ซอสภูเขาทอง|seasoning sauce",
+    "พริกไทย": r"พริกไทย|white pepper|black pepper",
+    "เกลือ": r"เกลือ|เกลือป่น|salt",
+    "น้ำตาล": r"น้ำตาล(?:ทราย|ปี๊บ|มะพร้าว)?|sugar",
+    "น้ำซุป": r"น้ำซุป|น้ำสต็อก|น้ำสต๊อก|broth|stock",
+    "ผงปรุงรส": r"ผงปรุงรส|ผงชูรส|seasoning powder|msg",
+    "น้ำเปล่า": r"น้ำเปล่า|น้ำสะอาด|\bwater\b",
+}
+PANTRY_INGREDIENT_PATTERNS = {**rules.INGREDIENTS, **PANTRY_EXTRA_INGREDIENTS}
+FREE_COOKING_WATER = re.compile(r"น้ำเปล่า|น้ำสะอาด|\bwater\b", re.I)
 QUANTITY = re.compile(
     r"(?<![\d.])(?:\d+(?:[./]\d+)?)(?:\s*(?:[-–—]|ถึง)\s*\d+(?:[./]\d+)?)?\s*"
     r"(?:°\s*[cf]|องศา(?:เซลเซียส|ฟาเรนไฮต์)?|ชั่วโมง|นาที|วินาที|กิโลกรัม|กรัม|มิลลิลิตร|ลิตร|"
@@ -264,6 +278,52 @@ def _exact_single_source_line(answer, labels, source_lines):
     return len(text) >= 20 and any(text == compact(line) for line in source_lines[labels[0]].values())
 
 
+def _pantry_supported(pattern, available_ingredients):
+    return any(re.search(pattern, rules.normalize(item), re.I) for item in available_ingredients)
+
+
+def pantry_answer_is_supported(answer, available_ingredients, *, require_details=False):
+    """Reject pantry answers that add known ingredients or omit requested recipe sections."""
+    if not available_ingredients:
+        return True
+    normalized = rules.normalize(answer)
+    if require_details and not (
+        re.search(r"วัตถุดิบ|ส่วนผสม", normalized)
+        and re.search(r"วิธีทำ|วิธีปรุง", normalized)
+    ):
+        return False
+
+    ingredient_section = re.search(
+        r"(?is)(?:^|\n)\s*(?:[#*]+\s*)?(?:วัตถุดิบ|ส่วนผสม)\s*:?\s*(.*?)"
+        r"(?=(?:\n\s*(?:[#*]+\s*)?(?:วิธีทำ|วิธีปรุง|ขั้นตอน))|$)",
+        answer,
+    )
+    if ingredient_section:
+        entries = [line.strip().lstrip("-*•0123456789. ") for line in ingredient_section[1].splitlines()
+                   if line.strip()]
+        for entry in entries:
+            parts = [part.strip() for part in re.split(r"[,，、;；]|\s+(?:และ|กับ)\s+", entry) if part.strip()]
+            for part in parts:
+                exact_match = any(rules.normalize(item) in rules.normalize(part)
+                                  for item in available_ingredients)
+                known_match = any(
+                    re.search(pattern, rules.normalize(part), re.I)
+                    and _pantry_supported(pattern, available_ingredients)
+                    for name, pattern in PANTRY_INGREDIENT_PATTERNS.items()
+                    if name != "น้ำเปล่า"
+                )
+                if not exact_match and not known_match:
+                    return False
+
+    without_free_water = FREE_COOKING_WATER.sub("", normalized)
+    for name, pattern in PANTRY_INGREDIENT_PATTERNS.items():
+        if name == "น้ำเปล่า":
+            continue
+        if re.search(pattern, without_free_water, re.I) and not _pantry_supported(pattern, available_ingredients):
+            return False
+    return True
+
+
 def _remove_unsupported_sentences(answer, sources, patterns, supported_quantities):
     """Drop entire source-unsupported claims while keeping any grounded sentences."""
     sentences = re.split(r"(?<=[.!?。])|[\r\n]+", answer)
@@ -294,7 +354,8 @@ def _has_unsupported_claim(pattern, answer, supported_text):
 
 def conversational_recipe_answer(question, history, documents, provider, *, adaptation=False, require_evidence=False,
                                  require_source=False, allergy_sensitive=False, allergen_patterns=(),
-                                 source_only=False, health_sensitive=False, recommendation_count=None):
+                                 source_only=False, health_sensitive=False, recommendation_count=None,
+                                 available_ingredients=()):
     """Let the model select from retrieved recipes while keeping source IDs server-side."""
     sources, passages, source_lines = {}, [], {}
     remaining = 30000
@@ -319,11 +380,18 @@ def conversational_recipe_answer(question, history, documents, provider, *, adap
         require_evidence=require_evidence,
         require_source=require_source,
     )
+    pantry_instruction = (
+        build_pantry_instruction(
+            available_ingredients,
+            recommendation=recommendation_count is not None,
+        )
+        if available_ingredients else ""
+    )
     selection_instruction = (
         build_recommendation_selection_instruction(recommendation_count)
         if recommendation_count is not None else ""
     )
-    system += selection_instruction
+    system += selection_instruction + pantry_instruction
     reviewing = False
     failures = 0
     # Bound generation across both the first draft and its independent review.
@@ -335,6 +403,10 @@ def conversational_recipe_answer(question, history, documents, provider, *, adap
             answer, labels = payload.get("answer"), payload.get("sources")
             if not isinstance(answer, str) or not answer.strip() or len(answer) > 4000:
                 raise ChatError("รูปแบบหรือความยาวคำตอบไม่ถูกต้อง")
+            if labels and available_ingredients and not pantry_answer_is_supported(
+                answer, available_ingredients, require_details=recommendation_count is not None
+            ):
+                raise ChatError("คำตอบใช้วัตถุดิบที่ไม่มีในรายการของผู้ใช้")
             if not isinstance(labels, list) or len(labels) > MAX_RECIPES:
                 raise ChatError("รายการแหล่งอ้างอิงไม่ถูกต้องหรือมากเกินกำหนด")
             if recommendation_count is not None and len(labels) > recommendation_count:
@@ -462,7 +534,7 @@ def conversational_recipe_answer(question, history, documents, provider, *, adap
                 system = build_review_system_prompt(
                     evidence_instruction,
                     allergy_sensitive=allergy_sensitive,
-                ) + selection_instruction
+                ) + selection_instruction + pantry_instruction
                 sources = selected
                 reviewing = True
                 continue
