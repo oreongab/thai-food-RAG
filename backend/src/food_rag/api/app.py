@@ -648,6 +648,21 @@ def cards_for(engine, documents):
             for i, document in enumerate(documents, 1)]
 
 
+def recipe_details_text(cards):
+    """Render selected source recipes in the existing title/ingredients/method style."""
+    recipes = []
+    for card in cards:
+        sections = [card["recipe_name"]]
+        if card["ingredients"]:
+            sections.append("วัตถุดิบ\n" + card["ingredients"])
+        if card["instructions"]:
+            sections.append("วิธีทำ\n" + card["instructions"])
+        if len(sections) == 1 and card["intro"]:
+            sections.append(card["intro"])
+        recipes.append("\n\n".join(sections))
+    return "\n\n".join(recipes)
+
+
 def display_ingredients(text):
     text = re.sub(r"\s*[（(]\s*ไม่ระบุปริมาณ\s*[）)]", "", text)
     return re.sub(r"\s*[;；,]\s*ไม่ระบุปริมาณ", "", text).strip()
@@ -925,7 +940,7 @@ def conversational_reply(request, context, question, provider, decision=None):
                 for name in context.allergens
                 if name in preferences.ALLERGENS
             ],
-            source_only=decision.get("source_only", False),
+            source_only=decision.get("source_only", False) or recommendation_count is not None,
             recommendation_count=recommendation_count,
         )
     except ChatError as error:
@@ -935,7 +950,7 @@ def conversational_reply(request, context, question, provider, decision=None):
         logger.warning("Grounded answer generation failed; using retrieved titles only: %s", error)
         if recommendation_count is not None:
             cards = cards_for(engine, sources[:1])
-            text = messages.RECOMMENDATION_FALLBACK + "\n- " + cards[0]["recipe_name"]
+            text = messages.RECOMMENDATION_FALLBACK + "\n\n" + recipe_details_text(cards)
         else:
             cards = cards_for(engine, sources[:response_source_limit(question)])
             text = messages.RECIPE_EVIDENCE_LIST_TITLE + "\n" + "\n".join(
@@ -949,6 +964,8 @@ def conversational_reply(request, context, question, provider, decision=None):
         text = messages.NO_EVIDENCE_FOR_REQUEST
     elif not search_new and not sources:
         text = messages.RECIPE_NAME_NEEDED
+    elif recommendation_count is not None:
+        text = recipe_details_text(cards)
     elif decision.get("source_only"):
         text = "\n\n".join(
             card["intro"] if card["intro"].startswith(card["recipe_name"])
